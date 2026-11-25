@@ -90,7 +90,8 @@ function Play({ level, carry, sfx, onDone, onQuit, onRestart }: { level: number;
       while (st.acc >= STEP) { st.acc -= STEP; step(g, STEP, inp); if (g.done || g.dialog) { st.acc = 0; break; } }
     }
     if (g.dialog && !dialog) setDialog(g.dialog);
-    r.draw(c.getContext('2d')!, c.width, c.height, g, now, frozen ? 0 : dt);
+    const ctx = c.getContext('2d');
+    if (ctx) r.draw(ctx, c.width, c.height, g, now, frozen ? 0 : dt);
     for (const e of g.events) { const s = SND[e]; if (s) sfx.play(s[0], s[1]); }
     g.events.length = 0;
     if (g.done && !st.reported) {

@@ -44,7 +44,7 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: OpenPlay ${{ github.ref_name }}
           releaseBody: |
-            116 free, offline card, board, puzzle, word and arcade games. No ads, no accounts, no tracking.
+            143 free, offline card, board, puzzle, word and arcade games. No ads, no accounts, no tracking.
 
             - **Linux:** `.deb` (Debian, Ubuntu, Mint), `.rpm` (Fedora, openSUSE) or `.AppImage` (any distribution)
             - **Windows:** the `-setup.exe` installer (or the `.msi`)

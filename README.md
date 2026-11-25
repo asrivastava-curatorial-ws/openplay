@@ -1,6 +1,6 @@
 # OpenPlay
 
-A free, offline, open-source collection of **116 games** — card, board, casino, puzzle, word,
+A free, offline, open-source collection of **143 games** — card, board, casino, puzzle, word,
 traditional Indian and arcade games — for **Linux, Windows and Android**.
 
 - Play against the computer (three strengths), pass-and-play on one device, or connect players
@@ -13,16 +13,21 @@ traditional Indian and arcade games — for **Linux, Windows and Android**.
 
 - **Solitaire:** Klondike, Spider, FreeCell, Pyramid, TriPeaks, Golf and more
 - **Cards:** Hearts, Spades, Bridge, Euchre, Rummy, Gin Rummy, Canasta, Cribbage, Crazy Eights …
-- **Casino:** Blackjack, Texas Hold'em, Omaha, Seven-Card Stud, Baccarat, Video Poker, Pai Gow
+- **Casino:** Blackjack, Texas Hold'em, Omaha, Seven-Card Stud, Teen Patti, Baccarat, Video Poker, Pai Gow
 - **Board and strategy:** Chess (with a 3D board), Go, Shogi, Xiangqi, Checkers, Reversi,
-  Backgammon, Mahjong, Dominoes, Hex …
+  Backgammon, Mahjong, Dominoes, Hex, Business Bharat, and Senapati, a 3D village to build and defend …
 - **Traditional Indian games:** Pachisi, Ashta Chamma, Bagh-Chal, Pallanguzhi, Tambola,
   Snakes and Ladders, Carrom …
-- **Puzzles:** Sudoku, Killer Sudoku, Kakuro, Nonogram, Mines, 2048, Magic Cube, Jigsaw …
-- **Words:** Crossword, Hindi Crossword (शब्द पहेली), Word Guess, Word Tiles, Word Search,
+- **Puzzles:** Sudoku, Killer Sudoku, Kakuro, Nonogram, Mines, 2048, Magic Cube, Jigsaw, Godown,
+  Traffic Jam, Pipe Link, Dot Link, Gulal, Jodi …
+- **Words:** Crossword, Hindi Crossword (शब्द पहेली), Word Guess, Word Tiles, Word Grid, Word Search,
   Cryptogram, Hangman
-- **Arcade:** Highway Brawl, Zone Cutter 3D, Snake Arena 3D, Gem Ruins, Brick Blitz, Bazaar Dash,
-  Pinball: Nebula Patrol, Mithai Match, Blockfall, Bubble Burst, Air Hockey
+- **Arcade:** Operation Bichhu (a 3D light-gun rail shooter), Highway Brawl, Mutant City, Swarm Strike,
+  Zone Cutter 3D, Snake Arena 3D, Gem Ruins, Brick Blitz, Bazaar Dash, Pinball: Nebula Patrol,
+  Sun Temple, Gulel, Qila Defence, Bhoot Chase, Turbo Tracks, Mithai Match, Blockfall, Bubble Burst,
+  Air Hockey
+- **Sports:** Cover Drive (cricket), Five-a-Side, Hoop Rush, Beach Volley, Shuttle Smash, Ace Tennis,
+  Rapid Run (kayaking), Updraft (paragliding), Waymark (orienteering)
 
 Games inspired by well-known titles are written from scratch under new names; only the way they
 play is similar. The full list is in [docs/GAMES.md](docs/GAMES.md).

@@ -566,8 +566,9 @@ export class Renderer {
 
 /** a still picture of a level's opening for the title screen */
 export function preview(c: Cv, g: Game) {
+  const out = c.getContext('2d');
+  if (!out) return;
   const r = new Renderer(g.def.theme);
-  const out = c.getContext('2d')!;
   r.resize((c.width / c.height) * VH);
   r.draw(out, c.width, c.height, g, 0.3, 0);
 }

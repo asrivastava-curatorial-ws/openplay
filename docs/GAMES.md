@@ -46,6 +46,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Baccarat | baccarat | 1–4 | Punto Banco · WiFi | ✅ |
 | Video Poker | video-poker | 1 | Jacks or Better, Deuces Wild | ✅ |
 | Pai Gow Poker | pai-gow | 1 | vs dealer | ✅ |
+| Teen Patti | teen-patti | 2–6 | three-card Indian poker: blind and seen play, side shows · AI · WiFi | ✅ |
 
 ## Board — classic and international
 | Game | id | Players | Notes | Status |
@@ -73,6 +74,8 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Mancala | mancala | 2 | Kalah and Oware · AI · WiFi | ✅ |
 | Dominoes | dominoes | 2–4 | Draw, Block, All Fives · AI · WiFi | ✅ |
 | Mahjong | mahjong | 4 | Hong Kong style · AI · WiFi | ✅ |
+| Business Bharat | business-bharat | 2–6 | Indian cities, railways and utilities to trade (inspired by Monopoly) · AI · WiFi | ✅ |
+| Tic Tac Toe | tictactoe | 2 | AI · WiFi | ✅ |
 
 ## Traditional Indian
 | Game | id | Players | Notes | Status |
@@ -103,6 +106,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Skyward | skyward | 2 | inspired by Santorini · AI · WiFi | ✅ |
 | Kingdom Tiles | kingdom-tiles | 2–5 | inspired by Carcassonne · AI · WiFi | ✅ |
 | Codebreaker | codebreaker | 1–2 | inspired by Mastermind · WiFi | ✅ |
+| Senapati | senapati | 1 | 3D village building and raiding (inspired by Clash of Clans) · 25 bandit camps, rival villages, bandit raids on you | ✅ |
 
 ## Dice and party
 | Game | id | Players | Notes | Status |
@@ -130,6 +134,12 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | 2048 | 2048 | 4×4 to 6×6 | ✅ |
 | Jigsaw | jigsaw | generated pictures and your own photos | ✅ |
 | Magic Cube | magic-cube | 2×2 to 5×5, 3D (inspired by Rubik's Cube) | ✅ |
+| Godown | godown | push the sacks onto the bays (inspired by Sokoban) · 40 levels in four godowns · undo, solutions | ✅ |
+| Traffic Jam | traffic-jam | slide the vehicles to free the auto (inspired by Rush Hour) · 40 car parks, 5 to 49 moves · hints | ✅ |
+| Pipe Link | pipe-link | turn the pipes until water reaches every house (inspired by Net) · sizes, daily · hints | ✅ |
+| Dot Link | dot-link | join matching dots with lines that fill the grid (inspired by Flow / Numberlink) · sizes, daily · hints | ✅ |
+| Gulal | gulal | flood the courtyard with one colour (inspired by Flood-It) · four sizes, daily | ✅ |
+| Jodi | jodi | memory pairs · 6 to 18 pairs · alone, against the computer or with friends | ✅ |
 
 ## Word
 | Game | id | Notes | Status |
@@ -142,6 +152,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Word Search | word-search | themes + import packs | ✅ |
 | Hangman | hangman | | ✅ |
 | Cryptogram | cryptogram | ~200 public-domain quotes + import packs | ✅ |
+| Word Grid | word-grid | find words in a grid of letter dice (inspired by Boggle) · 4×4 or 5×5 · against the clock or the computer | ✅ |
 
 ## Arcade
 | Game | id | Notes | Status |
@@ -157,6 +168,23 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Gem Ruins | gem-ruins | puzzle-adventure (inspired by Diamond Rush) · Angkor Wat, Bavaria, Siberia · 24 levels | ✅ |
 | Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet · missions and ranks, the old typed codes | ✅ |
 | Air Hockey | air-hockey | AI · two players on one screen | ✅ |
+| Operation Bichhu | bichhu | 3D light-gun rail shooter (inspired by Virtua Cop 2) · bazaar, docks and tower, each with a fork and a boss · clean shots, hostages, explosives, gun crates, continues | ✅ |
+| Mutant City | mutant-city | run-and-gun platformer (inspired by Bio Menace) · seven levels of streets, sewers and labs · hostages and keycards | ✅ |
+| Swarm Strike | swarm-strike | vertical shoot 'em up (inspired by Battle Insects) · five stages, giant bug bosses | ✅ |
+| Sun Temple | sun-temple | marble shooter (inspired by Zuma) · eight tracks, power marbles | ✅ |
+| Gulel | gulel | slingshot physics (inspired by Angry Birds) · fifteen levels of bamboo, clay pots and stone | ✅ |
+| Qila Defence | qila-defence | tower defence · archers, cannon, smoke pots, Mysore rockets, the vajra · fifteen waves | ✅ |
+| Bhoot Chase | bhoot-chase | maze chase (inspired by Pac-Man) · four bhoots with their own ways · diyas turn the tables | ✅ |
+| Turbo Tracks | turbo-tracks | top-down racing (inspired by Micro Machines) · six circuits, nitro, championship | ✅ |
+| Cover Drive | cover-drive | limited-overs cricket in a 3D stadium · toss, batting and bowling, chase the target | ✅ |
+| Five-a-Side | five-a-side | indoor football · AI · two players on one screen | ✅ |
+| Hoop Rush | hoop-rush | two-on-two basketball · AI · two players on one screen | ✅ |
+| Beach Volley | beach-volley | two-a-side beach volleyball · AI · two players on one screen | ✅ |
+| Shuttle Smash | shuttle-smash | singles badminton · AI · two players on one screen | ✅ |
+| Ace Tennis | ace-tennis | singles tennis on hard courts, clay or grass · tie-breaks | ✅ |
+| Rapid Run | rapid-run | whitewater kayaking · slalom gates or a race to the bottom | ✅ |
+| Updraft | updraft | 3D paragliding over Bir Billing, Kamshet and Nandi Hills · thermals, tasks, cross-country, spot landing | ✅ |
+| Waymark | waymark | 3D orienteering in a forest · read the map, punch the controls in order | ✅ |
 
 ## Adding more puzzles
 **Settings → Puzzle packs → Import** reads `.json` or `.txt` packs (crossword words with clues in English or Hindi, word lists, quotes, Sudoku grids, pictures). Packs are stored on the device and work offline. Sample packs and the format are in [`packs/`](../packs).

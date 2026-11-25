@@ -87,9 +87,8 @@ function Pinball({ sfx, onEnd, newGame: fresh }: GameProps) {
       // keep the backing store sharp at whatever size the table is shown
       const dpr = Math.min(2.5, devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
       if (w && h && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; }
-      const ctx = c.getContext('2d')!;
-      ctx.setTransform(c.width / TW, 0, 0, c.height / TH, 0, 0);
-      draw(ctx, g, now / 1000);
+      const ctx = c.getContext('2d');
+      if (ctx) { ctx.setTransform(c.width / TW, 0, 0, c.height / TH, 0, 0); draw(ctx, g, now / 1000); }
       hudT -= dt;
       if (hudT <= 0) { hudT = 0.1; setHud(hudOf(g)); }
       if (g.over && !st.ended) {

@@ -3,7 +3,9 @@ import { search, WIN, type Searchable } from '../../kits/search';
 import { pitScene } from '../../kits/pits';
 
 /** pits 0..6 belong to seat 0 (sown left→right along the bottom), 7..13 to seat 1 */
-interface S { p: number[]; blocked: boolean[]; caught: number[]; turn: number; last: number[]; seeds: number; pasu: boolean; full: boolean; round: number; phase: 'play' | 'over'; seed: number; msg: string }
+interface S { p: number[]; blocked: boolean[]; caught: number[]; turn: number; last: number[]; seeds: number; pasu: boolean; full: boolean; round: number; phase: 'play' | 'over'; seed: number; msg: string; quiet?: number }
+/** a round in which nobody captures for this many turns ends, each player keeping the seeds on their side */
+const QUIET = 120;
 const P = 7;
 const own = (i: number, seat: number) => (seat === 0 ? i < P : i >= P);
 const sideSum = (s: S, seat: number) => s.p.slice(seat * P, seat * P + P).reduce((a, b) => a + b, 0);
@@ -46,7 +48,8 @@ function play(s0: S, i: number): S {
     break;
   }
   s.turn = 1 - me;
-  if (!movesOf(s).length) endRound(s);
+  s.quiet = s.caught[0] + s.caught[1] > s0.caught[0] + s0.caught[1] ? 0 : (s0.quiet ?? 0) + 1;
+  if (!movesOf(s).length || s.quiet >= QUIET) { s.quiet = 0; endRound(s); }
   return s;
 }
 
@@ -68,7 +71,7 @@ A sowing game from Tamil Nadu and Kerala, played on a board of fourteen pits.
 - When your last seed drops, pick up all the seeds from the **next** pit and keep sowing.
 - If the next pit is empty, you **capture** the seeds in the pit after it, and your turn ends. Two empty pits in a row: your turn simply ends.
 - **Pasu (option):** a pit that reaches four seeds while you are sowing is taken at once by the owner of that pit.
-- When the player to move has no seeds, the round ends and each player keeps the seeds on their side.
+- When the player to move has no seeds, the round ends and each player keeps the seeds on their side. So does a round in which nobody captures anything for 120 turns.
 
 ## Full game (option)
 Each round, players refill their pits from their winnings. Pits a player cannot fill are burned (✕) for that round. A player who cannot fill even one pit loses; after six rounds the player with more seeds wins.`,

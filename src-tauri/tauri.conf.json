@@ -42,8 +42,8 @@
     "license": "GPL-3.0-or-later",
     "licenseFile": "../LICENSE",
     "category": "Game",
-    "shortDescription": "Free, offline collection of 116 card, board, puzzle, word and arcade games",
-    "longDescription": "OpenPlay is a free and open-source collection of 116 games: solitaires, card games, casino games, classic and traditional Indian board games, strategy games, dice games, puzzles, English and Hindi word games, and arcade games. Play against the computer, pass-and-play on one device, or connect players over WiFi from the app or any phone browser. No ads, no accounts, no tracking.",
+    "shortDescription": "Free, offline collection of 143 card, board, puzzle, word and arcade games",
+    "longDescription": "OpenPlay is a free and open-source collection of 143 games: solitaires, card games, casino games, classic and traditional Indian board games, strategy games, dice games, puzzles, English and Hindi word games, and arcade games. Play against the computer, pass-and-play on one device, or connect players over WiFi from the app or any phone browser. No ads, no accounts, no tracking.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

@@ -256,7 +256,8 @@ function atlas(w: WorldId) {
   let c = atlases.get(w);
   if (c) return c;
   c = document.createElement('canvas'); c.width = COLS * TS; c.height = Math.ceil(FRAMES.length / COLS) * TS;
-  const g = c.getContext('2d')!;
+  const g = c.getContext('2d');
+  if (!g) return c;
   FRAMES.forEach((f, i) => { g.save(); g.translate((i % COLS) * TS, Math.floor(i / COLS) * TS); g.beginPath(); g.rect(0, 0, TS, TS); g.clip(); paintFrame(g, f, PAL[w], w, +(f.match(/\d$/)?.[0] ?? 0)); g.restore(); });
   atlases.set(w, c);
   return c;
@@ -516,6 +517,7 @@ export class Renderer {
 
 /** a little picture of the start of a map, for the world cards */
 export function preview(c: HTMLCanvasElement, s: St, world: WorldId) {
-  const r = new Renderer(world), g = c.getContext('2d')!;
-  r.draw(g, c.width, c.height, s, s, 1, 0.5, 0.016);
+  const g = c.getContext('2d');
+  if (!g) return;
+  new Renderer(world).draw(g, c.width, c.height, s, s, 1, 0.5, 0.016);
 }
