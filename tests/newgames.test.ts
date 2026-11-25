@@ -522,3 +522,49 @@ describe('updraft', () => {
     expect(r.pilots.every((p) => p.state === 'landed' || p.goal)).toBe(true);
   });
 });
+
+describe('waymark', () => {
+  it('builds three areas with reachable courses on real features', async () => {
+    const { AREAS, area, blockedAt, router, fastest, V, vegAt } = await import('../src/games/waymark/terrain');
+    for (const d of AREAS) {
+      const A = area(d);
+      expect(A.courses.map((c) => c.controls.length)).toEqual([5, 8, 11]);
+      expect(A.lines.some((l) => l.kind === 'path')).toBe(true);
+      expect(A.lines.some((l) => l.kind === 'stream')).toBe(true);
+      const rt = router(A), c = A.courses[0];
+      for (const q of c.controls) expect(blockedAt(A, q.x, q.y)).toBe(false);
+      const pts: [number, number][] = [c.start, ...c.controls.map((q) => [q.x, q.y] as [number, number]), c.finish];
+      for (let k = 0; k < pts.length - 1; k++) { const f = fastest(rt, pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]); expect(f.time).toBeLessThan(600); expect(f.time).toBeGreaterThan(Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]) / 7); }
+      // the map's colours match the ground you run on
+      expect(vegAt(A, c.start[0], c.start[1])).not.toBe(V.WATER);
+    }
+  });
+  it('runs fast on paths, slowly in thicket, and never through water or cliffs', async () => {
+    const { AREAS, area, speedAt, PATH_SPEED, SPEED, V } = await import('../src/games/waymark/terrain');
+    const A = area(AREAS[0]);
+    expect(PATH_SPEED[0]).toBeGreaterThan(SPEED[V.FOREST]);
+    expect(SPEED[V.FIGHT]).toBeLessThan(SPEED[V.SLOW]);
+    expect(SPEED[V.WATER]).toBe(0);
+    const k = A.block.findIndex((b) => b === 1), x = ((k % 800) + 0.5) * 2, y = (Math.floor(k / 800) + 0.5) * 2;
+    expect(speedAt(A, x, y, 1, 0)).toBe(0);
+  });
+  it('punches controls only in order and finishes after the last', async () => {
+    const { newRun, step, results } = await import('../src/games/waymark/engine');
+    const r = newRun(0, 0, 1, 4), c = r.course, idle = { fwd: 0, turn: 0, walk: false };
+    for (let k = 0; k < 400; k++) step(r, 1 / 120, idle);
+    expect(r.state).toBe('run');
+    const at = (x: number, y: number) => { r.x = x; r.y = y; r.events.length = 0; step(r, 1 / 120, idle); return [...r.events]; };
+    expect(at(c.controls[2].x, c.controls[2].y)).toContain('wrong');
+    expect(r.next).toBe(0);
+    expect(at(c.finish[0], c.finish[1])).not.toContain('finish');
+    for (let q = 0; q < c.controls.length; q++) { r.t += 40; expect(at(c.controls[q].x, c.controls[q].y)).toContain('punch'); }
+    r.t += 40;
+    expect(at(c.finish[0], c.finish[1])).toContain('finish');
+    expect(r.state).toBe('done');
+    const x = results(r);
+    expect(x.mine.length).toBe(c.controls.length + 1);
+    expect(x.rivals.length).toBe(6);
+    const fastestRival = Math.min(...x.rivals.map((v) => v.total));
+    expect(fastestRival).toBeGreaterThan(x.par * 0.95); expect(fastestRival).toBeLessThan(x.par * 1.6);
+  });
+});

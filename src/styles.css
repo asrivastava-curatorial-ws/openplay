@@ -591,3 +591,28 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .ud-map { position: absolute; left: 10px; bottom: 10px; width: 170px; height: 170px; border: 1px solid #30363d; border-radius: 6px; opacity: .92; z-index: 4; cursor: pointer; }
 @media (max-width: 640px) { .ud-map { width: 120px; height: 120px; } .ud-vario { height: 140px; } }
 .ud-pad .tt-group .btn.ghost { min-width: 48px; font-size: 12px; }
+
+/* ---------- Waymark (orienteering) ---------- */
+.wm-hud { flex-wrap: wrap; row-gap: 2px; }
+.wm-code { font-style: normal; background: #f6f8fa; color: #0d1117; padding: 0 5px; border-radius: 3px; font-weight: 800; margin-left: 4px; }
+.wm-hdesc { color: #c9d1d9; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wm-compass { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4; pointer-events: none; }
+.wm-mini { position: absolute; left: 10px; bottom: 10px; width: 230px; height: 230px; border-radius: 8px; border: 2px solid #f6f8fa; box-shadow: 0 4px 16px rgba(0,0,0,.45); z-index: 4; cursor: pointer; }
+@media (max-width: 640px) { .wm-mini { width: 150px; height: 150px; } .wm-compass svg { width: 60px; height: 60px; } }
+.wm-full { position: absolute; inset: 0; z-index: 7; background: #f4f1e8; }
+.wm-full canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.wm-mapbar { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.wm-mapbar .btn { min-width: 44px; }
+.wm-desc { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.94); color: #111; border: 1.5px solid #111; border-collapse: collapse; font: 600 12px 'JetBrains Mono', monospace; max-height: calc(100% - 20px); overflow: auto; display: block; }
+.wm-desc th { background: #111; color: #fff; padding: 3px 8px; text-align: left; }
+.wm-desc td { border-top: 1px solid #999; padding: 2px 6px; } .wm-desc td:first-child { font-weight: 800; }
+.wm-desc tr.done td { opacity: .45; text-decoration: line-through; } .wm-desc tr.now td { background: #ffe6f4; color: #c8379a; }
+@media (max-width: 640px) { .wm-desc { font-size: 10px; max-width: 58%; } }
+.wm-stick { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); background: rgba(13,17,23,.18); display: none; z-index: 5; pointer-events: none; }
+.wm-results { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; padding: 10px; width: 100%; }
+.wm-routes { display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(600px, 96vw); box-sizing: border-box; }
+.wm-route { width: 100%; height: auto; border-radius: 6px; border: 1px solid #30363d; }
+.wm-club { color: #8b949e; font-style: normal; font-size: 11px; }
+.wm-h3 { margin: 12px 0 4px; font-size: 14px; }
+.wm-splits th { font-size: 11px; color: #8b949e; font-weight: 600; text-align: left; padding: 2px 6px; }
+.wm-pad { justify-content: center; gap: 10px; }

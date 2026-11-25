@@ -728,6 +728,17 @@ function motif(s: IconSpec) {
           <circle cx="27" cy="36" r="1.8" fill="#0d1117" />
         </>
       );
+    case 'orient':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#ffffff" />
+          <path d="M7 34 Q20 26 30 34 T57 30 V57 H7Z" fill="#8bff74" /><path d="M7 14 H22 Q30 18 26 26 Q18 24 7 28Z" fill="#ffba35" />
+          {[7, 12, 17].map((r) => <ellipse key={r} cx="38" cy="22" rx={r * 1.3} ry={r * 0.7} fill="none" stroke="#c55a11" stroke-width=".9" />)}
+          <path d="M9 52 Q24 42 36 48 T56 40" stroke="#111" stroke-width="1.4" stroke-dasharray="3 1.6" fill="none" />
+          <circle cx="44" cy="44" r="6" fill="none" stroke="#c8379a" stroke-width="1.8" /><path d="M14 12 L19 21 L9 21Z" fill="none" stroke="#c8379a" stroke-width="1.8" />
+          <path d="M44 44 L40 47 L40 41Z" fill="#ff6a00" />
+        </>
+      );
     case 'business':
       return (
         <>
