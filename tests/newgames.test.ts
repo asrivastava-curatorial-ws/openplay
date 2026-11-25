@@ -647,3 +647,88 @@ describe('cover drive', () => {
     expect(pickBowler(m, cur)).toBe(false);
   });
 });
+
+describe('bhoot chase', () => {
+  it('has four symmetric, connected mazes without dead ends', async () => {
+    const { MAZES } = await import('../src/games/bhoot-chase/mazes');
+    const { parse, cellAt, COLS, ROWS } = await import('../src/games/bhoot-chase/engine');
+    expect(MAZES.length).toBe(4);
+    for (const def of MAZES) {
+      expect(def.rows.length).toBe(ROWS);
+      for (const r of def.rows) { expect(r.length).toBe(COLS); expect(r).toBe([...r].reverse().join('')); }
+      const m = parse(def), openAt = (x: number, y: number) => cellAt(m, x, y) === 0;
+      const seen = new Set<number>(), stack = [23 * COLS + 13];
+      seen.add(stack[0]);
+      while (stack.length) {
+        const k = stack.pop()!, x = k % COLS, y = (k / COLS) | 0;
+        let n = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const xx = (x + dx + COLS) % COLS, yy = y + dy;
+          if (!openAt(x + dx, yy)) continue;
+          n++;
+          const kk = yy * COLS + xx;
+          if (!seen.has(kk)) { seen.add(kk); stack.push(kk); }
+        }
+        // the cells by the house door have it as their way through
+        if (!(y === 11 && (x === 13 || x === 14))) expect(n, `${def.id} dead end at ${x},${y}`).toBeGreaterThanOrEqual(2);
+      }
+      let opens = 0;
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (openAt(x, y)) opens++;
+      expect(seen.size, def.id).toBe(opens);
+    }
+  });
+  it('sends each bhoot after its own target', async () => {
+    const { newGame, target } = await import('../src/games/bhoot-chase/engine');
+    const g = newGame(1, 5);
+    g.wave = 1; // chasing
+    g.p.x = 10 * 16 + 8; g.p.y = 20 * 16 + 8; g.p.dir = 3; // facing right at (10, 20)
+    g.gs[0].x = 4 * 16 + 8; g.gs[0].y = 20 * 16 + 8;
+    expect(target(g, g.gs[0])).toEqual([10, 20]);
+    expect(target(g, g.gs[1])).toEqual([14, 20]);
+    expect(target(g, g.gs[2])).toEqual([20, 20]); // twice the way from Vetal to two ahead of Gappu
+    g.gs[3].x = 11 * 16 + 8; g.gs[3].y = 21 * 16 + 8; // close by: off to its corner
+    expect(target(g, g.gs[3])).toEqual([0, 31]);
+    g.gs[3].x = 25 * 16 + 8; g.gs[3].y = 5 * 16 + 8;
+    expect(target(g, g.gs[3])).toEqual([10, 20]);
+    g.wave = 0; // scattering
+    expect(target(g, g.gs[1])).toEqual([2, -3]);
+  });
+  it('frightens the bhoots with a diya, and their eyes go home to be made whole', async () => {
+    const { newGame, step } = await import('../src/games/bhoot-chase/engine');
+    const g = newGame(1, 3);
+    g.phase = 'play'; g.first = false;
+    for (let k = 0; k < 120 * 3; k++) step(g, 1 / 120, null);
+    expect(g.gs.filter((gh) => gh.mode === 'out').length).toBeGreaterThanOrEqual(2); // Vetal and Chudail are out
+    // put Gappu next to a diya and let him eat it
+    g.p.x = 1 * 16 + 8; g.p.y = 4 * 16 + 8; g.p.dir = 0; g.p.want = 0; g.p.acc = 0;
+    for (let k = 0; k < 40; k++) step(g, 1 / 120, 0);
+    expect(g.frightT).toBeGreaterThan(4);
+    const out = g.gs.find((gh) => gh.mode === 'out')!;
+    expect(out.fright).toBe(true);
+    // run into it
+    const before = g.score;
+    g.p.x = out.x; g.p.y = out.y;
+    step(g, 1 / 120, null);
+    expect(g.score).toBe(before + 200);
+    expect(out.mode).toBe('eyes');
+    let guard = 0;
+    while (out.mode !== 'out' && guard++ < 120 * 30) { step(g, 1 / 120, null); if (g.phase === 'dying') { g.phase = 'play'; } }
+    expect(out.mode).toBe('out');
+    expect(out.fright).toBe(false);
+  });
+  it('clears a level when the last laddoo is eaten, and moves on to the next maze', async () => {
+    const { newGame, step, COLS } = await import('../src/games/bhoot-chase/engine');
+    const g = newGame(1, 9, 2);
+    g.phase = 'play'; g.first = false;
+    for (let i = 0; i < g.dots.length; i++) g.dots[i] = 0;
+    g.left = 1; g.dots[23 * COLS + 12] = 1;
+    g.gs.forEach((gh) => { gh.mode = 'house'; });
+    let guard = 0;
+    while (g.phase === 'play' && guard++ < 400) step(g, 1 / 120, 1);
+    expect(g.phase).toBe('clear');
+    for (let k = 0; k < 120 * 3; k++) step(g, 1 / 120, null);
+    expect(g.level).toBe(3);
+    expect(g.mazeIdx).toBe(1);
+    expect(g.left).toBeGreaterThan(200);
+  });
+});

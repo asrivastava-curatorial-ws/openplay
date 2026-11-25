@@ -750,6 +750,16 @@ function motif(s: IconSpec) {
           <circle cx="22" cy="30" r="3" fill="#ffffff" /><path d="M20 28.2 Q22 30 20 31.8" stroke="#da3633" stroke-width=".7" fill="none" />
         </>
       );
+    case 'maze':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#120a06" />
+          <path d="M12 12 H52 V52 H12Z M20 20 H30 V28 H20Z M34 20 H44 V28 H34Z M20 36 H44 V44 H20Z" fill="none" stroke="#fdba74" stroke-width="1.6" />
+          <circle cx="16" cy="32" r="1.4" fill="#f9a03f" /><circle cx="24" cy="32" r="1.4" fill="#f9a03f" /><circle cx="48" cy="32" r="1.4" fill="#f9a03f" /><circle cx="48" cy="16" r="2.4" fill="#ffd43b" />
+          <circle cx="32" cy="32" r="5.2" fill="#ffd23f" /><circle cx="30" cy="30.6" r="1" fill="#1b1b2f" /><circle cx="34" cy="30.6" r="1" fill="#1b1b2f" /><ellipse cx="32" cy="34.4" rx="2" ry="1.3" fill="#7a1022" />
+          <path d="M37 50 V44 A5 5 0 0 1 47 44 V50 L45.4 48.4 L43.7 50 L42 48.4 L40.3 50 L38.6 48.4Z" fill="#ff5a4f" /><circle cx="40.2" cy="44.4" r="1.3" fill="#fff" /><circle cx="43.8" cy="44.4" r="1.3" fill="#fff" />
+        </>
+      );
     case 'business':
       return (
         <>
