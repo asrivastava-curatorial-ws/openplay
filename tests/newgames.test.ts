@@ -1130,3 +1130,26 @@ describe('jodi', () => {
     expect(new Set(PICS.map((p) => p.name)).size).toBe(PICS.length);
   });
 });
+
+describe('word grid', () => {
+  it('rolls fair dice, traces words through touching letters, and finds every word in the grid', async () => {
+    const { dice, roll, trace, solveGrid, score, adjacent } = await import('../src/games/word-grid/engine');
+    for (const n of [4, 5]) {
+      const d = dice(n);
+      expect(d.length).toBe(n * n);
+      for (const die of d) { expect(die.length).toBe(6); expect(die.some((f) => 'aeiou'.includes(f))).toBe(true); }
+    }
+    const g = ['c', 'a', 't', 's', 'o', 'r', 'e', 'x', 'd', 'o', 'g', 'y', 'qu', 'i', 't', 'e'];
+    expect(trace(g, 4, 'cat')).toEqual([0, 1, 2]);
+    expect(trace(g, 4, 'tore')).not.toBeNull();
+    expect(trace(g, 4, 'quit')).toEqual([12, 13, 14]);
+    expect(trace(g, 4, 'cats')).toEqual([0, 1, 2, 3]);
+    expect(trace(g, 4, 'cast')).toBeNull(); // the s isn't next to the a
+    expect(adjacent(4, 0, 5)).toBe(true); expect(adjacent(4, 0, 2)).toBe(false);
+    const list = ['cat', 'car', 'core', 'dog', 'quit', 'zzz', 'cats', 'cast', 'tar'];
+    expect(solveGrid(g, 4, list, 3).sort()).toEqual(list.filter((w) => trace(g, 4, w)).sort());
+    expect(solveGrid(g, 4, list, 3)).toContain('core');
+    expect([3, 4, 5, 6, 7, 8].map((l) => score('a'.repeat(l)))).toEqual([1, 1, 2, 3, 5, 11]);
+    expect(roll(4, 1)).toEqual(roll(4, 1));
+  });
+});

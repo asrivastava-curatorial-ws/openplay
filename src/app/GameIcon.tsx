@@ -844,6 +844,14 @@ function motif(s: IconSpec) {
           <rect x="12" y="40" width="20" height="16" rx="3" fill="#1d3b6e" stroke="#e3b341" stroke-width="1.2" />
         </>
       );
+    case 'wordgrid':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="8" fill="#1d3b6e" />
+          {['W', 'O', 'R', 'D', 'E', 'G', 'A', 'S', 'N'].map((ch, k) => <g key={k}><rect x={10.5 + (k % 3) * 14.5} y={10.5 + Math.floor(k / 3) * 14.5} width="13" height="13" rx="2.6" fill={[0, 1, 2, 3].includes(k) ? '#8ccaf7' : '#fbf7ea'} /><text x={17 + (k % 3) * 14.5} y={21 + Math.floor(k / 3) * 14.5} text-anchor="middle" font-size="9.5" font-weight="900" font-family={FONT_MONO} fill="#1f2328">{ch}</text></g>)}
+          <path d="M17 17 L31.5 17 L46 17 L17 31.5" fill="none" stroke="rgba(31,111,235,.75)" stroke-width="2.2" stroke-linecap="round" />
+        </>
+      );
     case 'godown':
       return (
         <>
