@@ -57,7 +57,7 @@ export function useKeys(onDown?: (key: string, e: KeyboardEvent) => void) {
     const d = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       if (BLOCK.has(e.key)) e.preventDefault();
-      if (!keys.current.has(e.key)) cb.current?.(e.key, e);
+      if (!e.repeat) cb.current?.(e.key, e);
       keys.current.add(e.key);
     };
     const u = (e: KeyboardEvent) => keys.current.delete(e.key);

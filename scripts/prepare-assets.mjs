@@ -59,38 +59,53 @@ if (!fs.existsSync(outCommon) || !fs.existsSync(outValid)) {
 }
 
 // ---- crossword / hint clues from WordNet ----
+// clues-en.json: [[word, tier, clue], ...]; tier 1 = very common … 4 = rare. Phrases ("ice cream")
+// are written without spaces and their clue ends with the word lengths, e.g. "(3,5)".
+const CLUE_VERSION = 3;
 const outClues = pub('data', 'clues-en.json');
-if (!fs.existsSync(outClues)) {
+const stale = () => { try { const j = JSON.parse(fs.readFileSync(outClues, 'utf8')); return !Array.isArray(j) || j.length < 10000 || !j.some((e) => e[3] === CLUE_VERSION); } catch { return true; } };
+if (!fs.existsSync(outClues) || stale()) {
   const wn = path.join(path.dirname(require.resolve('wordnet-db/package.json')), 'dict');
-  const common = new Set(fs.readFileSync(outCommon, 'utf8').split('\n'));
-  const clues = {};
-  // prefer nouns, then verbs, adjectives, adverbs; first (most frequent) sense
+  const tierOf = new Map();
+  [[1, 10, 20], [2, 35, 35], [3, 40, 50], [4, 55, 70]].forEach(([tier, lo, hi]) => { for (const w of collect(lo, hi)) if (!tierOf.has(w)) tierOf.set(w, tier); });
+  // leave out anything WordNet itself marks as a slur or offensive
+  const BAD = /slur|offensive|obscene|vulgar|derogatory|disparaging|insulting|taboo|contemptuous|abusive|sexual|genital|penis|vagina|feces|excrement/i;
+  // and a short list of vulgar words WordNet does not flag
+  const RUDE = /^(crap|piss|shit|fuck|cunt|twat|wank|bitch|bastard|whore|slut|fag|nigg|retard|chink|kike|gook|dyke|tits?$|boob|porn|horny|sexy|arse|asshole|bollock|bugger|dick$|dickhead|cock$|cocks$|prick$|pussy|screw(ed|ing)?$|damn|goddam|hell$|bloody$|bum$|turd|jizz|spunk|nipple|orgasm|erotic|nude|naked|rape|rapist|incest|pimp|hooker|stripper)/;
+  const clues = new Map();
   for (const pos of ['noun', 'verb', 'adj', 'adv']) {
-    const data = fs.readFileSync(path.join(wn, `data.${pos}`), 'utf8').split('\n');
     const byOffset = new Map();
-    for (const line of data) {
+    for (const line of fs.readFileSync(path.join(wn, `data.${pos}`), 'utf8').split('\n')) {
       if (!line || line.startsWith('  ')) continue;
       byOffset.set(line.slice(0, 8), line);
     }
-    const index = fs.readFileSync(path.join(wn, `index.${pos}`), 'utf8').split('\n');
-    for (const line of index) {
-      if (!line || line.startsWith('  ')) continue;
-      const parts = line.split(' ');
-      const lemma = parts[0];
-      if (!/^[a-z]{3,12}$/.test(lemma) || !common.has(lemma) || clues[lemma]) continue;
-      const synsetCnt = +parts[2];
-      const offsets = parts.slice(parts.length - synsetCnt);
-      const syn = byOffset.get(offsets[0]);
-      if (!syn) continue;
-      const gloss = syn.split('| ')[1];
-      if (!gloss) continue;
-      let def = gloss.split(';')[0].replace(/\s+/g, ' ').trim();
-      if (def.toLowerCase().includes(lemma) || def.length < 6) continue;
-      if (def.length > 90) def = def.slice(0, 87).replace(/\s+\S*$/, '') + '…';
-      clues[lemma] = def;
+    for (const raw of fs.readFileSync(path.join(wn, `index.${pos}`), 'utf8').split('\n')) {
+      if (!raw || raw.startsWith('  ')) continue;
+      const parts = raw.trim().split(/\s+/), lemma = parts[0];
+      const words = lemma.split('_'), phrase = words.length > 1, key = words.join('');
+      if (phrase ? words.length > 3 || !words.every((w) => /^[a-z]+$/.test(w) && (tierOf.get(w) || 9) <= 2) || key.length < 5 || key.length > 13 : !/^[a-z]{3,13}$/.test(lemma) || !tierOf.has(lemma)) continue;
+      if (clues.has(key) || RUDE.test(key)) continue;
+      const synsets = +parts[2], offsets = parts.slice(parts.length - synsets);
+      let clue = '';
+      for (const off of offsets.slice(0, 3)) {
+        const syn = byOffset.get(off), gloss = syn && syn.split('| ')[1];
+        if (!gloss) continue;
+        if (BAD.test(gloss)) { clue = '!'; break; }
+        let d = gloss.split(';')[0].replace(/\s+/g, ' ').trim();
+        if (words.some((w) => w.length > 2 && d.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2)))) || d.length < 6) continue;
+        if (d.length > 90) d = d.slice(0, 87).replace(/\s+\S*$/, '') + '…';
+        clue = d;
+        break;
+      }
+      if (!clue || clue === '!') continue;
+      const tier = phrase ? Math.max(...words.map((w) => tierOf.get(w))) + 1 : tierOf.get(lemma);
+      clues.set(key, [key, Math.min(4, tier), phrase ? `${clue} (${words.map((w) => w.length).join(',')})` : clue]);
     }
   }
-  fs.writeFileSync(outClues, JSON.stringify(clues));
-  console.log(`clues: ${Object.keys(clues).length}`);
+  const list = [...clues.values()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  list[0] = [...list[0], CLUE_VERSION]; // version marker on the first entry
+  fs.writeFileSync(outClues, JSON.stringify(list));
+  const byTier = [1, 2, 3, 4].map((k) => list.filter((e) => e[1] === k).length);
+  console.log(`clues: ${list.length} (by tier ${byTier.join(' / ')}) v${CLUE_VERSION}`);
 }
 console.log('assets ready');

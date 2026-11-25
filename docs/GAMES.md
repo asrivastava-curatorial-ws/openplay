@@ -134,14 +134,14 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 ## Word
 | Game | id | Notes | Status |
 |---|---|---|---|
-| Crossword | crossword | generated grids, clue bank > 10,000, daily, import packs | ⏳ |
-| Hindi Crossword (शब्द पहेली) | hindi-crossword | one akshara per cell, ~500 hand-written words | ⏳ |
-| Word Guess | word-guess | inspired by Wordle; daily word | ⏳ |
+| Crossword | crossword | generated grids, clue bank > 10,000, daily, import packs | ✅ |
+| Hindi Crossword (शब्द पहेली) | hindi-crossword | one akshara per cell, ~500 hand-written words | ✅ |
+| Word Guess | word-guess | inspired by Wordle; daily word | ✅ |
 | Word Tiles | word-tiles | inspired by Scrabble · AI · WiFi | ⏳ |
-| Letter Knots | letter-knots | inspired by Jumble | ⏳ |
-| Word Search | word-search | themes + import packs | ⏳ |
-| Hangman | hangman | | ⏳ |
-| Cryptogram | cryptogram | ~200 public-domain quotes + import packs | ⏳ |
+| Letter Knots | letter-knots | inspired by Jumble | ✅ |
+| Word Search | word-search | themes + import packs | ✅ |
+| Hangman | hangman | | ✅ |
+| Cryptogram | cryptogram | ~200 public-domain quotes + import packs | ✅ |
 
 ## Arcade
 | Game | id | Notes | Status |

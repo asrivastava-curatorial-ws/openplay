@@ -14,5 +14,5 @@ export default defineConfig({
   preview: { headers: isolation },
   build: { target: 'es2021', outDir: 'dist', chunkSizeWarningLimit: 4000, assetsInlineLimit: 0, sourcemap: false },
   worker: { format: 'es' },
-  test: { environment: 'happy-dom', include: ['tests/**/*.test.ts'], testTimeout: 120000 },
+  test: { environment: 'happy-dom', include: ['tests/**/*.test.ts'], setupFiles: ['tests/setup.ts'], testTimeout: 120000 },
 } as any);

@@ -544,6 +544,59 @@ function motif(s: IconSpec) {
           ))}
         </>
       );
+    case 'xword': case 'hxword': {
+      const hi = s.m === 'hxword', pat = ['##.##', '#.#.#', '#####', '#.#..', '###..'];
+      const ch = hi ? ['क', 'म', '', 'ल', 'घ', '', 'र', '', 'ता', '', 'ना', 'दी', 'ज', 'ल', 'प', '', 'की', '', '', '', 'या', 'द', 'व', '', ''] : ['C', 'A', '', 'T', 'O', 'L', '', 'R', '', 'W', 'E', 'X', 'I', 'S', 'T', 'A', '', 'L', '', '', 'P', 'E', 'N', '', ''];
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="4" fill="#0d1117" />
+          {pat.join('').split('').map((x, i) => x === '#' ? <g key={i}><rect x={9.5 + (i % 5) * 9} y={9.5 + Math.floor(i / 5) * 9} width="8.4" height="8.4" fill="#e6edf3" /><text x={13.7 + (i % 5) * 9} y={16.4 + Math.floor(i / 5) * 9} text-anchor="middle" font-size={hi ? 5.4 : 6.4} font-weight="800" font-family={hi ? "'Noto Sans Devanagari',sans-serif" : FONT_MONO} fill="#0d1117">{ch[i]}</text></g> : null)}
+          <rect x="9.5" y="9.5" width="8.4" height="8.4" fill="#ffd33d" opacity=".6" />
+        </>
+      );
+    }
+    case 'wguess': {
+      const rows = [['W', 'O', 'R', 'D', 'S'], ['S', 'W', 'O', 'R', 'E'], ['', '', '', '', '']];
+      const col = [['#30363d', '#bb8009', '#30363d', '#30363d', '#bb8009'], ['#2ea043', '#2ea043', '#2ea043', '#2ea043', '#2ea043']];
+      return (
+        <>
+          {rows.map((r, y) => r.map((l, x) => <g key={y * 5 + x}><rect x={8.5 + x * 9.6} y={16 + y * 11} width="8.6" height="9.6" rx="1.4" fill={y < 2 ? col[y][x] : 'none'} stroke={y < 2 ? 'none' : '#484f58'} stroke-width=".8" />
+            <text x={12.8 + x * 9.6} y={23.2 + y * 11} text-anchor="middle" font-size="6.4" font-weight="800" font-family={FONT_MONO} fill="#fff">{y === 1 ? 'GREAT'[x] : l}</text></g>))}
+        </>
+      );
+    }
+    case 'knots':
+      return (
+        <>
+          {['L', 'K', 'O', 'T', 'N'].map((l, i) => <g key={i}><rect x={8 + i * 10} y="14" width="9" height="11" rx="2" fill="#d29922" /><text x={12.5 + i * 10} y="22.6" text-anchor="middle" font-size="7.4" font-weight="800" font-family={FONT_MONO} fill="#0d1117">{l}</text></g>)}
+          {['K', 'N', 'O', 'T', 'S'].map((l, i) => <g key={'s' + i}><rect x={8 + i * 10} y="34" width="9" height="11" rx={i === 1 || i === 3 ? 4.5 : 2} fill="none" stroke={i === 1 || i === 3 ? '#d29922' : '#8b949e'} stroke-width="1.2" /><text x={12.5 + i * 10} y="42.6" text-anchor="middle" font-size="7.4" font-weight="800" font-family={FONT_MONO} fill={c2}>{i < 3 ? l : ''}</text></g>)}
+        </>
+      );
+    case 'wsearch': {
+      const L = 'TIGERAXMOQNLIONRBPVEDOGUH';
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="5" fill="#161b22" />
+          <line x1="14" y1="14" x2="50" y2="14" stroke="#3fb950" stroke-width="7" stroke-linecap="round" opacity=".45" />
+          <line x1="14" y1="23" x2="41" y2="50" stroke="#58a6ff" stroke-width="7" stroke-linecap="round" opacity=".45" />
+          {L.split('').map((l, i) => <text key={i} x={14 + (i % 5) * 9} y={16.6 + Math.floor(i / 5) * 9} text-anchor="middle" font-size="6.8" font-weight="700" font-family={FONT_MONO} fill="#e6edf3">{l}</text>)}
+        </>
+      );
+    }
+    case 'hang':
+      return (
+        <>
+          <g stroke="#8b949e" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M12 52H34M18 52V12H40V18" /></g>
+          <g stroke="#e6edf3" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="40" cy="23" r="5" /><path d="M40 28V40M40 31L34 36M40 31L46 36M40 40L35 48M40 40L45 48" /></g>
+          {[0, 1, 2, 3].map((i) => <line key={i} x1={36 + i * 6} y1="56" x2={40 + i * 6} y2="56" stroke="#8b949e" stroke-width="1.6" />)}
+        </>
+      );
+    case 'crypto':
+      return (
+        <>
+          {['Q', 'X', 'Z', 'B'].map((l, i) => <g key={i}><text x={13 + i * 12.6} y="30" text-anchor="middle" font-size="11" font-weight="800" font-family={FONT_MONO} fill={i < 2 ? '#d29922' : c2}>{'CODE'[i]}</text><line x1={8 + i * 12.6} y1="34" x2={18 + i * 12.6} y2="34" stroke="#8b949e" stroke-width="1.2" /><text x={13 + i * 12.6} y="42" text-anchor="middle" font-size="6.4" font-family={FONT_MONO} fill="#8b949e">{l}</text></g>)}
+        </>
+      );
     case 'cages': {
       // Killer Sudoku / Calcudoku: dashed cages with corner labels
       const labs = t.split('|');

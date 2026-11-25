@@ -166,3 +166,105 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .cube-pad { gap: 6px; }
 .cube-pair { display: inline-flex; gap: 2px; }
 .cube-pad .btn { min-width: 42px; min-height: 40px; font-size: 15px; padding: 0 8px; }
+
+/* Word Guess */
+.wg { display: flex; flex-direction: column; align-items: center; flex: 1; min-height: 0; padding: 4px 6px 8px; gap: 6px; }
+.wg-msg { min-height: 22px; font-weight: 700; color: var(--fg); }
+.wg-grid { display: grid; gap: 6px; flex: 0 1 auto; }
+.wg-row { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
+.wg-row.shake { animation: wg-shake 0.35s; }
+.wg-cell { width: min(13vw, 7.2vh, 58px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bd); border-radius: 6px; font-weight: 800; font-size: clamp(18px, 4.6vh, 30px); color: var(--fg); background: var(--bg); }
+.wg-cell.typed { border-color: #6e7681; animation: wg-pop 0.1s; }
+.wg-cell.hit { background: #2ea043; border-color: #2ea043; color: #fff; }
+.wg-cell.near { background: #bb8009; border-color: #bb8009; color: #fff; }
+.wg-cell.miss { background: #30363d; border-color: #30363d; color: #c9d1d9; }
+.wg-cell.flip { animation: wg-flip 0.5s both; }
+.wg-kb { display: flex; flex-direction: column; gap: 6px; width: min(100%, 560px); margin-top: auto; }
+.wg-kr { display: flex; gap: 5px; justify-content: center; }
+.wg-k { flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 6px; background: #484f58; color: #fff; font-weight: 700; font-size: 15px; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.wg-k.wide { flex: 1.6; font-size: 13px; }
+.wg-k.hit { background: #2ea043; } .wg-k.near { background: #bb8009; } .wg-k.miss { background: #21262d; color: #6e7681; }
+@keyframes wg-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+@keyframes wg-pop { 50% { transform: scale(1.08); } }
+@keyframes wg-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Hangman */
+.hm { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 4px 8px 8px; gap: 8px; }
+.hm-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.hm-art { height: min(36vh, 260px); width: auto; }
+.hm-side { display: flex; flex-direction: column; gap: 14px; max-width: 560px; align-items: center; }
+.hm-clue { color: var(--mu); text-align: center; margin: 0; font-size: 15px; }
+.hm-word { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.hm-l { width: 30px; height: 40px; border-bottom: 3px solid var(--fg); display: flex; align-items: flex-end; justify-content: center; font-size: 26px; font-weight: 800; }
+.hm-l.gap { margin-left: 18px; }
+.hm-l.miss { color: #f85149; }
+.hm-kb { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; width: min(100%, 640px); margin: 0 auto; }
+.hm-kb .wg-k { height: 46px; }
+.hm-kb .wg-k:disabled { opacity: 0.85; cursor: default; }
+@media (max-width: 520px) { .hm-kb { grid-template-columns: repeat(9, 1fr); } }
+
+/* Word Search */
+.ws { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 4px 8px 8px; }
+.ws-main { flex: 1; min-height: 0; display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.ws-grid { width: min(94vw, 70vh, 640px); height: auto; touch-action: none; user-select: none; }
+.ws-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-weight: 700; }
+.ws-list li.done { color: var(--mu); text-decoration: line-through; }
+@media (orientation: portrait) { .ws-list { grid-template-columns: repeat(3, auto); font-size: 13px; } }
+
+/* Letter Knots */
+.lk { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 4px 8px 8px; overflow: auto; }
+.lk-list { display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 6px 0 16px; }
+.lk-row { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 10px 14px; border: 1px solid var(--bd); border-radius: 12px; background: var(--bg2); width: min(100%, 520px); opacity: 0.7; }
+.lk-row.active { opacity: 1; border-color: var(--ac); }
+.lk-row.solved { opacity: 1; border-color: #2ea043; }
+.lk-row.bonus { border-width: 2px; }
+.lk-tiles, .lk-slots { display: flex; gap: 6px; justify-content: center; align-items: center; }
+.lk-slots.shake { animation: wg-shake 0.35s; }
+.lk-tile, .lk-slot { width: 40px; height: 40px; border-radius: 8px; font-weight: 800; font-size: 20px; font-family: inherit; cursor: pointer; }
+.lk-tile { background: #d29922; color: #0d1117; border: 0; }
+.lk-tile:disabled { opacity: 0.25; cursor: default; }
+.lk-slot { background: var(--bg); color: var(--fg); border: 2px solid var(--bd); }
+.lk-slot.ring { border-radius: 50%; border-color: #d29922; }
+.lk-row.solved .lk-slot { border-color: #2ea043; color: #3fb950; }
+.lk-row.solved .lk-slot.ring { border-color: #d29922; color: #e3b341; }
+.lk-q { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--bd); background: transparent; color: var(--mu); cursor: pointer; margin-left: 6px; }
+.lk-clue { margin: 0; color: var(--mu); font-size: 13px; text-align: center; }
+
+/* Cryptogram */
+.cr { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 4px 8px 8px; gap: 10px; }
+.cr-text { flex: 1; min-height: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px 18px; padding: 8px; max-width: 900px; margin: 0 auto; }
+.cr-word { display: inline-flex; gap: 3px; align-items: flex-end; }
+.cr-cell { width: 34px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; background: transparent; border: 0; border-bottom: 2px solid var(--bd); color: var(--fg); cursor: pointer; padding: 0 0 2px; font-family: inherit; }
+.cr-cell b { font-size: 22px; line-height: 1; min-height: 22px; }
+.cr-cell small { font-size: 12px; color: var(--mu); }
+.cr-cell.sel { background: rgba(56, 139, 253, 0.18); border-bottom-color: var(--ac); border-radius: 6px 6px 0 0; }
+.cr-cell.fixed b { color: #d29922; }
+.cr-cell.ok b { color: #3fb950; }
+.cr-p { font-size: 22px; font-weight: 800; padding-bottom: 20px; }
+.cr-src { text-align: center; color: var(--mu); margin: 0; }
+@media (max-width: 520px) { .cr-cell { width: 26px; height: 46px; } .cr-cell b { font-size: 18px; } }
+
+/* Crossword */
+.cw { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 4px 8px 8px; gap: 8px; }
+.cw-main { flex: 1; min-height: 0; display: flex; gap: 18px; justify-content: center; align-items: flex-start; overflow: auto; }
+.cw-grid { display: grid; gap: 2px; background: #30363d; padding: 2px; border-radius: 6px; align-self: center; }
+.cw-x { width: var(--cs); height: var(--cs); background: #0d1117; }
+.cw-c { position: relative; width: var(--cs); height: var(--cs); background: #e6edf3; color: #0d1117; border: 0; padding: 0; font-family: inherit; font-weight: 800; font-size: calc(var(--cs) * 0.55); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cw-c small { position: absolute; top: 1px; left: 2px; font-size: calc(var(--cs) * 0.26); font-weight: 600; color: #57606a; line-height: 1; }
+.cw-c.word { background: #b6d7ff; }
+.cw-c.sel { background: #ffd33d; }
+.cw-c.bad span { color: #cf222e; }
+.cw-c.done { background: #b4f1b4; }
+.cw-hi { font-size: calc(var(--cs) * 0.45); font-weight: 600; font-family: 'Noto Sans Devanagari', 'Lohit Devanagari', sans-serif; }
+.cw-clues { display: flex; gap: 16px; max-width: 520px; font-size: 13px; }
+.cw-clues h4 { margin: 0 0 4px; color: var(--mu); }
+.cw-clues ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.cw-clues li { cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.cw-clues li.on { background: rgba(56, 139, 253, 0.2); }
+.cw-clues li.ok { color: var(--mu); text-decoration: line-through; }
+.cw-bar { display: flex; gap: 8px; align-items: center; justify-content: center; text-align: center; font-size: 14px; }
+.cw-bar span { flex: 1; max-width: 640px; }
+.cw-keys { display: flex; flex-direction: column; gap: 5px; width: min(100%, 560px); margin: 0 auto; }
+.cw-pal { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.cw-pal .wg-k { flex: 0 0 auto; min-width: 46px; height: 46px; font-family: 'Noto Sans Devanagari', 'Lohit Devanagari', sans-serif; font-size: 20px; font-weight: 500; }
+@media (orientation: portrait), (max-width: 900px) { .cw-clues { display: none; } }

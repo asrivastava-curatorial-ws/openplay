@@ -5,6 +5,9 @@ const G = (id: string, name: string, cat: Category, blurb: string, players: [num
   id, name, cat, blurb, players, icon, load, lan: f.lan, ai: f.ai, defPlayers: f.def, tags: f.tags, counts: f.counts,
 });
 
+/** for games that need data files (word lists, clues): wait for the module's `ready` promise */
+const D = (p: () => Promise<any>): GameMeta['load'] => () => p().then(async (m) => { if (m.ready) await m.ready; return m; });
+
 /** Every game in OpenPlay. Code for each game loads only when it is opened. */
 export const GAMES: GameMeta[] = [
   // ---------- solitaire ----------
@@ -112,6 +115,14 @@ export const GAMES: GameMeta[] = [
   G('jigsaw', 'Jigsaw', 'puzzle', 'Classic jigsaw with pictures drawn in code — or your own photos.', [1, 1], { m: 'jigsaw' }, () => import('./jigsaw'), { tags: ['picture', 'photo', 'relax'] }),
   G('magic-cube', 'Magic Cube', 'puzzle', 'Twist a 3D cube until every face is one colour.', [1, 1], { m: 'cube' }, () => import('./magic-cube'), { tags: ['3d', 'twisty', 'speedcube', 'inspired by rubik'] }),
   G('mines', 'Mines', 'puzzle', 'Clear the field without touching a mine.', [1, 1], { m: 'mine' }, () => import('./mines'), { tags: ['windows', 'logic'] }),
+  // ---------- word ----------
+  G('crossword', 'Crossword', 'word', 'Fresh crosswords from 50,000 clues, every level and a daily puzzle.', [1, 1], { m: 'xword' }, D(() => import('./crossword')), { tags: ['clues', 'daily', 'english'] }),
+  G('hindi-crossword', 'Hindi Crossword (शब्द पहेली)', 'word', 'Hindi crossword with one akshara in each square.', [1, 1], { m: 'hxword' }, () => import('./hindi-crossword'), { tags: ['hindi', 'shabd paheli', 'devanagari', 'daily'] }),
+  G('word-guess', 'Word Guess', 'word', 'Six tries to find the hidden word — with a daily word.', [1, 1], { m: 'wguess' }, D(() => import('./word-guess')), { tags: ['wordle', 'daily', 'five letters'] }),
+  G('letter-knots', 'Letter Knots', 'word', 'Untangle four words; the circled letters make a fifth.', [1, 1], { m: 'knots' }, D(() => import('./letter-knots')), { tags: ['jumble', 'anagram', 'scramble'] }),
+  G('word-search', 'Word Search', 'word', 'Find the hidden words in a grid of letters, by theme.', [1, 1], { m: 'wsearch' }, () => import('./word-search'), { tags: ['themes', 'find words'] }),
+  G('hangman', 'Hangman', 'word', 'Guess the word letter by letter, with a dictionary clue.', [1, 1], { m: 'hang' }, D(() => import('./hangman')), { tags: ['letters', 'guess'] }),
+  G('cryptogram', 'Cryptogram', 'word', 'Crack the letter code to reveal a famous quotation.', [1, 1], { m: 'crypto' }, () => import('./cryptogram'), { tags: ['cipher', 'quotes', 'code'] }),
   // ---------- arcade ----------
   G('blockfall', 'Blockfall', 'arcade', 'Rotate falling blocks and complete the rows.', [1, 1], { m: 'blocks' }, () => import('./blockfall'), { tags: ['falling', 'blocks'] }),
 ];
