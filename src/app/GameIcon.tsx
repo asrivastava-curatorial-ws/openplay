@@ -688,6 +688,15 @@ function motif(s: IconSpec) {
           <circle cx="22" cy="20" r="6" fill="#f7f3e8" /><path d="M18 16 Q22 20 18 25" stroke="#f2cc0c" stroke-width="2.4" fill="none" /><path d="M26 15 Q22 20 26 25" stroke="#2f6fda" stroke-width="2.4" fill="none" />
         </>
       );
+    case 'tennis':
+      return (
+        <>
+          <path d="M20 10 H44 L56 54 H8 Z" fill="#2f5f9e" stroke="#f4f6f8" stroke-width="1.6" />
+          <path d="M24 10 L13 54 M40 10 L51 54 M16 40 H48 M22 20 H42 M32 20 V40" stroke="#f4f6f8" stroke-width="1.2" fill="none" />
+          <path d="M11 29 H53" stroke="#e6edf3" stroke-width="2.4" /><path d="M11 29 H53 V32 H11Z" fill="rgba(15,20,25,.4)" />
+          <circle cx="40" cy="22" r="3.6" fill="#d4e157" stroke="#9fb51c" stroke-width=".8" />
+        </>
+      );
     case 'business':
       return (
         <>

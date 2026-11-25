@@ -357,3 +357,31 @@ describe('beach volley', () => {
     expect(depth(100)).toBeGreaterThan(depth(4) + 2);
   });
 });
+
+import { newGame as atNew, scoreText as atScore, step as atStep } from '../src/games/ace-tennis/engine';
+describe('ace tennis', () => {
+  const idle = { mx: 0, my: 0, top: false, slice: false };
+  it('two computer players finish a short set with serves, rallies and the right score', () => {
+    const g = atNew([false, false], 'clay', 4, 1, 1, 7);
+    while (g.phase !== 'over' && g.t < 1500) { atStep(g, 1 / 120, [idle, idle]); g.events.length = 0; }
+    expect(g.phase).toBe('over');
+    const [a, b] = g.history[0];
+    expect(Math.max(a, b)).toBeGreaterThanOrEqual(4);
+    expect(Math.abs(a - b) >= 2 || Math.max(a, b) === 5).toBe(true);
+  });
+  it('tennis scoring: deuce and advantage', () => {
+    const g = atNew([true, false], 'hard', 6, 1, 1, 1);
+    g.pts = [3, 3]; expect(atScore(g)).toBe('Deuce');
+    g.pts = [4, 3]; expect(atScore(g)).toBe('Advantage you');
+    g.pts = [2, 1]; expect(atScore(g)).toBe('30 – 15');
+  });
+  it('you toss and serve: the ball heads for the diagonal box', () => {
+    const g = atNew([true, false], 'hard', 6, 1, 1, 2);
+    atStep(g, 1 / 120, [{ ...idle, top: true }, idle]);
+    let k = 0;
+    for (; k < 120 && g.phase === 'toss'; k++) atStep(g, 1 / 120, [{ ...idle, top: k > 40 && k % 2 === 0 }, idle]);
+    expect(g.phase).toBe('serve');
+    expect(g.b.vy).toBeGreaterThan(10);
+    expect(g.b.vx).toBeLessThan(0); // from the deuce side, across to the left box
+  });
+});

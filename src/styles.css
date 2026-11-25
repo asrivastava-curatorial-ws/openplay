@@ -552,3 +552,9 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .ss2-group { display: flex; gap: 8px; }
 .ss2-pad .btn { min-width: 60px; min-height: 54px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
 @media (hover: hover) and (pointer: fine) { .ss2-pad { display: none; } }
+
+/* Ace Tennis */
+.at-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 14px; }
+.at-board { border-collapse: collapse; font-size: 12px; background: #0b3d2e; color: #fff; border-radius: 6px; overflow: hidden; }
+.at-board td { padding: 1px 6px; } .at-board td.nm { min-width: 72px; } .at-board td.gm { background: #fff; color: #0b3d2e; font-weight: 800; text-align: center; }
+.at-pts { font-size: 15px; font-weight: 800; color: #ffe066; }
