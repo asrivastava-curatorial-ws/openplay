@@ -281,3 +281,31 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .hb-cls { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--mu); margin: 8px 0 2px; }
 .hb-pad .btn { min-width: 46px; font-size: 15px; }
 .hb-pad .gap { width: 14px; }
+/* Zone Cutter 3D */
+.zc-panel { max-width: 660px; max-height: 100%; overflow-y: auto; }
+.zc-logo { font-size: 32px; font-weight: 800; letter-spacing: .12em; color: #79c0ff; text-shadow: 0 0 22px #1f6febaa, 3px 3px 0 #0d1117; margin-bottom: 6px; }
+.zc-logo span { color: #e3b341; }
+.zc-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 14px 0 6px; text-align: left; }
+.zc-mode { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.zc-mode:hover { border-color: #58a6ff; box-shadow: 0 0 0 1px #58a6ff55; }
+.zc-mode b { font-size: 15px; color: #79c0ff; }
+.zc-mode span { font-size: 12px; color: var(--mu); }
+.zc-mode i { font-size: 11px; color: #e3b341; font-style: normal; }
+.zc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-top: 10px; }
+.zc-ch { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--bd); border-radius: 8px; padding: 7px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 58px; }
+.zc-ch b { font-size: 17px; }
+.zc-ch span { font-size: 10.5px; color: var(--mu); text-align: center; line-height: 1.2; }
+.zc-ch.done { border-color: #2ea043; }
+.zc-ch.done b { color: #3fb950; }
+.zc-ch:disabled { opacity: .4; cursor: default; }
+.zc-mons { display: grid; gap: 6px; margin: 10px 0; }
+.zc-mon { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--bd); border-radius: 8px; padding: 6px 8px; }
+.zc-hud { align-items: center; font-size: 13px; }
+.zc-bar { position: relative; width: 150px; height: 18px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--bd); overflow: hidden; display: inline-block; }
+.zc-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #1f6feb, #3fb950); }
+.zc-bar em { position: relative; font-style: normal; font-size: 11px; display: block; text-align: center; line-height: 16px; text-shadow: 0 1px 2px #000; }
+.zc-fx { font-size: 11px; border: 1px solid; border-radius: 999px; padding: 1px 8px; }
+.zc-msg { position: absolute; left: 0; right: 0; top: 14%; text-align: center; pointer-events: none; display: flex; flex-direction: column; gap: 4px; text-shadow: 0 2px 10px #000, 0 0 2px #000; }
+.zc-msg b { font-size: 28px; color: #e6edf3; }
+.zc-msg span { font-size: 15px; color: #c9d1d9; }
+.zc-msg.bad b { color: #ff7b72; }

@@ -1,155 +1,284 @@
+/** Zone Cutter 3D — a 3D territory-cutting game in the spirit of the classic flying Xonix remakes:
+ *  five kinds of game, 40 Classic levels, 30 Challenges, eight 3D worlds, six kinds of monster,
+ *  bonuses that help or hinder, and a time limit on every level. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import * as THREE from 'three';
 import type { ComponentGame, GameProps } from '../../core/types';
-import { rng } from '../../core/rng';
+import { disk } from '../../core/store';
+import { engineLoop, type LoopSound } from '../../core/audio';
 import { swipe } from '../../kits/arcade';
+import { BONUS_INFO, GW, LAND, newGame, pct, steer, step, type Game, type Mode } from './engine';
+import { CHALLENGES, CLASSIC_LEVELS, FREE_DEFAULT, MON_INFO, MON_ORDER, THEMES, classicDef, type FreeOpts, type LevelDef, type MonK } from './levels';
+import { View, type CamMode } from './view';
 
-const GW = 56, GH = 38, BORDER = 2, GOAL = 0.75;
-const LAND = 1, SEA = 0, TRAIL = 2;
-interface Ball { x: number; y: number; vx: number; vy: number; land: boolean }
+type Screen = 'menu' | 'challenges' | 'free' | 'play' | 'over';
+interface Progress { done: number[]; reached: number; best: Record<string, number> }
+interface Hud { level: string; world: string; pct: number; goal: number; time: number; clock: number; lives: number; score: number; fx: Game['fx']; mode: Mode }
+const MODES: { id: Mode; name: string; blurb: string }[] = [
+  { id: 'classic', name: 'Classic', blurb: `${CLASSIC_LEVELS} levels across eight worlds. Three lives and a clock on every level.` },
+  { id: 'challenge', name: 'Challenges', blurb: '30 hand-made boards with walls, islands and nasty monster mixes.' },
+  { id: 'trial', name: 'Time Trial', blurb: 'Three minutes on one clock. Clearing a level adds 40 seconds; getting caught costs 10.' },
+  { id: 'survival', name: 'Survival', blurb: 'One life, no clock. Every wave brings more monsters.' },
+  { id: 'free', name: 'Free play', blurb: 'Pick the monsters, the speed and the world. No pressure.' },
+];
+const CAMS: { id: CamMode; name: string }[] = [{ id: 'overview', name: 'Overview' }, { id: 'chase', name: 'Chase' }, { id: 'top', name: 'Top' }];
+const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
+const clock = (s: number) => (Number.isFinite(s) ? `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}` : '∞');
+const monList = (d: LevelDef) => MON_ORDER.filter((k) => d.mons[k]).map((k) => `${d.mons[k]} ${MON_INFO[k].name.toLowerCase()}${(d.mons[k] || 0) > 1 ? 's' : ''}`).join(', ');
 
 function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
   const mount = useRef<HTMLDivElement>(null);
-  const [hud, setHud] = useState({ pct: 0, level: 1, lives: 3, score: 0, msg: 'Cut off the sea — avoid the balls' });
-  const ctl = useRef<{ dir(d: string): void } | null>(null);
+  const view = useRef<View | null>(null);
+  const game = useRef<Game | null>(null);
+  const [screen, setScreen] = useState<Screen>('menu');
+  const [hud, setHud] = useState<Hud | null>(null);
+  const [msg, setMsg] = useState<{ text: string; sub?: string; until: number; bad?: boolean } | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [cam, setCam] = useState<CamMode>(() => disk.get<CamMode>('zone-cutter:cam', 'overview'));
+  const [prog, setProg] = useState<Progress>(() => ({ done: [], reached: 1, best: {}, ...disk.get<Partial<Progress>>('zone-cutter:progress', {}) }));
+  const [free, setFree] = useState<FreeOpts>(() => ({ ...FREE_DEFAULT, ...disk.get<Partial<FreeOpts>>('zone-cutter:free', {}) }));
+  const [startAt, setStartAt] = useState(1);
+  const [last, setLast] = useState<{ mode: Mode; level: number; g: Game } | null>(null);
+  const [noGL, setNoGL] = useState(false);
+  const st = useRef({ screen, paused, cam, last: null as null | { mode: Mode; level: number } });
+  st.current.screen = screen; st.current.paused = paused; st.current.cam = cam;
+  const runs = useRef(0);
+  /** on tall screens the field is turned a quarter: screen up is then grid −x */
+  const toGrid = (d: [number, number]): [number, number] => (view.current?.rot ? [d[1], -d[0]] : d);
+  const saveProg = (f: (p: Progress) => Progress) => setProg((p) => { const n = f(p); disk.set('zone-cutter:progress', n); return n; });
+
+  const demo = () => {
+    const g = newGame('free', { seed: seed ^ 0x5a5a, free: { mons: { ball: 4, fast: 1, eater: 1, big: 1 }, speed: 0.75, goal: 2, timer: false, theme: Math.floor(Math.random() * THEMES.length) } });
+    g.state = 'play'; g.events.length = 0; g.nextBonus = 1;
+    game.current = g;
+  };
+  const start = (mode: Mode, level = 1) => {
+    runs.current++;
+    const g = newGame(mode, { seed: (seed + runs.current * 7919) >>> 0, level, free: mode === 'free' ? free : undefined });
+    game.current = g; st.current.last = { mode, level };
+    setPaused(false); setScreen('play'); setMsg(null);
+    view.current?.snapCamera();
+    sfx.play('click', 0.5);
+  };
+
   useEffect(() => {
     const el = mount.current!;
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setHud((h) => ({ ...h, msg: 'This game needs 3D graphics (WebGL).' })); return; }
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setClearColor(0x0d1117);
-    el.appendChild(renderer.domElement);
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
-    scene.add(new THREE.HemisphereLight(0xdde8ff, 0x101820, 1.5));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(-20, 40, 25); scene.add(sun);
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), new THREE.MeshStandardMaterial({ color: 0x0b2a4a, roughness: 0.25, metalness: 0.3 }));
-    sea.rotation.x = -Math.PI / 2; sea.position.set(GW / 2 - 0.5, 0, GH / 2 - 0.5); scene.add(sea);
-    const box = new THREE.BoxGeometry(1, 1, 1);
-    const landMesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ color: 0x2f81f7, roughness: 0.55 }), GW * GH);
-    const trailMesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ color: 0xe3b341, emissive: 0x5a3d00 }), GW * GH);
-    scene.add(landMesh, trailMesh);
-    const ballGeo = new THREE.SphereGeometry(0.85, 20, 14), ballMat = new THREE.MeshStandardMaterial({ color: 0xe5534b, roughness: 0.25, metalness: 0.2 }), eaterMat = new THREE.MeshStandardMaterial({ color: 0xdb61a2, roughness: 0.3 });
-    const player = new THREE.Mesh(new THREE.OctahedronGeometry(0.9), new THREE.MeshStandardMaterial({ color: 0x3fb950, emissive: 0x0f5a24 }));
-    scene.add(player);
-    const ballMeshes: THREE.Mesh[] = [];
-    const f = rng({ seed }).f;
-    const st = { grid: new Uint8Array(GW * GH), level: 1, lives: 3, score: 0, px: 0, py: 0, dir: [0, 0] as [number, number], want: [0, 0] as [number, number], t: 0, balls: [] as Ball[], trail: [] as number[], dying: 0, over: false, step: 1 / 13, prev: [0, 0] };
-    const idx = (x: number, y: number) => y * GW + x;
-    const pct = () => { let n = 0, tot = 0; for (let y = BORDER; y < GH - BORDER; y++) for (let x = BORDER; x < GW - BORDER; x++) { tot++; if (st.grid[idx(x, y)] === LAND) n++; } return n / tot; };
-    const rebuild = () => {
-      const m = new THREE.Matrix4(); let a = 0, b = 0;
-      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-        const v = st.grid[idx(x, y)];
-        if (v === LAND) { m.makeScale(1, 0.8, 1).setPosition(x, 0.4, y); landMesh.setMatrixAt(a++, m); }
-        if (v === TRAIL) { m.makeScale(0.7, 0.18, 0.7).setPosition(x, 0.09, y); trailMesh.setMatrixAt(b++, m); }
-      }
-      landMesh.count = a; trailMesh.count = b; landMesh.instanceMatrix.needsUpdate = true; trailMesh.instanceMatrix.needsUpdate = true;
+    let v: View;
+    try { v = new View(el); } catch { setNoGL(true); return; }
+    view.current = v;
+    demo();
+    const ro = new ResizeObserver(() => v.resize()); ro.observe(el); v.resize();
+    let hum: LoopSound | null = null;
+    const held: string[] = [];
+    const steerNow = () => { const g = game.current; if (!g || st.current.screen !== 'play') return; const k = held[held.length - 1]; steer(g, k ? toGrid(DIRS[k]) : [0, 0], false); };
+    const kd = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (st.current.screen !== 'play') return;
+      if (DIRS[e.key]) { e.preventDefault(); if (!held.includes(e.key)) held.push(e.key); if (!st.current.paused) steerNow(); return; }
+      if (e.key === 'c' || e.key === 'C') { const i = CAMS.findIndex((c) => c.id === st.current.cam); const n = CAMS[(i + 1) % CAMS.length].id; setCam(n); disk.set('zone-cutter:cam', n); }
+      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') setPaused((p) => !p);
     };
-    const startLevel = () => {
-      st.grid.fill(SEA);
-      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (x < BORDER || y < BORDER || x >= GW - BORDER || y >= GH - BORDER) st.grid[idx(x, y)] = LAND;
-      st.px = Math.floor(GW / 2); st.py = 0; st.prev = [st.px, st.py]; st.dir = [0, 0]; st.want = [0, 0]; st.trail = [];
-      st.balls = [];
-      for (let k = 0; k < 1 + st.level; k++) st.balls.push({ x: 8 + f() * (GW - 16), y: 8 + f() * (GH - 16), vx: (f() < 0.5 ? -1 : 1) * (6 + st.level * 0.5), vy: (f() < 0.5 ? -1 : 1) * (6 + st.level * 0.5), land: false });
-      if (st.level >= 3) st.balls.push({ x: 0.5, y: GH - 1.5, vx: 5, vy: -5, land: true });
-      while (ballMeshes.length < st.balls.length) { const mm = new THREE.Mesh(ballGeo, ballMat); scene.add(mm); ballMeshes.push(mm); }
-      ballMeshes.forEach((mm, i) => { mm.visible = i < st.balls.length; mm.material = st.balls[i]?.land ? eaterMat : ballMat; });
-      rebuild();
-      const lv = st.level;
-      setHud((h) => ({ ...h, pct: 0, level: st.level, lives: st.lives, msg: `Level ${lv} — claim ${Math.round(GOAL * 100)}%` }));
-      setTimeout(() => setHud((h) => (h.msg.startsWith(`Level ${lv}`) ? { ...h, msg: '' } : h)), 2000);
-    };
-    startLevel();
-    const die = () => {
-      st.lives--; sfx.play('boom', 0.6); st.dying = 1;
-      for (const i of st.trail) st.grid[i] = SEA;
-      st.trail = []; rebuild();
-      if (st.lives <= 0) { st.over = true; setHud((h) => ({ ...h, lives: 0, msg: 'Game over' })); setTimeout(() => onEnd({ score: st.score, text: `Score ${st.score} · reached level ${st.level}` }), 1500); }
-      else setHud((h) => ({ ...h, lives: st.lives, msg: 'Caught!' }));
-      // back to the nearest land
-      let best = 0, bd = Infinity;
-      for (let i = 0; i < GW * GH; i++) if (st.grid[i] === LAND) { const d = Math.abs((i % GW) - st.px) + Math.abs(Math.floor(i / GW) - st.py); if (d < bd) { bd = d; best = i; } }
-      st.px = best % GW; st.py = Math.floor(best / GW); st.prev = [st.px, st.py]; st.dir = [0, 0]; st.want = [0, 0];
-    };
-    const close = () => {
-      // trail becomes land; every sea region without a ball is filled
-      for (const i of st.trail) st.grid[i] = LAND;
-      const reach = new Uint8Array(GW * GH), q: number[] = [];
-      for (const b of st.balls) if (!b.land) { const i = idx(Math.floor(b.x + 0.5), Math.floor(b.y + 0.5)); if (st.grid[i] === SEA && !reach[i]) { reach[i] = 1; q.push(i); } }
-      while (q.length) { const i = q.pop()!, x = i % GW, y = Math.floor(i / GW); for (const j of [x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1, i - GW, i + GW]) if (j >= 0 && j < GW * GH && st.grid[j] === SEA && !reach[j]) { reach[j] = 1; q.push(j); } }
-      let gained = st.trail.length;
-      for (let i = 0; i < GW * GH; i++) if (st.grid[i] === SEA && !reach[i]) { st.grid[i] = LAND; gained++; }
-      st.trail = [];
-      st.score += gained * st.level;
-      sfx.play(gained > 60 ? 'chime' : 'place', 0.6);
-      rebuild();
-      const p = pct();
-      setHud((h) => ({ ...h, pct: p, score: st.score }));
-      if (p >= GOAL) { st.score += Math.round((p - GOAL) * 4000) + 500 * st.level; st.level++; sfx.play('win', 0.6); startLevel(); setHud((h) => ({ ...h, score: st.score })); }
-    };
-    const move = () => {
-      const onLand = st.grid[idx(st.px, st.py)] === LAND;
-      let [dx, dy] = st.want;
-      if (!onLand && dx === -st.dir[0] && dy === -st.dir[1] && (dx || dy)) [dx, dy] = st.dir; // no turning back onto the trail
-      st.dir = [dx, dy];
-      if (!dx && !dy) return;
-      const nx = st.px + dx, ny = st.py + dy;
-      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) { st.want = [0, 0]; return; }
-      const v = st.grid[idx(nx, ny)];
-      if (v === TRAIL) { die(); return; }
-      st.prev = [st.px, st.py]; st.px = nx; st.py = ny;
-      if (v === SEA) { st.grid[idx(nx, ny)] = TRAIL; st.trail.push(idx(nx, ny)); rebuild(); }
-      else if (st.trail.length) { close(); st.want = [0, 0]; }
-      else if (onLand) { /* keep sliding along the land while the key is held */ }
-    };
-    const resize = () => { const w = el.clientWidth || 300, h = el.clientHeight || 300; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 62 : 40; camera.updateProjectionMatrix(); };
-    const ro = new ResizeObserver(resize); ro.observe(el); resize();
-    const D: Record<string, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    ctl.current = { dir: (d) => { if (D[d]) st.want = D[d]; } };
-    const offSwipe = swipe(renderer.domElement, (d) => { if (d === 'tap') st.want = [0, 0]; else st.want = D[d]; }, 18);
-    const held = new Set<string>();
-    const map: Record<string, string> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
-    const kd = (e: KeyboardEvent) => { const d = map[e.key]; if (d) { held.add(d); st.want = D[d]; e.preventDefault(); } };
-    const ku = (e: KeyboardEvent) => { const d = map[e.key]; if (!d) return; held.delete(d); if (st.grid[idx(st.px, st.py)] === LAND && !held.size) st.want = [0, 0]; };
-    addEventListener('keydown', kd); addEventListener('keyup', ku);
-    let raf = 0, last = performance.now();
-    const loop = (now: number) => {
+    const ku = (e: KeyboardEvent) => { const i = held.indexOf(e.key); if (i >= 0) { held.splice(i, 1); steerNow(); } };
+    const blur = () => { held.length = 0; if (st.current.screen === 'play') setPaused(true); };
+    addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('blur', blur);
+    const offSwipe = swipe(v.renderer.domElement, (d) => {
+      const g = game.current;
+      if (!g || st.current.screen !== 'play' || st.current.paused) return;
+      steer(g, d === 'tap' ? [0, 0] : toGrid(({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const)[d] as [number, number]), true);
+    }, 16);
+    let raf = 0, lastT = performance.now(), hudT = 0;
+    const loop = (nowMs: number) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dt = Math.min(0.05, (nowMs - lastT) / 1000), now = nowMs / 1000;
+      lastT = nowMs;
       if (document.hidden) return;
-      if (!st.over) {
-        if (st.dying > 0) st.dying -= dt;
-        else { st.t += dt; while (st.t >= st.step) { st.t -= st.step; move(); } }
-        for (const b of st.balls) {
-          const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt;
-          const blocked = (x: number, y: number) => { const gx = Math.floor(x + 0.5), gy = Math.floor(y + 0.5); if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return true; const v = st.grid[idx(gx, gy)]; return b.land ? v !== LAND : v === LAND; };
-          if (blocked(nx, b.y)) b.vx = -b.vx; else b.x = nx;
-          if (blocked(b.x, ny)) b.vy = -b.vy; else b.y = ny;
-          if (st.dying <= 0) {
-            const gx = Math.floor(b.x + 0.5), gy = Math.floor(b.y + 0.5);
-            const touchTrail = !b.land && st.trail.some((i) => Math.abs((i % GW) - b.x) < 0.9 && Math.abs(Math.floor(i / GW) - b.y) < 0.9);
-            const touchPlayer = Math.abs(gx - st.px) < 1 && Math.abs(gy - st.py) < 1 && (b.land || st.grid[idx(st.px, st.py)] !== LAND);
-            if (touchTrail || touchPlayer) die();
+      const g = game.current;
+      if (!g) return;
+      const playing = st.current.screen === 'play';
+      if (!(playing && st.current.paused)) step(g, dt);
+      if (playing) {
+        for (const e of g.events) {
+          switch (e.k) {
+            case 'start': setMsg({ text: `${g.def.name} · ${THEMES[g.def.theme].name}`, sub: `Claim ${Math.round(g.def.goal * 100)}% · ${monList(g.def)}`, until: now + 2.4 }); sfx.play('chime', 0.5); break;
+            case 'cut': sfx.play('tick', 0.25); break;
+            case 'claim': sfx.play(e.n > 120 ? 'chime' : 'place', 0.55); v.burst(e.x, 1.2, e.y, THEMES[g.def.theme].trail, Math.min(80, 16 + e.n / 6), 5); break;
+            case 'die': sfx.play('boom', 0.7); v.burst(e.x, 1, e.y, '#ff7b72', 70, 8); setMsg({ text: e.why === 'Time is up' ? 'Time is up!' : 'Caught!', sub: e.why === 'Time is up' ? 'You lose a life' : e.why, until: now + 1.6, bad: true }); break;
+            case 'bonus': sfx.play(e.good ? 'coin' : 'error', 0.6); v.burst(e.x, 1.2, e.y, e.good ? '#e3b341' : '#a371f7', 30, 4); setMsg({ text: e.text, until: now + 1.4, bad: !e.good }); break;
+            case 'eat': sfx.play('pop', 0.3); v.burst(e.x, 0.9, e.y, MON_INFO.eater.col, 12, 3); break;
+            case 'clear': sfx.play('win', 0.6); setMsg({ text: 'Zone claimed!', sub: `${Math.round(pct(g) * 100)}% · bonus ${e.bonus.toLocaleString('en-IN')}`, until: now + 2.8 }); break;
+            case 'life': sfx.play('chime', 0.6); setMsg({ text: 'Extra life!', until: now + 1.4 }); break;
+            case 'warn': sfx.play('error', 0.5); setMsg({ text: '15 seconds left!', until: now + 1.4, bad: true }); break;
+            case 'spawn': sfx.play('pop', 0.15); break;
+            case 'over': finish(g); break;
           }
         }
+        if (!hum) hum = engineLoop();
+        const moving = (g.dir[0] || g.dir[1]) && g.state === 'play' && !st.current.paused;
+        hum.set(moving ? (g.fx.speed > 0 ? 0.75 : 0.5) : 0.18, g.state === 'play' && !st.current.paused ? 0.5 : 0);
+      } else if (hum) { hum.stop(); hum = null; }
+      g.events.length = 0;
+      v.mode = playing ? st.current.cam : 'orbit';
+      v.sync(g, dt, now); v.render();
+      hudT -= dt;
+      if (playing && hudT <= 0) {
+        hudT = 0.1;
+        setHud({ level: g.def.name, world: THEMES[g.def.theme].name, pct: pct(g), goal: g.def.goal, time: g.time, clock: g.clock, lives: g.lives, score: g.score, fx: { ...g.fx }, mode: g.mode });
+        setMsg((m) => (m && m.until < now ? null : m));
       }
-      st.balls.forEach((b, i) => { const mm = ballMeshes[i]; mm.position.set(b.x, b.land ? 1.65 : 0.85 + Math.abs(Math.sin(now / 160 + i)) * 0.45, b.y); });
-      const k = Math.min(1, st.t / st.step);
-      player.position.set(st.prev[0] + (st.px - st.prev[0]) * k, st.grid[idx(st.px, st.py)] === LAND ? 1.4 : 0.7, st.prev[1] + (st.py - st.prev[1]) * k);
-      player.rotation.y = now / 250; player.visible = st.dying <= 0 || Math.floor(now / 90) % 2 === 0;
-      const portrait = camera.aspect < 1; camera.position.set(GW / 2 - 0.5, portrait ? GH * 1.9 : GH * 0.95, GH / 2 + (portrait ? GH * 1.2 : GH * 0.78)); camera.lookAt(GW / 2 - 0.5, 0, GH / 2 + 1.5);
-      renderer.render(scene, camera);
     };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); offSwipe(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); renderer.dispose(); el.removeChild(renderer.domElement); };
-  }, [seed]);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); offSwipe(); hum?.stop(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', blur); v.dispose(); view.current = null; };
+  }, []);
+
+  const finish = (g: Game) => {
+    const mode = g.mode, level = g.level, won = g.result === 'won';
+    sfx.play(won ? 'win' : 'lose', 0.6);
+    saveProg((p) => {
+      const n = { ...p, best: { ...p.best } };
+      if (g.score > (n.best[mode] || 0)) n.best[mode] = g.score;
+      if (mode === 'challenge' && won && !n.done.includes(level)) n.done = [...n.done, level].sort((a, b) => a - b);
+      if (mode === 'classic') n.reached = Math.max(n.reached, Math.min(CLASSIC_LEVELS, won ? CLASSIC_LEVELS : level));
+      return n;
+    });
+    const text = mode === 'challenge' ? `Challenge ${level} · ${g.def.name}${won ? ' complete' : ''}` : mode === 'classic' ? (won ? `All ${CLASSIC_LEVELS} levels cleared!` : `Reached level ${level}`) : mode === 'trial' ? `${g.cleared} level${g.cleared === 1 ? '' : 's'} cleared in Time Trial` : mode === 'survival' ? `Survived ${g.cleared} wave${g.cleared === 1 ? '' : 's'}` : `Free play · ${g.cleared} cleared`;
+    setLast({ mode, level, g });
+    setScreen('over');
+    onEnd({ won: mode === 'challenge' || mode === 'classic' ? won : undefined, score: g.score, text });
+    setTimeout(() => { if (st.current.screen !== 'play') demo(); }, 2500);
+  };
+  const toMenu = () => { setScreen('menu'); setPaused(false); setMsg(null); demo(); };
+  const setCamera = (c: CamMode) => { setCam(c); disk.set('zone-cutter:cam', c); };
+  const setFreeOpt = (o: Partial<FreeOpts>) => setFree((f) => { const n = { ...f, ...o }; disk.set('zone-cutter:free', n); return n; });
+  const dpad = (d: [number, number]) => ({
+    onPointerDown: (e: PointerEvent) => { e.preventDefault(); const g = game.current; if (g && !paused) steer(g, toGrid(d), true); },
+    onPointerUp: () => { const g = game.current; if (g && g.grid[g.py * GW + g.px] === LAND) steer(g, [0, 0], true); },
+  });
+
+  const unlocked = (i: number) => i <= Math.max(3, (prog.done.length ? Math.max(...prog.done) : 0) + 2);
+  let panel = null;
+  if (screen === 'menu') {
+    panel = (
+      <div class="panel zc-panel center">
+        <div class="zc-logo">ZONE CUTTER <span>3D</span></div>
+        <p class="muted">Fly your cutter out over the sea and claim it as land — before the monsters touch your trail.</p>
+        <div class="zc-modes">
+          {MODES.map((m) => (
+            <button key={m.id} class="zc-mode" onClick={() => (m.id === 'challenge' ? setScreen('challenges') : m.id === 'free' ? setScreen('free') : start(m.id, m.id === 'classic' ? startAt : 1))}>
+              <b>{m.name}</b><span>{m.blurb}</span>{prog.best[m.id] ? <i>best {prog.best[m.id].toLocaleString('en-IN')}</i> : null}
+            </button>
+          ))}
+        </div>
+        {prog.reached > 1 && (
+          <div class="field" style={{ justifyContent: 'center' }}>
+            <label style={{ minWidth: 0 }}>Classic starts at</label>
+            <select value={startAt} onChange={(e) => setStartAt(+e.currentTarget.value)}>{Array.from({ length: prog.reached }, (_, i) => <option key={i} value={i + 1}>Level {i + 1} · {THEMES[classicDef(i + 1).theme].name}</option>)}</select>
+          </div>
+        )}
+        <div class="field" style={{ justifyContent: 'center' }}><label style={{ minWidth: 0 }}>Camera</label><div class="seg">{CAMS.map((c) => <button key={c.id} class={cam === c.id ? 'on' : ''} onClick={() => setCamera(c.id)}>{c.name}</button>)}</div></div>
+      </div>
+    );
+  } else if (screen === 'challenges') {
+    panel = (
+      <div class="panel zc-panel">
+        <h2>Challenges</h2>
+        <p class="hb-small">{prog.done.length} of {CHALLENGES.length} complete. Finish one to open the next ones.</p>
+        <div class="zc-grid">
+          {CHALLENGES.map((c, i) => {
+            const n = i + 1, ok = unlocked(n), done = prog.done.includes(n);
+            return (
+              <button key={n} class={`zc-ch${done ? ' done' : ''}`} disabled={!ok} title={`${c.name}: ${monList(c)}`} onClick={() => start('challenge', n)}>
+                <b>{done ? '✓' : n}</b><span>{ok ? c.name : 'Locked'}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div class="row" style={{ marginTop: '12px' }}><button class="btn ghost" onClick={() => setScreen('menu')}>Back</button></div>
+      </div>
+    );
+  } else if (screen === 'free') {
+    panel = (
+      <div class="panel zc-panel">
+        <h2>Free play</h2>
+        <div class="zc-mons">
+          {MON_ORDER.map((k: MonK) => (
+            <div key={k} class="zc-mon">
+              <span class="hb-dot" style={{ background: MON_INFO[k].col }} />
+              <span style={{ flex: 1 }}><b>{MON_INFO[k].name}</b><br /><span class="hb-small">{MON_INFO[k].blurb}</span></span>
+              <button class="btn icon" disabled={!(free.mons[k] || 0)} onClick={() => setFreeOpt({ mons: { ...free.mons, [k]: Math.max(0, (free.mons[k] || 0) - 1) } })}>−</button>
+              <b style={{ width: '18px', textAlign: 'center' }}>{free.mons[k] || 0}</b>
+              <button class="btn icon" disabled={(free.mons[k] || 0) >= 6} onClick={() => setFreeOpt({ mons: { ...free.mons, [k]: (free.mons[k] || 0) + 1 } })}>+</button>
+            </div>
+          ))}
+        </div>
+        <div class="field"><label>Speed</label><div class="seg">{[[0.7, 'Slow'], [1, 'Normal'], [1.3, 'Fast']].map(([v, n]) => <button key={n} class={free.speed === v ? 'on' : ''} onClick={() => setFreeOpt({ speed: v as number })}>{n}</button>)}</div></div>
+        <div class="field"><label>Claim</label><div class="seg">{[0.6, 0.75, 0.9].map((v) => <button key={v} class={free.goal === v ? 'on' : ''} onClick={() => setFreeOpt({ goal: v })}>{Math.round(v * 100)}%</button>)}</div></div>
+        <div class="field"><label>Clock</label><div class="seg"><button class={!free.timer ? 'on' : ''} onClick={() => setFreeOpt({ timer: false })}>Off</button><button class={free.timer ? 'on' : ''} onClick={() => setFreeOpt({ timer: true })}>On</button></div></div>
+        <div class="field"><label>World</label><select value={free.theme} onChange={(e) => setFreeOpt({ theme: +e.currentTarget.value })}><option value={-1}>A new one each level</option>{THEMES.map((t, i) => <option key={i} value={i}>{t.name}</option>)}</select></div>
+        <div class="row" style={{ marginTop: '12px' }}>
+          <button class="btn primary big" disabled={!MON_ORDER.some((k) => (free.mons[k] || 0) > 0 && !MON_INFO[k].land)} onClick={() => start('free')}>Fly</button>
+          <button class="btn ghost" onClick={() => setScreen('menu')}>Back</button>
+        </div>
+        {!MON_ORDER.some((k) => (free.mons[k] || 0) > 0 && !MON_INFO[k].land) && <p class="hb-small">Add at least one sea monster — otherwise the first cut claims everything.</p>}
+      </div>
+    );
+  } else if (screen === 'over' && last) {
+    const g = last.g, won = g.result === 'won';
+    panel = (
+      <div class="panel zc-panel center">
+        <h2 style={{ color: won ? 'var(--ok)' : undefined }}>{won ? (last.mode === 'challenge' ? 'Challenge complete!' : `All ${CLASSIC_LEVELS} levels cleared!`) : g.result === 'time' ? 'Time is up' : 'Game over'}</h2>
+        <p class="muted">{last.mode === 'challenge' ? `${last.level}. ${g.def.name}` : `${MODES.find((m) => m.id === last.mode)!.name} · ${g.def.name} · ${g.cleared} cleared`}</p>
+        <p style={{ fontSize: '28px', fontWeight: 800, margin: '8px 0' }}>{g.score.toLocaleString('en-IN')}</p>
+        <p class="hb-small">Best {(prog.best[last.mode] || 0).toLocaleString('en-IN')}</p>
+        <div class="row" style={{ justifyContent: 'center', marginTop: '12px' }}>
+          {last.mode === 'challenge' && won && last.level < CHALLENGES.length && <button class="btn primary" onClick={() => start('challenge', last.level + 1)}>Next challenge</button>}
+          <button class={`btn${last.mode === 'challenge' && won ? '' : ' primary'}`} onClick={() => start(last.mode, last.mode === 'challenge' ? last.level : last.mode === 'classic' ? startAt : 1)}>{last.mode === 'challenge' && !won ? 'Try again' : 'Play again'}</button>
+          <button class="btn ghost" onClick={toMenu}>Menu</button>
+        </div>
+      </div>
+    );
+  }
+
+  const h = hud;
   return (
     <>
-      <div class="cg-hud"><span>Claimed <b>{Math.round(hud.pct * 100)}%</b> / {Math.round(GOAL * 100)}%</span><span>Level <b>{hud.level}</b></span><span>Lives <b>{hud.lives}</b></span><span>Score <b>{hud.score}</b></span></div>
+      {screen === 'play' && h && (
+        <div class="cg-hud zc-hud">
+          <span>{h.level}</span>
+          <span class="zc-bar" title="Claimed"><i style={{ width: `${Math.min(100, (h.pct / Math.max(0.01, h.goal)) * 100)}%` }} /><em>{Math.round(h.pct * 100)}% / {Math.round(h.goal * 100)}%</em></span>
+          <span style={{ color: (h.mode === 'trial' ? h.clock : h.time) < 15 ? '#f85149' : undefined }}>⏱ <b>{clock(h.mode === 'trial' ? h.clock : h.time)}</b></span>
+          {h.mode !== 'trial' && <span><b style={{ color: '#f85149' }}>{'♥'.repeat(Math.min(6, Math.max(0, h.lives)))}</b>{h.lives > 6 ? ` ×${h.lives}` : ''}</span>}
+          <span>Score <b>{h.score.toLocaleString('en-IN')}</b></span>
+          {(Object.keys(h.fx) as (keyof Game['fx'])[]).filter((k) => h.fx[k] > 0).map((k) => <span key={k} class="zc-fx" style={{ borderColor: k === 'fast' ? '#a371f7' : BONUS_INFO[k as 'slow'].col }}>{k === 'fast' ? 'Monsters fast' : BONUS_INFO[k as 'slow'].name} {Math.ceil(h.fx[k])}s</span>)}
+        </div>
+      )}
       <div class="cg-center" style={{ padding: 0, position: 'relative' }}>
         <div ref={mount} style={{ width: '100%', height: '100%', minHeight: '300px' }} />
-        {hud.msg && <div class="t2048-msg" style={{ bottom: '10%' }}>{hud.msg}</div>}
+        {noGL && <div class="overlay"><div class="panel center"><h2>3D graphics are off</h2><p class="muted">Zone Cutter 3D needs WebGL, which this device or browser has turned off.</p></div></div>}
+        {msg && screen === 'play' && <div class={`zc-msg${msg.bad ? ' bad' : ''}`}><b>{msg.text}</b>{msg.sub && <span>{msg.sub}</span>}</div>}
+        {panel && <div class="overlay" style={{ background: 'rgba(1,4,9,.35)' }}>{panel}</div>}
+        {paused && screen === 'play' && (
+          <div class="overlay">
+            <div class="panel zc-panel center">
+              <h2>Paused</h2>
+              <div class="field" style={{ justifyContent: 'center' }}><label style={{ minWidth: 0 }}>Camera</label><div class="seg">{CAMS.map((c) => <button key={c.id} class={cam === c.id ? 'on' : ''} onClick={() => setCamera(c.id)}>{c.name}</button>)}</div></div>
+              <div class="row" style={{ justifyContent: 'center', marginTop: '10px' }}>
+                <button class="btn primary" onClick={() => setPaused(false)}>Resume</button>
+                <button class="btn ghost" onClick={toMenu}>Quit to menu</button>
+              </div>
+              <p class="hb-small" style={{ marginTop: '12px' }}>Arrows or WASD fly (hold them to glide along the land) · swipe on touch screens · C camera · P pause</p>
+            </div>
+          </div>
+        )}
       </div>
-      <div class="pad">{(['left', 'up', 'down', 'right'] as const).map((d) => <button key={d} class="btn" aria-label={d} onPointerDown={(e) => { e.preventDefault(); ctl.current?.dir(d); }}>{{ left: '◀', up: '▲', down: '▼', right: '▶' }[d]}</button>)}</div>
+      {screen === 'play' && (
+        <div class="pad">
+          <button class="btn" aria-label="left" {...dpad([-1, 0])}>◀</button>
+          <button class="btn" aria-label="up" {...dpad([0, -1])}>▲</button>
+          <button class="btn" aria-label="down" {...dpad([0, 1])}>▼</button>
+          <button class="btn" aria-label="right" {...dpad([1, 0])}>▶</button>
+          <button class="btn" onClick={() => { const i = CAMS.findIndex((c) => c.id === cam); setCamera(CAMS[(i + 1) % CAMS.length].id); }}>Cam</button>
+          <button class="btn" aria-label="Pause" onClick={() => setPaused(true)}>II</button>
+        </div>
+      )}
     </>
   );
 }
@@ -158,14 +287,23 @@ const game: ComponentGame = {
   kind: 'component',
   Component: ZoneCutter,
   rules: `## Goal
-Claim at least 75% of the field to finish a level.
+Claim the target share of the field — usually 75% — before the level clock runs out.
 
 ## How to play
-Leave the blue land and cut across the dark sea — you leave a gold trail. Get back to land and the trail closes off the sea: every part of the sea without a ball in it becomes land.
+Your cutter hovers over the land freely. Fly out over the sea and it leaves a glowing trail; out there you cannot stop and cannot turn straight back. Reach land again and the trail closes: every part of the sea with no sea monster in it becomes land.
 
-## Watch out
-If a red ball touches your trail or you while you are at sea, you lose a life. From level 3 a pink ball rolls along the land too. You cannot turn straight back onto your own trail.
+## Monsters
+* **Sea balls**, **fast balls** and **big balls** bounce around the sea. If one touches your trail — or you, out at sea — you lose a life.
+* **Eaters** bounce around the sea too, and bite chunks out of your land.
+* **Land mines** roll across the land; **hunters** creep across it towards you.
 
-**Controls:** arrow keys or WASD (hold to move along the land), swipes or the buttons; tap to stop on land.`,
+## Bonuses
+Bonus icons float above the sea for a few seconds. Fly over one, or claim the sea it floats over: extra life, extra time, bonus points, slow monsters, freeze, speed up — or a **?** surprise, which might help or hinder.
+
+## Kinds of game
+**Classic** (${CLASSIC_LEVELS} levels in eight worlds), **Challenges** (30 hand-made boards), **Time Trial** (one three-minute clock), **Survival** (one life, waves of monsters) and **Free play** (set it up your way).
+
+## Controls
+Arrow keys or WASD; hold a key to glide along the land. Swipe on touch screens (tap to stop on land) or use the buttons. **C** changes the camera (overview, chase, top-down); **P** pauses.`,
 };
 export default game;
