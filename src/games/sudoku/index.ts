@@ -80,7 +80,7 @@ Fill the grid so that every row, every column and every 3×3 box contains the di
   sound: (a) => (a.k === 'set' ? 'tick' : 'click'),
   scene: (s, ctx) => gridScene({
     n: 9, box: 3, given: s.given, vals: s.vals, notes: s.notes, conflicts: E.conflicts(s), solved: E.solved(s),
-    info: [s.daily ? `Daily · ${s.daily}` : `Sudoku · ${s.level}`, `Mistakes: ${s.mistakes}`, s.notesOn ? 'Notes mode on' : 'Tap a square, then a number'],
+    info: [s.daily ? `Daily · ${s.daily}` : s.level === 'pack' ? 'Sudoku · from my packs' : `Sudoku · ${s.level}`, `Mistakes: ${s.mistakes}`, s.notesOn ? 'Notes mode on' : 'Tap a square, then a number'],
   }, ctx),
 };
 export default game;

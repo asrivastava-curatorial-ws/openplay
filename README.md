@@ -47,6 +47,8 @@ wget https://github.com/asrivastava-curatorial-ws/openplay/releases/download/v1.
 sudo apt install ./OpenPlay_1.0.0_amd64.deb
 ```
 
+The Debian package is called `open-play` (`sudo apt remove open-play` uninstalls it).
+
 ## Playing over WiFi
 
 Pick a game with the **WiFi** tag and press **Host WiFi game**. Other players scan the QR code
