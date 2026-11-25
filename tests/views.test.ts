@@ -23,7 +23,7 @@ function fakeCtx() {
 }
 const { ctx: shared, bad } = fakeCtx();
 (HTMLCanvasElement.prototype as any).getContext = function () { return shared; };
-if (!(globalThis as any).Path2D) (globalThis as any).Path2D = class { moveTo() {} lineTo() {} closePath() {} };
+if (!(globalThis as any).Path2D) (globalThis as any).Path2D = class { moveTo() {} lineTo() {} closePath() {} arc() {} arcTo() {} quadraticCurveTo() {} bezierCurveTo() {} rect() {} };
 
 describe('views draw cleanly', () => {
   it('mutant city', async () => {
@@ -75,6 +75,35 @@ describe('views draw cleanly', () => {
     for (const mode of ['slalom', 'race'] as const) for (let i = 0; i < 3; i++) {
       const k = rr.newRace(i, mode, 1, 2), v6 = new rrv.View(); k.boats[0].ai = true;
       for (let f = 0; f < 600; f++) { rr.step(k, 1 / 60, { left: false, right: false, fwd: false, back: false }); v6.draw(shared, f % 2 ? 1280 : 420, f % 2 ? 720 : 860, k, f / 60, 1 / 60); k.events.length = 0; }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
+  it('bhoot chase', async () => {
+    const { newGame, step } = await import('../src/games/bhoot-chase/engine');
+    const { View } = await import('../src/games/bhoot-chase/view');
+    for (const lv of [1, 3, 6, 10]) {
+      const g = newGame(1, 4, lv), v = new View();
+      g.phase = 'play'; g.first = false;
+      for (let f = 0; f < 400; f++) {
+        step(g, 1 / 60, ([0, 1, 2, 3] as const)[(f >> 5) % 4]);
+        if (f === 120) { g.frightT = 4; g.frightLen = 5; for (const gh of g.gs) gh.fright = gh.mode === 'out'; }
+        if (f === 250) { g.fruit = { kind: lv % 8, t: 5 }; g.pops.push({ x: 100, y: 100, text: '400', t: 0, col: '#fff' }); }
+        v.draw(shared, 900, 1000, g, 7, f / 60); g.events.length = 0;
+      }
+      g.phase = 'dying'; g.phaseT = 0; for (let f = 0; f < 60; f++) { g.phaseT += 1 / 30; v.draw(shared, 900, 1000, g, 7, f / 60); }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
+  it('qila defence', async () => {
+    const { newGame, step, build, startWave, upgrade, TOWER_KINDS } = await import('../src/games/qila-defence/engine');
+    const { View } = await import('../src/games/qila-defence/view');
+    for (let m = 0; m < 3; m++) for (const [w, h] of [[1280, 720], [430, 860]]) {
+      const g = newGame(m, 1, 2), v = new View();
+      g.gold = 5000;
+      let k = 0;
+      for (let y = 0; y < 12 && k < 10; y += 2) for (let x = 1; x < 18 && k < 10; x += 3) { const t = build(g, TOWER_KINDS[k % 5], x, y); if (t) { upgrade(g, t); k++; } }
+      g.wave = 9; startWave(g);
+      for (let f = 0; f < 900; f++) { step(g, 1 / 60); if (f % 3 === 0) v.draw(shared, w, h, g, f / 60, { sel: g.towers[0] ?? null, hover: [3, 3], place: 'cannon', bar: 80 }); g.events.length = 0; }
     }
     expect(bad.slice(0, 3)).toEqual([]);
   });

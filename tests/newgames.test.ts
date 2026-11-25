@@ -712,7 +712,7 @@ describe('bhoot chase', () => {
     expect(g.score).toBe(before + 200);
     expect(out.mode).toBe('eyes');
     let guard = 0;
-    while (out.mode !== 'out' && guard++ < 120 * 30) { step(g, 1 / 120, null); if (g.phase === 'dying') { g.phase = 'play'; } }
+    while (out.mode !== 'out' && guard++ < 120 * 30) { step(g, 1 / 120, null); if ((g.phase as string) === 'dying') g.phase = 'play'; }
     expect(out.mode).toBe('out');
     expect(out.fright).toBe(false);
   });
@@ -730,5 +730,67 @@ describe('bhoot chase', () => {
     expect(g.level).toBe(3);
     expect(g.mazeIdx).toBe(1);
     expect(g.left).toBeGreaterThan(200);
+  });
+});
+
+describe('qila defence', () => {
+  it('builds only on open ground, upgrades twice and sells for most of the cost', async () => {
+    const { newGame, build, upgrade, sell, sellValue, canBuild, COLS, ROWS } = await import('../src/games/qila-defence/engine');
+    const g = newGame(0, 1, 1);
+    let road = -1;
+    for (let i = 0; i < COLS * ROWS; i++) if (g.pathTiles[i]) { road = i; break; }
+    expect(canBuild(g, road % COLS, (road / COLS) | 0)).toBe(false);
+    expect(build(g, 'archer', road % COLS, (road / COLS) | 0)).toBe(null);
+    const t = build(g, 'archer', 3, 4)!;
+    expect(t).toBeTruthy();
+    expect(build(g, 'cannon', 3, 4)).toBe(null); // taken
+    g.gold = 1000;
+    expect(upgrade(g, t)).toBe(true); expect(upgrade(g, t)).toBe(true); expect(upgrade(g, t)).toBe(false);
+    expect(t.spent).toBe(70 + 60 + 110);
+    const before = g.gold; const v = sellValue(t); sell(g, t);
+    expect(g.gold).toBe(before + v); expect(v).toBe(Math.floor(240 * 0.7));
+  });
+  it('lets invaders through to knock the walls down, and pays for every one stopped', async () => {
+    const { newGame, startWave, step, ENEMIES } = await import('../src/games/qila-defence/engine');
+    const g = newGame(0, 1, 1), lives = g.lives;
+    startWave(g);
+    for (let k = 0; k < 60 * 90 && g.phase === 'wave'; k++) step(g, 1 / 60);
+    expect(g.phase).toBe('build');
+    expect(lives - g.lives).toBe(10 * ENEMIES.sipahi.lives); // no towers: all ten sipahis reach the gate
+    const g2 = newGame(0, 1, 1);
+    g2.gold = 2000;
+    const { build } = await import('../src/games/qila-defence/engine');
+    for (const [x, y] of [[3, 3], [3, 1], [5, 4], [5, 6], [3, 6]]) build(g2, 'archer', x, y);
+    const gold0 = g2.gold;
+    startWave(g2);
+    for (let k = 0; k < 60 * 90 && g2.phase === 'wave'; k++) step(g2, 1 / 60);
+    expect(g2.lives).toBe(g2.maxLives);
+    expect(g2.kills).toBe(10);
+    expect(g2.gold).toBeGreaterThan(gold0 + 10 * ENEMIES.sipahi.reward);
+  });
+  it('keeps arrows off nobody: cannon cannot hit flyers, the smoke slows the march', async () => {
+    const { newGame, startWave, step, build, WAVES } = await import('../src/games/qila-defence/engine');
+    const g = newGame(0, 1, 1);
+    g.gold = 3000;
+    for (const [x, y] of [[3, 3], [5, 4], [3, 6], [5, 6], [8, 7]]) build(g, 'cannon', x, y);
+    g.wave = WAVES.findIndex((w) => w.every(([k]) => k === 'hawk' || k === 'sipahi')) ; // the hawk wave
+    startWave(g);
+    let hawkHurt = false;
+    for (let k = 0; k < 60 * 60 && g.phase === 'wave'; k++) { step(g, 1 / 60); if (g.enemies.some((e) => e.kind === 'hawk' && e.hp < e.max)) hawkHurt = true; }
+    expect(hawkHurt).toBe(false);
+    const s = newGame(0, 1, 2);
+    s.gold = 1000; build(s, 'smoke', 3, 3); startWave(s);
+    let slowed = false;
+    for (let k = 0; k < 60 * 30; k++) { step(s, 1 / 60); if (s.enemies.some((e) => e.slow > 0)) slowed = true; }
+    expect(slowed).toBe(true);
+  });
+  it('wins after the fifteenth wave and counts the stars', async () => {
+    const { newGame, startWave, step, stars, WAVES } = await import('../src/games/qila-defence/engine');
+    const g = newGame(0, 0, 1);
+    g.wave = WAVES.length - 1; startWave(g);
+    g.queue.length = 0; g.enemies.length = 0;
+    step(g, 1 / 60);
+    expect(g.phase).toBe('won');
+    expect(stars(g)).toBe(3);
   });
 });

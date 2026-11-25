@@ -760,6 +760,17 @@ function motif(s: IconSpec) {
           <path d="M37 50 V44 A5 5 0 0 1 47 44 V50 L45.4 48.4 L43.7 50 L42 48.4 L40.3 50 L38.6 48.4Z" fill="#ff5a4f" /><circle cx="40.2" cy="44.4" r="1.3" fill="#fff" /><circle cx="43.8" cy="44.4" r="1.3" fill="#fff" />
         </>
       );
+    case 'fort':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#d6b16f" />
+          <path d="M7 40 H22 V18 H40 V30 H57" fill="none" stroke="#8f6538" stroke-width="8" stroke-linejoin="round" /><path d="M7 40 H22 V18 H40 V30 H57" fill="none" stroke="#b98a52" stroke-width="6" stroke-linejoin="round" />
+          <rect x="44" y="20" width="10" height="20" fill="#c98b4e" /><circle cx="49" cy="20" r="4.5" fill="#b5773e" /><circle cx="49" cy="40" r="4.5" fill="#b5773e" /><rect x="44" y="27" width="4" height="6" fill="#6b3d1c" />
+          <path d="M50 15 V7" stroke="#3d2817" stroke-width="1" /><path d="M50 7 L56 9 L50 11Z" fill="#ff7f11" />
+          <rect x="26" y="34" width="10" height="10" rx="2" fill="#9c8f80" /><circle cx="31" cy="39" r="3" fill="#868e96" /><path d="M31 39 L37 35" stroke="#343a40" stroke-width="2.4" />
+          <circle cx="12" cy="40" r="2.6" fill="#9b2226" /><circle cx="12" cy="38.2" r="1.4" fill="#ee9b00" /><circle cx="17" cy="40" r="2.6" fill="#264653" /><circle cx="18.6" cy="40" r="1.6" fill="#c9a227" />
+        </>
+      );
     case 'business':
       return (
         <>
