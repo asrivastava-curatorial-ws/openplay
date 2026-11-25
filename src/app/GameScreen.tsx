@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GAMES } from '../games/registry';
-import type { Action, ComponentGame, EndInfo, GameImpl, GameMeta, Level, OptionDef, SeatCfg, TurnGame } from '../core/types';
+import type { Action, ComponentGame, CustomViewProps, EndInfo, GameImpl, GameMeta, Level, OptionDef, SeatCfg, TurnGame } from '../core/types';
+import type { FunctionComponent } from 'preact';
 import { Session } from '../core/session';
 import { SceneView } from '../ui/SceneView';
 import { disk, recordResult, saves, settings, touchRecent, useStore } from '../core/store';
@@ -107,6 +108,8 @@ function Header({ meta, onRules, onBack }: { meta: GameMeta; onRules(): void; on
 interface Cfg { players: number; seats: SeatCfg[]; options: Record<string, any> }
 
 function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
+  const [Custom, setCustom] = useState<FunctionComponent<CustomViewProps> | null>(null);
+  useEffect(() => { let on = true; game.custom?.load().then((m) => { if (on) setCustom(() => m.default); }).catch(() => {}); return () => { on = false; }; }, [game]);
   const st = useStore(settings);
   const [cfg, setCfg] = useState<Cfg>(() => {
     const prev = disk.get<Cfg | null>('cfg:' + meta.id, null);
@@ -308,7 +311,8 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
       </div>
       {sess.net?.host instanceof LanHost && <WifiStrip host={sess.net.host} />}
       <div class="stage" ref={stageRef}>
-        {scene && <SceneView scene={scene} legal={legal} interactive={!curtain && legal.length > 0} onAction={(a) => sess.act(viewer, a)} hint={hint} />}
+        {Custom && game.custom!.when(sess.options) ? <Custom view={sess.view(viewer)} legal={legal} interactive={!curtain && legal.length > 0} seat={viewer} names={names} hint={hint} onAction={(a) => sess.act(viewer, a)} />
+          : scene && <SceneView scene={scene} legal={legal} interactive={!curtain && legal.length > 0} onAction={(a) => sess.act(viewer, a)} hint={hint} />}
         {sceneErr && <div class="empty">Display error: {sceneErr}</div>}
         {curtain && (
           <div class="overlay">

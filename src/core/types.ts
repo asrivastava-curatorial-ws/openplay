@@ -97,6 +97,18 @@ export interface TurnGame<S = any, A extends Action = Action, V = any> {
   sound?(a: Action): SfxName | null;
   /** role of each seat shown in setup, e.g. White / Black, Goats / Tigers */
   seatLabels?(options: Record<string, any>, players: number): string[];
+  /** an alternative full view (e.g. a 3D board) used instead of the scene when it says so for these options */
+  custom?: { when(options: Record<string, any>): boolean; load(): Promise<{ default: FunctionComponent<CustomViewProps<V>> }> };
+}
+
+export interface CustomViewProps<V = any> {
+  view: V;
+  legal: Action[];
+  interactive: boolean;
+  seat: number;
+  names: string[];
+  hint: Action | null;
+  onAction(a: Action): void;
 }
 
 export interface EndInfo {

@@ -43,7 +43,7 @@ Checkmate the opponent's king: attack it so that it cannot escape.
 Stalemate, threefold repetition, the fifty-move rule and insufficient material are draws.
 
 ## Controls
-Tap a piece, then a highlighted square — or drag it. The computer opponent is Stockfish.`,
+Tap a piece, then a highlighted square — or drag it. Choose the **3D** board in the options for turned wooden pieces: drag to walk round the board and scroll or pinch to zoom. The computer opponent is Stockfish.`,
   engine: {
     setup: (o) => {
       const pos = fromFen(START);
@@ -84,6 +84,8 @@ Tap a piece, then a highlighted square — or drag it. The computer opponent is 
   },
   sound: (a: Action) => (a.path && a.path.length > 2 ? 'chime' : 'move'),
   seatLabels: () => ['White', 'Black'],
+  options: [{ key: 'board', label: 'Board', type: 'select', default: '2d', choices: [{ value: '2d', label: 'Flat' }, { value: '3d', label: '3D' }] }],
+  custom: { when: (o) => o.board === '3d', load: () => import('./view3d') },
   scene: (s, ctx) => {
     const flip = ctx.seat === 1 && ctx.local[1] && !ctx.local[0];
     const sq = 84, pad = 34;

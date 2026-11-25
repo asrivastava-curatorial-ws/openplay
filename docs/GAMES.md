@@ -50,7 +50,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 ## Board — classic and international
 | Game | id | Players | Notes | Status |
 |---|---|---|---|---|
-| Chess | chess | 2 | Stockfish · 2D and 3D views · AI · WiFi | ✅ (3D view ⏳) |
+| Chess | chess | 2 | Stockfish · flat and 3D boards · AI · WiFi | ✅ |
 | Shogi | shogi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ✅ |
 | Xiangqi (Chinese Chess) | xiangqi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ✅ |
 | Checkers | checkers | 2 | English and International draughts · AI · WiFi | ✅ |
