@@ -7,6 +7,8 @@ import type { TurnGame } from '../src/core/types';
 const ids = (process.env.STRENGTH || '').split(',').filter(Boolean);
 const GAMESN = +(process.env.N || 4);
 
+if (!ids.length) it.skip('set STRENGTH=game,game to compare bots with random play', () => {});
+
 describe.each(ids.map((id) => [id]))('%s', (id) => {
   it('bot beats random play', async () => {
     const meta = GAMES.find((g) => g.id === id)!;

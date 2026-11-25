@@ -466,6 +466,43 @@ function motif(s: IconSpec) {
           <text x="32" y={t.length > 2 ? 36 : 38} text-anchor="middle" font-size={t.length > 2 ? 11 : 16} font-weight="800" font-family={FONT_MONO} fill="#fbfbf8">{t}</text>
         </>
       );
+    case 'cages': {
+      // Killer Sudoku / Calcudoku: dashed cages with corner labels
+      const labs = t.split('|');
+      const cells = [];
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) cells.push(<rect key={r * 3 + q} x={12 + q * 13.33} y={12 + r * 13.33} width="13.33" height="13.33" fill="none" stroke="#484f58" stroke-width="0.8" />);
+      const cage = { fill: 'none', stroke: c, 'stroke-width': 1.3, 'stroke-dasharray': '2.2 1.6' };
+      return (
+        <>
+          <rect x="12" y="12" width="40" height="40" fill="#0d1117" stroke={c2} stroke-width="2" />{cells}
+          <rect x="13.8" y="13.8" width="22.9" height="9.7" {...cage} />
+          <rect x="13.8" y="27.1" width="9.7" height="23.1" {...cage} />
+          <rect x="40.4" y="13.8" width="9.8" height="23" {...cage} />
+          <path d="M27.1 27.1H36.8V40.4H50.2V50.2H27.1Z" {...cage} />
+          {[[15, 18.6], [15, 31.9], [41.6, 18.6], [28.3, 31.9]].map(([x, y], i) => labs[i] && <text key={i} x={x} y={y} font-size="4.6" font-weight="800" font-family={FONT_MONO} fill={c}>{labs[i]}</text>)}
+          <text x="31.9" y="23" text-anchor="middle" font-size="8" font-weight="800" font-family={FONT_MONO} fill={c2}>{s.c2 ? '' : '3'}</text>
+          <text x="18.6" y="47" text-anchor="middle" font-size="8" font-weight="800" font-family={FONT_MONO} fill={c2}>1</text>
+        </>
+      );
+    }
+    case 'ineq': {
+      // Futoshiki: separate squares with chevrons between them
+      const sq = [];
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) sq.push(<rect key={r * 3 + q} x={12 + q * 15} y={12 + r * 15} width="10" height="10" rx="1.5" fill="#0d1117" stroke={c2} stroke-width="1.2" />);
+      const digits: [number, number, string][] = [[0, 0, '2'], [1, 2, '3'], [2, 1, '1']];
+      const ch = (x: number, y: number, dir: 'l' | 'r' | 'u' | 'd') => {
+        const u = dir === 'l' || dir === 'u' ? -1 : 1;
+        const d = dir === 'l' || dir === 'r' ? `M${x - 1.6 * u} ${y - 2.6}L${x + 1.6 * u} ${y}L${x - 1.6 * u} ${y + 2.6}` : `M${x - 2.6} ${y - 1.6 * u}L${x} ${y + 1.6 * u}L${x + 2.6} ${y - 1.6 * u}`;
+        return <path d={d} fill="none" stroke={c} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />;
+      };
+      return (
+        <>
+          {sq}
+          {digits.map(([r, q, v]) => <text key={v} x={17 + q * 15} y={20.4 + r * 15} text-anchor="middle" font-size="7.5" font-weight="800" font-family={FONT_MONO} fill={c2}>{v}</text>)}
+          {ch(24.5, 17, 'r')}{ch(39.5, 32, 'l')}{ch(17, 24.5, 'd')}{ch(47, 39.5, 'u')}{ch(24.5, 47, 'l')}
+        </>
+      );
+    }
     default:
       return <text x="32" y="42" text-anchor="middle" font-size="26" font-weight="800" font-family={FONT_MONO} fill={c2}>{t || '?'}</text>;
   }

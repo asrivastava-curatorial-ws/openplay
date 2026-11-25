@@ -1,6 +1,6 @@
 import { it } from 'vitest';
 import { GAMES } from '../src/games/registry';
-it('debug bot game', async () => {
+(process.env.DEBUG ? it : it.skip)('debug bot game (set DEBUG=1 GAME=id)', async () => {
   const id = process.env.GAME || 'rummy';
   const g: any = (await GAMES.find((x) => x.id === id)!.load()).default;
   const E = g.engine;

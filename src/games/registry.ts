@@ -97,6 +97,10 @@ export const GAMES: GameMeta[] = [
   G('liars-dice', "Liar's Dice", 'dice', 'Bid on hidden dice — or call the bluff.', [2, 6], { m: 'dice', c: '#5a2330' }, () => import('./liars-dice'), { lan: true, ai: true, def: 4, tags: ['perudo', 'dudo', 'bluff'] }),
   G('bingo', 'Bingo', 'dice', '75-ball bingo: lines, corners or blackout.', [1, 8], { m: 'bingo' }, () => import('./bingo'), { lan: true, ai: true, def: 4, tags: ['party'] }),
   // ---------- puzzle ----------
+  G('sudoku', 'Sudoku', 'puzzle', 'Classic 9×9 number placement, four levels and a daily puzzle.', [1, 1], { m: 'grid', t: '5.3.7.9.1', c: '#58a6ff' }, () => import('./sudoku'), { tags: ['number', 'logic', 'daily'] }),
+  G('killer-sudoku', 'Killer Sudoku', 'puzzle', 'Sudoku with dotted cages that must add up.', [1, 1], { m: 'cages', t: '11|9|8|15', c: '#d29922' }, () => import('./killer-sudoku'), { tags: ['sums', 'number', 'logic', 'daily'] }),
+  G('calcudoku', 'Calcudoku', 'puzzle', 'Latin square with arithmetic cages: + − × ÷.', [1, 1], { m: 'cages', t: '4+|3−|2÷|12×', c: '#3fb950' }, () => import('./calcudoku'), { tags: ['kenken', 'kendoku', 'math', 'daily'] }),
+  G('futoshiki', 'Futoshiki', 'puzzle', 'Latin square with greater-than and less-than clues.', [1, 1], { m: 'ineq', c: '#d29922' }, () => import('./futoshiki'), { tags: ['inequality', 'number', 'logic', 'daily'] }),
   G('mines', 'Mines', 'puzzle', 'Clear the field without touching a mine.', [1, 1], { m: 'mine' }, () => import('./mines'), { tags: ['windows', 'logic'] }),
   // ---------- arcade ----------
   G('blockfall', 'Blockfall', 'arcade', 'Rotate falling blocks and complete the rows.', [1, 1], { m: 'blocks' }, () => import('./blockfall'), { tags: ['falling', 'blocks'] }),
