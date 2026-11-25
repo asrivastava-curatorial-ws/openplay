@@ -113,7 +113,18 @@ describe('kakuro', () => {
 });
 
 import { LEVELS as RUINS } from '../src/games/gem-ruins/levels';
-import { load as loadRuin, solve as solveRuin } from '../src/games/gem-ruins/engine';
+import { load as loadRuin, plan as planRuin, step as stepRuin } from '../src/games/gem-ruins/engine';
 describe('gem ruins', () => {
-  for (const l of RUINS) test(`"${l.name}" can be solved`, () => { expect(solveRuin(loadRuin(l))).not.toBeNull(); }, 60000);
+  for (const l of RUINS) test(`${l.world}: "${l.name}" can be cleared`, () => {
+    const s = loadRuin(l);
+    const doors = s.obj.map((c, i) => (c === 'D' ? i : -1)).filter((i) => i >= 0);
+    let p = planRuin(s);
+    for (const d of doors) { if (p) break; p = planRuin(s, 60000, [d]); }
+    expect(p).not.toBeNull();
+    // replaying the plan really does reach the exit
+    let t = s;
+    for (const d of p!) t = stepRuin(t, d);
+    expect(t.won).toBe(true);
+    expect(s.obj.filter((c) => c === '*').length).toBeGreaterThanOrEqual(l.need);
+  }, 60000);
 });

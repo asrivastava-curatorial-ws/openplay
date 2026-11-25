@@ -1,110 +1,267 @@
+/** Gem Ruins — a treasure-hunting puzzle adventure across three worlds (the jungle temples of Angkor
+ *  Wat, the castle dungeons of Bavaria and the ice caves of Siberia): dig, push rocks, dodge falling
+ *  stones, snakes, spiders, knights, fire and icicles, find red gems in hidden chests, and save your
+ *  progress at checkpoints. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
-import { roundRect, swipe, text, useKeys, useLoop } from '../../kits/arcade';
-import { load, step, type Dir, type St } from './engine';
-import { LEVELS } from './levels';
+import { disk } from '../../core/store';
+import { swipe, useKeys, useLoop } from '../../kits/arcade';
+import { ROUND, load, step, type Dir, type Level, type St, type WorldId } from './engine';
+import { LEVELS, WORLDS } from './levels';
+import { Renderer, preview } from './view';
 
-const T = 36, TICK = 0.14;
+const TICK = 0.14, SAVE = 'gem-ruins:progress';
+interface Prog { done: Record<number, { reds: number; best: number }>; world: WorldId }
+interface Result { level: number; time: number; reds: number; redTotal: number; gems: number; lives: number }
+const redsIn = (l: Level) => l.rows.join('').split('').filter((c) => c === '$' || c === 'C').length;
+const KEYS: Record<string, Dir> = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D', a: 'L', d: 'R', w: 'U', s: 'D', A: 'L', D: 'R', W: 'U', S: 'D' };
 
-function tile(g: CanvasRenderingContext2D, ch: string, x: number, y: number, open: boolean, t: number) {
-  const X = x * T, Y = y * T;
-  if (ch === '#') { g.fillStyle = '#8a6a3f'; g.fillRect(X, Y, T, T); g.fillStyle = '#a3814f'; g.fillRect(X + 1, Y + 1, T / 2 - 2, T / 2 - 2); g.fillRect(X + T / 2 + 1, Y + 1, T / 2 - 2, T / 2 - 2); g.fillRect(X + T / 4 + 1, Y + T / 2 + 1, T / 2 - 2, T / 2 - 2); g.fillRect(X - T / 4 + 1, Y + T / 2 + 1, T / 2 - 2, T / 2 - 2); g.fillRect(X + (3 * T) / 4 + 1, Y + T / 2 + 1, T / 4 - 2, T / 2 - 2); return; }
-  g.fillStyle = '#1b1510'; g.fillRect(X, Y, T, T);
-  if (ch === '.') { g.fillStyle = '#5a3d22'; g.fillRect(X, Y, T, T); g.fillStyle = '#6e4b2a'; for (let k = 0; k < 5; k++) g.fillRect(X + ((k * 13 + y * 7) % (T - 4)), Y + ((k * 17 + x * 5) % (T - 4)), 3, 3); }
-  if (ch === 'O') { const gr = g.createRadialGradient(X + T * 0.38, Y + T * 0.35, 2, X + T / 2, Y + T / 2, T * 0.46); gr.addColorStop(0, '#b0b6bd'); gr.addColorStop(1, '#4b5158'); g.fillStyle = gr; g.beginPath(); g.arc(X + T / 2, Y + T / 2, T * 0.44, 0, 7); g.fill(); }
-  if (ch === '*') {
-    g.fillStyle = '#39c5cf'; g.beginPath(); g.moveTo(X + T / 2, Y + 4); g.lineTo(X + T - 6, Y + T * 0.42); g.lineTo(X + T / 2, Y + T - 4); g.lineTo(X + 6, Y + T * 0.42); g.closePath(); g.fill();
-    g.fillStyle = '#b6f3f7'; g.beginPath(); g.moveTo(X + T / 2, Y + 4); g.lineTo(X + T * 0.62, Y + T * 0.42); g.lineTo(X + T * 0.38, Y + T * 0.42); g.closePath(); g.fill();
-    if (Math.sin(t * 3 + x * 2 + y) > 0.85) { g.fillStyle = '#fff'; g.fillRect(X + T * 0.62, Y + 8, 3, 3); }
-  }
-  if (ch === 'K') { g.strokeStyle = '#e3b341'; g.lineWidth = 4; g.beginPath(); g.arc(X + T * 0.35, Y + T / 2, 6, 0, 7); g.moveTo(X + T * 0.48, Y + T / 2); g.lineTo(X + T - 6, Y + T / 2); g.moveTo(X + T - 10, Y + T / 2); g.lineTo(X + T - 10, Y + T / 2 + 6); g.stroke(); }
-  if (ch === 'D') { g.fillStyle = '#6d4c41'; roundRect(g, X + 3, Y + 2, T - 6, T - 2, 6); g.fill(); g.fillStyle = '#e3b341'; g.beginPath(); g.arc(X + T / 2, Y + T / 2, 4, 0, 7); g.fill(); g.fillRect(X + T / 2 - 1.5, Y + T / 2, 3, 7); }
-  if (ch === '^') { g.fillStyle = '#c9d1d9'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(X + 3 + k * 10, Y + T - 3); g.lineTo(X + 8 + k * 10, Y + 10); g.lineTo(X + 13 + k * 10, Y + T - 3); g.fill(); } }
-  if (ch === 'E') { g.fillStyle = open ? '#3fb950' : '#30363d'; roundRect(g, X + 4, Y + 3, T - 8, T - 3, 12); g.fill(); g.fillStyle = open ? `rgba(180,255,190,${0.4 + 0.3 * Math.sin(t * 4)})` : '#161b22'; roundRect(g, X + 9, Y + 9, T - 18, T - 9, 8); g.fill(); }
+function Gem({ red, size = 14 }: { red?: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" style={{ verticalAlign: '-2px' }}>
+      <path d="M2 6 L5 2 H11 L14 6 L8 15 Z" fill={red ? '#ff4d4d' : '#39b8ff'} stroke={red ? '#6b0f1a' : '#0b3d91'} stroke-width="1" />
+      <path d="M5 2 L6.5 6 H9.5 L11 2" fill={red ? '#ffb3b3' : '#9be7ff'} />
+    </svg>
+  );
 }
 
-function GemRuins({ options, sfx, onEnd }: GameProps) {
-  const [lv, setLv] = useState(Math.max(0, Math.min(LEVELS.length - 1, (+options.start || 1) - 1)));
-  const s = useRef<St>(load(LEVELS[lv]));
-  const hist = useRef<St[]>([]);
-  const ref = useRef<HTMLCanvasElement>(null);
-  const tick = useRef({ t: 0, want: null as Dir | null, held: null as Dir | null, deadT: 0, total: 0, t0: Date.now() });
-  const [, setT] = useState(0);
-  const W = s.current.w * T, H = s.current.h * T;
-  useEffect(() => { s.current = load(LEVELS[lv]); hist.current = []; tick.current.deadT = 0; setT((x) => x + 1); }, [lv]);
+function Play({ index, sfx, onWin, onMap }: { index: number; sfx: GameProps['sfx']; onWin(r: Result): void; onMap(): void }) {
+  const level = LEVELS[index], world = level.world;
+  const ref = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
+  const r = useRef(new Renderer(world)).current;
+  const st = useRef({ cur: load(level), prev: load(level), save: load(level), t: 0, queue: [] as Dir[], touch: null as Dir | null, dyingT: 0, ticks: 0, won: false, paused: false, saved: new Set<number>() }).current;
+  const [hud, setHud] = useState({ gems: 0, need: level.need, reds: 0, keys: 0, mallet: false, lives: 3 });
+  const [toast, setToast] = useState<{ text: string; until: number } | null>(level.hint ? { text: level.hint, until: performance.now() + 6000 } : null);
+  const [paused, setPaused] = useState(false);
+  const [out, setOut] = useState(false);
+  st.paused = paused || out;
+  const redTotal = redsIn(level);
+  const restartLevel = () => { const s = load(level); st.cur = s; st.prev = s; st.save = s; st.dyingT = 0; st.ticks = 0; st.saved.clear(); r.reset(); setOut(false); setPaused(false); };
+  const fromCheckpoint = (lives: number) => { const s = { ...st.save, lives, anim: [], ev: [], dead: '' }; st.cur = s; st.prev = s; st.dyingT = 0; r.parts = []; };
+  const keys = useKeys((k) => {
+    if (KEYS[k]) { st.queue.push(KEYS[k]); if (st.queue.length > 2) st.queue.shift(); }
+    if (k === 'Escape' || k === 'p' || k === 'P') setPaused((p) => !p);
+    if ((k === 'r' || k === 'R') && !st.cur.dead && !st.won) { st.cur = { ...st.cur, dead: 'You started again from the checkpoint', ev: ['die'] }; }
+  });
   useEffect(() => {
-    const el = ref.current!, dpr = Math.min(2.5, devicePixelRatio || 1);
-    el.width = W * dpr; el.height = H * dpr; el.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return swipe(el, (d) => { if (d !== 'tap') tick.current.want = ({ left: 'L', right: 'R', up: 'U', down: 'D' } as const)[d]; }, 20);
-  }, [W, H]);
-  const map: Record<string, Dir> = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D', a: 'L', d: 'R', w: 'U', s: 'D' };
-  const undo = () => { const p = hist.current.pop(); if (p) { s.current = p; tick.current.deadT = 0; sfx.play('click', 0.3); } };
-  const restart = () => { s.current = load(LEVELS[lv]); hist.current = []; tick.current.deadT = 0; };
-  const keys = useKeys((k) => { if (map[k]) tick.current.want = map[k]; if (k === 'u' || k === 'U' || k === 'Backspace') undo(); if (k === 'r' || k === 'R') restart(); });
-  useLoop((dt, now) => {
-    const k = tick.current, c = ref.current;
-    if (!c) return;
-    const held = Object.keys(map).find((x) => keys.current.has(x));
-    k.held = held ? map[held] : k.held && k.held === k.want ? k.held : null;
-    k.t += dt;
-    const cur = s.current;
-    if (cur.dead) { k.deadT += dt; if (k.deadT > 1.1) restart(); }
-    else if (!cur.won && k.t >= TICK) {
-      k.t = 0;
-      const d: Dir = k.want || (held ? map[held] : '.');
-      k.want = null;
-      const before = cur, next = step(cur, d);
-      if (d !== '.') hist.current.push(before);
-      if (hist.current.length > 400) hist.current.shift();
-      if (next.gems > before.gems) sfx.play('coin', 0.5);
-      if (next.keys > before.keys) sfx.play('chime', 0.5);
-      if (next.dead) sfx.play('boom', 0.6);
-      if (next.g.some((ch, i) => ch !== before.g[i] && (ch === 'O' || ch === '*') && next.fall[i] && !next.fall[i + next.w] && next.g[i + next.w] !== ' ')) sfx.play('thud', 0.4);
-      s.current = next;
-      if (next.won) {
-        k.total += next.moves; sfx.play('win');
-        if (lv + 1 < LEVELS.length) setTimeout(() => setLv(lv + 1), 900);
-        else setTimeout(() => onEnd({ won: true, score: k.total, lowIsBetter: true, time: Date.now() - k.t0, text: `All ${LEVELS.length} ruins explored in ${k.total} moves` }), 900);
+    const c = ref.current!, el = box.current!;
+    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 300, h = el.clientHeight || 300; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
+    const ro = new ResizeObserver(fit); ro.observe(el); fit();
+    const off = swipe(c, (d) => { if (d !== 'tap') st.queue.push(({ left: 'L', right: 'R', up: 'U', down: 'D' } as const)[d]); }, 18);
+    return () => { ro.disconnect(); off(); };
+  }, []);
+  const tickOnce = () => {
+    const held = Object.keys(KEYS).find((k) => keys.current.has(k));
+    const d: Dir = st.queue.shift() ?? (held ? KEYS[held] : st.touch) ?? '.';
+    st.prev = st.cur; st.cur = step(st.cur, d); st.ticks++;
+    const s = st.cur, W = s.w;
+    for (const e of s.ev) {
+      switch (e) {
+        case 'dig': r.burst(s.px + 0.5, s.py + 0.5, world === 'angkor' ? '#4caf50' : world === 'bavaria' ? '#8d6e63' : '#ffffff', 10, 3, 5); break;
+        case 'gem': sfx.play('coin', 0.5); r.burst(s.px + 0.5, s.py + 0.5, '#9be7ff', 14, 3.5, 2); r.pop(s.px, s.py, s.gems >= s.need && st.prev.gems < s.need ? 'Exit open!' : `${s.gems}/${s.need}`, '#9be7ff'); break;
+        case 'red': sfx.play('chime', 0.6); r.burst(s.px + 0.5, s.py + 0.5, '#ff6b6b', 20, 4, 2); r.pop(s.px, s.py, 'Red gem!', '#ff8b8b'); break;
+        case 'chest': sfx.play('chime', 0.6); r.pop(s.px, s.py - 0.4, 'Red gem!', '#ff8b8b'); r.burst(s.px + 0.5 + s.face, s.py + 0.5, '#ffd166', 18, 4, 3); break;
+        case 'life': sfx.play('win', 0.5); r.pop(s.px, s.py - 0.4, 'Extra life!', '#ff7b72'); break;
+        case 'key': sfx.play('coin', 0.4); break;
+        case 'door': sfx.play('move', 0.6); break;
+        case 'smash': sfx.play('capture', 0.6); r.burst(s.px + 0.5 + s.face, s.py + 0.5, '#9e9e9e', 18, 4, 7, 4); break;
+        case 'push': sfx.play('thud', 0.25); break;
+        case 'splash': sfx.play('pop', 0.5); break;
+        case 'squash': sfx.play('boom', 0.4); break;
+        case 'crack': sfx.play('tick', 0.5); break;
+        case 'shatter': sfx.play('flip', 0.6); break;
+        case 'thud': sfx.play('thud', 0.35); break;
+        case 'checkpoint': {
+          const i = s.py * W + s.px;
+          if (!st.saved.has(i)) { st.saved.add(i); r.lit.add(i); st.save = { ...s, anim: [], ev: [] }; sfx.play('chime', 0.5); r.pop(s.px, s.py - 0.3, 'Checkpoint', '#ffd166'); }
+          break;
+        }
+        case 'die': sfx.play('boom', 0.6); r.burst(s.px + 0.5, s.py + 0.5, '#ff7b72', 24, 4, 4); break;
+        case 'win': sfx.play('win', 0.7); break;
       }
     }
-    const g = c.getContext('2d')!, st = s.current;
-    for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) tile(g, st.g[y * st.w + x], x, y, st.gems >= st.need, now);
-    for (const b of st.bugs) { const X = b.x * T, Y = b.y * T; g.fillStyle = '#b6462a'; g.beginPath(); g.ellipse(X + T / 2, Y + T * 0.62, T * 0.32, T * 0.2, 0, 0, 7); g.fill(); g.strokeStyle = '#b6462a'; g.lineWidth = 3; g.beginPath(); g.moveTo(X + T / 2 - b.dx * 10, Y + T * 0.6); g.quadraticCurveTo(X + T / 2 - b.dx * 18, Y + 4, X + T / 2 - b.dx * 6, Y + 8); g.stroke(); for (let k2 = -1; k2 <= 1; k2++) { g.beginPath(); g.moveTo(X + T / 2 + k2 * 7, Y + T * 0.7); g.lineTo(X + T / 2 + k2 * 9, Y + T - 3); g.stroke(); } }
-    // the explorer
-    const X = st.px * T, Y = st.py * T;
-    g.globalAlpha = st.dead ? 0.4 + 0.4 * Math.sin(now * 20) : 1;
-    g.fillStyle = '#f0c27b'; g.beginPath(); g.arc(X + T / 2, Y + T * 0.36, 6, 0, 7); g.fill();
-    g.fillStyle = '#8d5524'; g.fillRect(X + T / 2 - 11, Y + T * 0.2, 22, 4); g.fillRect(X + T / 2 - 6, Y + T * 0.08, 12, 7);
-    g.fillStyle = '#2f81f7'; roundRect(g, X + T / 2 - 7, Y + T * 0.5, 14, 11, 3); g.fill();
-    g.fillStyle = '#5d4037'; g.fillRect(X + T / 2 - 6, Y + T * 0.8, 4, 6); g.fillRect(X + T / 2 + 2, Y + T * 0.8, 4, 6);
-    g.globalAlpha = 1;
-    if (st.won) { g.fillStyle = 'rgba(1,4,9,.55)'; g.fillRect(0, 0, W, H); text(g, lv + 1 < LEVELS.length ? 'Ruin explored!' : 'All ruins explored!', W / 2, H / 2, 26, '#e3b341', 'center'); }
-    if (st.dead) text(g, 'Ouch!', W / 2, H / 2, 26, '#ff7b72', 'center');
+    // dust where falling things landed, shards where icicles broke
+    for (let i = 0; i < s.obj.length; i++) if (st.prev.fall[i] && !s.fall[i] && ROUND(s.obj[i])) r.burst((i % W) + 0.5, Math.floor(i / W) + 0.9, '#bdbdbd', 6, 1.6, 2, 2.5);
+    for (const [, to, what] of s.anim) if (what === 'x') r.burst((to % W) + 0.5, Math.floor(to / W) + 0.8, '#e3f4ff', 14, 3, 6, 3);
+    for (const [, to] of s.anim) if (s.floor[to] === 'b' && st.prev.floor[to] !== 'b') r.burst((to % W) + 0.5, Math.floor(to / W) + 0.5, '#b3e5fc', 16, 3, 5, 3);
+    if (s.won) {
+      st.won = true;
+      setTimeout(() => onWin({ level: index, time: st.ticks * TICK, reds: s.reds, redTotal, gems: s.gems, lives: s.lives }), 900);
+    }
+  };
+  let hudT = 0;
+  useLoop((dt, now) => {
+    const c = ref.current;
+    if (!c) return;
+    const s = st.cur;
+    if (!st.paused && !st.won) {
+      if (s.dead) {
+        st.dyingT += dt;
+        if (st.dyingT > 1.1) {
+          const lives = s.lives - 1;
+          if (lives <= 0) { setOut(true); st.dyingT = 0; } else { fromCheckpoint(lives); setToast({ text: `${s.dead} ${lives} ${lives === 1 ? 'life' : 'lives'} left.`, until: performance.now() + 2600 }); }
+        }
+      } else {
+        st.t += dt;
+        while (st.t >= TICK) { st.t -= TICK; tickOnce(); if (st.cur.dead || st.cur.won) { st.t = 0; break; } }
+      }
+    }
+    const g = c.getContext('2d')!, dpr = c.width / (c.clientWidth || 1);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    r.draw(g, c.width / dpr, c.height / dpr, st.cur, st.prev, s.dead || st.won ? 1 : Math.min(1, st.t / TICK), now, dt);
+    hudT -= dt;
+    if (hudT <= 0) { hudT = 0.12; const q = st.cur; setHud({ gems: q.gems, need: q.need, reds: q.reds, keys: q.keys, mallet: q.mallet, lives: q.lives - (q.dead ? 1 : 0) }); if (toast && performance.now() > toast.until) setToast(null); }
   });
-  const st = s.current, L = LEVELS[lv];
-  const btn = (d: Dir, label: string) => <button class="btn" onPointerDown={(e) => { e.preventDefault(); tick.current.want = d; tick.current.held = d; }} onPointerUp={() => (tick.current.held = null)}>{label}</button>;
+  const hold = (d: Dir) => ({
+    onPointerDown: (e: PointerEvent) => { e.preventDefault(); st.touch = d; st.queue.push(d); },
+    onPointerUp: () => { if (st.touch === d) st.touch = null; },
+    onPointerLeave: () => { if (st.touch === d) st.touch = null; },
+    onPointerCancel: () => { if (st.touch === d) st.touch = null; },
+  });
   return (
     <>
-      <div class="cg-hud"><span>Ruin <b>{lv + 1}/{LEVELS.length}</b> {L.name}</span><span>Gems <b>{st.gems}/{st.need}</b></span>{st.keys > 0 && <span>Keys <b>{st.keys}</b></span>}<button class="btn" onClick={undo}>↶ Undo</button><button class="btn" onClick={restart}>Restart</button></div>
-      <div class="cg-center"><canvas ref={ref} class="cg-canvas" style={{ aspectRatio: `${W}/${H}`, width: `min(100%, ${W * 1.6}px)` }} /></div>
-      <div class="pad">{btn('L', '◀')}{btn('U', '▲')}{btn('D', '▼')}{btn('R', '▶')}</div>
+      <div class="cg-hud gr-hud">
+        <span class="gr-name">{WORLDS.find((w) => w.id === world)!.name} · {level.name}</span>
+        <span><Gem /> <b style={{ color: hud.gems >= hud.need ? 'var(--ok)' : undefined }}>{hud.gems}</b>/{hud.need}</span>
+        {redTotal > 0 && <span><Gem red /> {hud.reds}/{redTotal}</span>}
+        {hud.keys > 0 && <span style={{ color: '#f2c94c' }}><svg width="18" height="12" viewBox="0 0 18 12" style={{ verticalAlign: '-1px' }}><circle cx="4.5" cy="6" r="3.2" fill="none" stroke="#f2c94c" stroke-width="2" /><path d="M8 6 H17 M14.5 6 V9.5 M11.5 6 V8.5" stroke="#f2c94c" stroke-width="2" /></svg> ×{hud.keys}</span>}
+        {hud.mallet && <span title="Mallet"><svg width="16" height="16" viewBox="0 0 16 16" style={{ verticalAlign: '-3px' }}><rect x="7" y="6" width="2.4" height="9" rx="1" fill="#8d6e63" /><rect x="2.5" y="1.5" width="11" height="5" rx="1.5" fill="#bcaaa4" stroke="#4e342e" /></svg></span>}
+        <span style={{ color: '#ff7b72' }}>{'♥'.repeat(Math.max(0, Math.min(8, hud.lives)))}</span>
+      </div>
+      <div class="cg-center" style={{ padding: 0, position: 'relative' }} ref={box}>
+        <canvas ref={ref} class="cg-canvas" style={{ width: '100%', height: '100%' }} />
+        {toast && <div class="gr-toast">{toast.text}</div>}
+        {paused && !out && (
+          <div class="overlay"><div class="panel center">
+            <h2>Paused</h2>
+            <div class="row" style={{ justifyContent: 'center', marginTop: '10px' }}>
+              <button class="btn primary" onClick={() => setPaused(false)}>Resume</button>
+              <button class="btn" onClick={() => { setPaused(false); if (!st.cur.dead) st.cur = { ...st.cur, dead: 'You started again from the checkpoint', ev: ['die'] }; }}>Back to checkpoint</button>
+              <button class="btn ghost" onClick={onMap}>Map</button>
+            </div>
+            <p class="hb-small" style={{ marginTop: '12px' }}>Arrows or WASD (hold to keep walking) · swipe on touch screens · R back to the last checkpoint (costs a life) · P pause</p>
+          </div></div>
+        )}
+        {out && (
+          <div class="overlay"><div class="panel center">
+            <h2>Out of lives</h2>
+            <p class="muted">The ruins win this time. Start the level again from the beginning?</p>
+            <div class="row" style={{ justifyContent: 'center', marginTop: '10px' }}>
+              <button class="btn primary" onClick={restartLevel}>Try again</button>
+              <button class="btn ghost" onClick={onMap}>Map</button>
+            </div>
+          </div></div>
+        )}
+      </div>
+      <div class="pad">
+        <button class="btn" aria-label="left" {...hold('L')}>◀</button>
+        <button class="btn" aria-label="up" {...hold('U')}>▲</button>
+        <button class="btn" aria-label="down" {...hold('D')}>▼</button>
+        <button class="btn" aria-label="right" {...hold('R')}>▶</button>
+        <button class="btn" aria-label="Pause" onClick={() => setPaused(true)}>II</button>
+      </div>
     </>
+  );
+}
+
+function WorldCard({ w, sel, open, done, reds, onPick }: { w: (typeof WORLDS)[0]; sel: boolean; open: boolean; done: number; reds: [number, number]; onPick(): void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { const c = ref.current; if (c) preview(c, load(LEVELS.find((l) => l.world === w.id)!), w.id); }, []);
+  const total = LEVELS.filter((l) => l.world === w.id).length;
+  return (
+    <button class={`gr-world${sel ? ' on' : ''}`} disabled={!open} onClick={onPick}>
+      <canvas ref={ref} width={320} height={150} />
+      <b>{w.name}</b><span>{w.place}</span>
+      <i>{open ? `${done}/${total} cleared · ` : 'Locked · '}<Gem red size={11} /> {reds[0]}/{reds[1]}</i>
+    </button>
+  );
+}
+
+function GemRuins({ sfx, onEnd }: GameProps) {
+  const [prog, setProg] = useState<Prog>(() => ({ done: {}, world: 'angkor', ...disk.get<Partial<Prog>>(SAVE, {}) }));
+  const [screen, setScreen] = useState<'map' | 'play' | 'done'>('map');
+  const [index, setIndex] = useState(0);
+  const [res, setRes] = useState<Result | null>(null);
+  const [run, setRun] = useState(0);
+  const save = (p: Prog) => { setProg(p); disk.set(SAVE, p); };
+  const inWorld = (w: WorldId) => LEVELS.map((l, i) => [l, i] as const).filter(([l]) => l.world === w);
+  const doneIn = (w: WorldId) => inWorld(w).filter(([, i]) => prog.done[i]).length;
+  const worldOpen = (w: WorldId) => w === 'angkor' || (w === 'bavaria' ? doneIn('angkor') >= 4 : doneIn('bavaria') >= 4);
+  const levelOpen = (i: number) => { const l = LEVELS[i], list = inWorld(l.world), k = list.findIndex(([, j]) => j === i); return worldOpen(l.world) && (k === 0 || !!prog.done[list[k - 1][1]] || !!prog.done[i]); };
+  const start = (i: number) => { setIndex(i); setRun((n) => n + 1); setScreen('play'); sfx.play('click', 0.5); };
+  const win = (r: Result) => {
+    const was = prog.done[r.level];
+    const n: Prog = { ...prog, done: { ...prog.done, [r.level]: { reds: Math.max(was?.reds || 0, r.reds), best: Math.min(was?.best || Infinity, r.time) } } };
+    save(n); setRes(r); setScreen('done');
+    if (r.level === LEVELS.length - 1) { const reds = Object.values(n.done).reduce((a, b) => a + b.reds, 0); onEnd({ won: true, score: reds * 100 + Object.keys(n.done).length * 50, text: 'You escaped with the treasures of all three worlds!' }); }
+  };
+  if (screen === 'play') return <Play key={run} index={index} sfx={sfx} onWin={win} onMap={() => setScreen('map')} />;
+  const w = prog.world;
+  if (screen === 'done' && res) {
+    const next = res.level + 1 < LEVELS.length && levelOpen(res.level + 1) ? res.level + 1 : -1;
+    return (
+      <div class="cg-center"><div class="panel center gr-panel">
+        <h2 style={{ color: 'var(--ok)' }}>{LEVELS[res.level].name} cleared!</h2>
+        <p class="muted">{WORLDS.find((x) => x.id === LEVELS[res.level].world)!.name} · {Math.floor(res.time / 60)}:{String(Math.round(res.time % 60)).padStart(2, '0')}</p>
+        <p style={{ fontSize: '18px', margin: '10px 0' }}><Gem size={18} /> {res.gems} &nbsp; <Gem red size={18} /> {res.reds}/{res.redTotal}</p>
+        {res.redTotal > res.reds && <p class="hb-small">There {res.redTotal - res.reds === 1 ? 'is still a red gem' : `are still ${res.redTotal - res.reds} red gems`} hidden somewhere in this level.</p>}
+        {next >= 0 && LEVELS[next].world !== LEVELS[res.level].world && <p style={{ color: '#e3b341' }}>A new world is open: {WORLDS.find((x) => x.id === LEVELS[next].world)!.name}!</p>}
+        <div class="row" style={{ justifyContent: 'center', marginTop: '12px' }}>
+          {next >= 0 && <button class="btn primary" onClick={() => { if (LEVELS[next].world !== w) save({ ...prog, world: LEVELS[next].world }); start(next); }}>Next level</button>}
+          <button class="btn" onClick={() => start(res.level)}>Play again</button>
+          <button class="btn ghost" onClick={() => setScreen('map')}>Map</button>
+        </div>
+      </div></div>
+    );
+  }
+  return (
+    <div class="cg-center" style={{ overflowY: 'auto', alignItems: 'flex-start' }}>
+      <div class="gr-map">
+        <div class="gr-title">GEM RUINS</div>
+        <div class="gr-worlds">
+          {WORLDS.map((x) => {
+            const list = inWorld(x.id), reds = list.reduce((a, [, i]) => a + (prog.done[i]?.reds || 0), 0), redT = list.reduce((a, [l]) => a + redsIn(l), 0);
+            return <WorldCard key={x.id} w={x} sel={x.id === w} open={worldOpen(x.id)} done={doneIn(x.id)} reds={[reds, redT]} onPick={() => save({ ...prog, world: x.id })} />;
+          })}
+        </div>
+        <p class="muted" style={{ textAlign: 'center' }}>{WORLDS.find((x) => x.id === w)!.blurb}{!worldOpen('siberia') ? ' Clear four levels in a world to open the next.' : ''}</p>
+        <div class="gr-levels">
+          {inWorld(w).map(([l, i], k) => {
+            const open = levelOpen(i), d = prog.done[i], rt = redsIn(l);
+            return (
+              <button key={i} class={`gr-level${d ? ' done' : ''}`} disabled={!open} onClick={() => start(i)}>
+                <b>{d ? '✓' : k + 1}</b><span>{open ? l.name : 'Locked'}</span>
+                {rt > 0 && <i>{Array.from({ length: rt }, (_, j) => <Gem key={j} red size={10} />).map((gem, j) => <span key={j} style={{ opacity: j < (d?.reds || 0) ? 1 : 0.25 }}>{gem}</span>)}</i>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
 const game: ComponentGame = {
   kind: 'component',
   Component: GemRuins,
-  options: [{ key: 'start', label: 'Start at ruin', type: 'select', default: 1, choices: LEVELS.map((l, i) => ({ value: i + 1, label: `${i + 1}. ${l.name}` })) }],
   rules: `## Goal
-Dig through each ruin, gather enough gems to open the green exit, and walk out.
+Collect enough blue gems to open the exit, then walk out. Each world has eight levels; clear four to open the next world.
 
-## How it works
-- Move with the arrow keys, WASD, swipes or the buttons. You dig through earth as you go.
-- **Rocks and gems fall** when nothing is under them, and roll off other rocks and gems. A falling one will crush you — but standing still under a resting rock is safe.
-- Push a rock sideways if the space behind it is empty.
-- **Keys** open **doors**. **Spikes** and **scorpions** hurt — drop a rock on a scorpion and it turns into a gem.
+## The worlds
+**Angkor Wat** — jungle temples with leaves to cut, rolling stones, snakes, water and spike traps.
+**Bavaria** — castle dungeons with spiders, armoured knights, fire vents, cracked walls and portcullis gates.
+**Siberia** — ice caves with slippery ice, falling icicles and freezing water.
 
-**Undo** (U) takes back moves; **Restart** (R) resets the ruin. Every ruin can be solved.`,
+## How things work
+* Walk into leaves, rubble or snow to clear them.
+* Rocks and gems fall when nothing holds them up, and roll off other rocks. A falling one crushes you — a resting one does not. Drop a rock on a creature and it turns into a gem.
+* Push a rock sideways if there is room behind it. Push or drop a rock into water to make a stepping stone.
+* Keys open doors (one key, one door). A mallet breaks cracked walls. A rock or you on a plate holds every gate open.
+* On ice you slide until something stops you. Icicles drop when you walk underneath.
+* Stand on a checkpoint to save your progress. When you lose a life you start again from the last one.
+* Chests hide red gems — and sometimes an extra life.
+
+## Controls
+Arrow keys or WASD (hold to keep walking), swipes or the buttons. **R** goes back to the last checkpoint (it costs a life), **P** pauses.`,
 };
 export default game;

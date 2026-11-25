@@ -309,3 +309,26 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .zc-msg b { font-size: 28px; color: #e6edf3; }
 .zc-msg span { font-size: 15px; color: #c9d1d9; }
 .zc-msg.bad b { color: #ff7b72; }
+/* Gem Ruins */
+.gr-hud { font-size: 14px; align-items: center; }
+.gr-name { color: var(--mu); }
+.gr-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(560px, 92%); background: rgba(13,17,23,.88); border: 1px solid var(--bd); border-radius: 10px; padding: 8px 14px; font-size: 13px; text-align: center; pointer-events: none; }
+.gr-panel { max-width: 460px; }
+.gr-map { width: min(980px, 100%); margin: 0 auto; padding: 10px 6px 20px; }
+.gr-title { text-align: center; font-size: 30px; font-weight: 800; letter-spacing: .2em; color: #e3b341; text-shadow: 0 0 18px #e3b34155, 3px 3px 0 #0d1117; margin: 4px 0 12px; }
+.gr-worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.gr-world { font: inherit; color: var(--fg); background: var(--bg2); border: 1px solid var(--bd); border-radius: 12px; padding: 0 0 10px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.gr-world canvas { width: 100%; height: auto; display: block; margin-bottom: 6px; }
+.gr-world b { font-size: 16px; padding: 0 12px; }
+.gr-world span { font-size: 12px; color: var(--mu); padding: 0 12px; }
+.gr-world i { font-size: 11px; font-style: normal; color: var(--mu); padding: 2px 12px 0; }
+.gr-world.on { border-color: #e3b341; box-shadow: 0 0 0 2px #e3b34155; }
+.gr-world:disabled { opacity: .45; cursor: default; filter: grayscale(.8); }
+.gr-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+.gr-level { font: inherit; color: var(--fg); background: var(--bg2); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.gr-level b { font-size: 20px; }
+.gr-level span { font-size: 12px; color: var(--mu); text-align: center; }
+.gr-level i { font-style: normal; display: flex; gap: 2px; }
+.gr-level.done { border-color: #2ea043; }
+.gr-level.done b { color: #3fb950; }
+.gr-level:disabled { opacity: .4; cursor: default; }
