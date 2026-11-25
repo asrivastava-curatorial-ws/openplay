@@ -1,5 +1,6 @@
 @font-face { font-family: 'OpenPlay CJK'; src: url('./assets/fonts/openplay-cjk.woff2') format('woff2'); font-weight: 400 900; font-display: block; }
 @font-face { font-family: 'OpenPlay Symbols'; src: url('./assets/fonts/openplay-symbols.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'OpenPlay Symbols'; src: url('./assets/fonts/openplay-arrows.woff2') format('woff2'); font-display: block; unicode-range: U+2190-21FF, U+27F0-27FF; }
 
 :root, [data-theme='dark'] {
   --bg: #0d1117; --bg2: #161b22; --bg3: #21262d; --bd: #30363d; --fg: #e6edf3; --mu: #8b949e;
@@ -103,6 +104,7 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .field > label { min-width: 120px; color: var(--mu); }
 .seat { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
 .seat .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.seat .role { font-size: 12px; color: var(--mu); border: 1px solid var(--bd); border-radius: 6px; padding: 2px 6px; min-width: 52px; text-align: center; }
 .seat input { width: 140px; }
 .box { background: var(--bg2); border: 1px solid var(--bd); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
 .box h3 { font-size: 13px; color: var(--mu); text-transform: uppercase; letter-spacing: .05em; }

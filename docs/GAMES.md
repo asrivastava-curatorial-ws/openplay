@@ -51,26 +51,26 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Game | id | Players | Notes | Status |
 |---|---|---|---|---|
 | Chess | chess | 2 | Stockfish · 2D and 3D views · AI · WiFi | ✅ (3D view ⏳) |
-| Shogi | shogi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ⏳ |
-| Xiangqi (Chinese Chess) | xiangqi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ⏳ |
+| Shogi | shogi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ✅ |
+| Xiangqi (Chinese Chess) | xiangqi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ✅ |
 | Checkers | checkers | 2 | English and International draughts · AI · WiFi | ✅ |
-| Backgammon | backgammon | 2 | doubling cube · AI · WiFi | ⏳ |
+| Backgammon | backgammon | 2 | doubling cube · AI · WiFi | ✅ |
 | Reversi | reversi | 2 | AI · WiFi | ✅ |
 | Four in a Row | four-in-a-row | 2 | AI · WiFi | ✅ |
-| Go | go | 2 | 9×9, 13×13, 19×19 · AI · WiFi | ⏳ |
+| Go | go | 2 | 9×9, 13×13, 19×19 · AI · WiFi | ✅ |
 | Gomoku | gomoku | 2 | AI · WiFi | ✅ |
 | Ninuki | ninuki | 2 | five in a row with captures (inspired by Pente) · AI · WiFi | ✅ |
 | Twist Five | twist-five | 2 | rotating quadrants (inspired by Pentago) · AI · WiFi | ✅ |
 | Hex | hex | 2 | AI · WiFi | ✅ |
 | Dots and Boxes | dots-and-boxes | 2–4 | AI · WiFi | ✅ |
-| Chinese Checkers | chinese-checkers | 2–6 | AI · WiFi | ⏳ |
+| Chinese Checkers | chinese-checkers | 2–6 | AI · WiFi | ✅ |
 | Three Men's Morris | three-mens-morris | 2 | AI · WiFi | ✅ |
 | Four Men's Morris | four-mens-morris | 2 | Achi rules: 3×3 with diagonals, 4 pieces each · AI · WiFi | ✅ |
 | Five Men's Morris | five-mens-morris | 2 | six men's board, 5 pieces each · AI · WiFi | ✅ |
 | Six Men's Morris | six-mens-morris | 2 | AI · WiFi | ✅ |
 | Nine Men's Morris | nine-mens-morris | 2 | Navakankari · AI · WiFi | ✅ |
 | Twelve Men's Morris | twelve-mens-morris | 2 | AI · WiFi | ✅ |
-| Mancala | mancala | 2 | Kalah and Oware · AI · WiFi | ⏳ |
+| Mancala | mancala | 2 | Kalah and Oware · AI · WiFi | ✅ |
 | Dominoes | dominoes | 2–4 | Draw, Block, All Fives · AI · WiFi | ⏳ |
 | Mahjong | mahjong | 4 | Hong Kong style · AI · WiFi | ⏳ |
 
@@ -81,8 +81,8 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Snakes & Ladders | snakes-ladders | 2–4 | Moksha Patam · AI · WiFi | ⏳ |
 | Pachisi | pachisi | 2–4 | cowrie shells or Chaupar long dice · AI · WiFi | ⏳ |
 | Ashta Chamma | ashta-chamma | 2–4 | Chowka Bara · AI · WiFi | ⏳ |
-| Pallanguzhi | pallanguzhi | 2 | South Indian mancala · AI · WiFi | ⏳ |
-| Bagh-Chal | bagh-chal | 2 | tigers and goats; Aadu Puli Attam board · AI · WiFi | ⏳ |
+| Pallanguzhi | pallanguzhi | 2 | South Indian mancala · AI · WiFi | ✅ |
+| Bagh-Chal | bagh-chal | 2 | tigers and goats; Aadu Puli Attam board · AI · WiFi | ✅ |
 | Carrom | carrom | 1–4 | physics · AI · pass-and-play | ⏳ |
 | Tambola | tambola | 1–8 | Housie tickets and calls · WiFi | ⏳ |
 

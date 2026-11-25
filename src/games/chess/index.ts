@@ -83,6 +83,7 @@ Tap a piece, then a highlighted square — or drag it. The computer opponent is 
     },
   },
   sound: (a: Action) => (a.path && a.path.length > 2 ? 'chime' : 'move'),
+  seatLabels: () => ['White', 'Black'],
   scene: (s, ctx) => {
     const flip = ctx.seat === 1 && ctx.local[1] && !ctx.local[0];
     const sq = 84, pad = 34;

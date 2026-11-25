@@ -25,6 +25,7 @@ Be the first to get five stones in an unbroken row — across, down or diagonall
     bot: (s, _seat, level: Level) => { const i = botFive(s, level); return { i, path: ['p' + i] }; },
   },
   sound: () => 'place',
+  seatLabels: () => ['Black', 'White'],
   scene: fiveScene,
 };
 export default game;

@@ -26,6 +26,7 @@ Win by making **five in a row** or by **capturing five pairs** of your opponent'
     bot: (s, _seat, level: Level) => { const i = botFive(s, level); return { i, path: ['p' + i] }; },
   },
   sound: (a) => 'place',
+  seatLabels: () => ['Black', 'White'],
   scene: fiveScene,
 };
 export default game;

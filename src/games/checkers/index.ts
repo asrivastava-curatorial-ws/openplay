@@ -164,6 +164,7 @@ Tap a piece, then each landing square in turn.`,
     bot: (s, _seat, level: Level) => act(level === 1 ? search(AI, s, { depth: 2, ms: 200, noise: 40 }) : level === 2 ? search(AI, s, { depth: 5, ms: 700, noise: 5 }) : search(AI, s, { depth: 14, ms: 2000 })),
   },
   sound: (a) => (a.caps && a.caps.length ? 'capture' : 'move'),
+  seatLabels: () => ['Red (moves first)', 'White'],
   scene: (s, ctx) => {
     const flip = ctx.seat === 1 && ctx.local[1] && !ctx.local[0];
     const cell = s.n === 10 ? 64 : 80;

@@ -188,6 +188,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
 
   if (!sess) {
     const [mn, mx] = meta.players;
+    const labels = game.seatLabels ? game.seatLabels(cfg.options, cfg.players) : [];
     return (
       <div class="setup">
         <Header meta={meta} onRules={() => setRules(true)} onBack={() => go('/')} />
@@ -212,6 +213,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
             {cfg.seats.map((s, i) => (
               <div class="seat" key={i}>
                 <span class="dot" style={{ background: PCOL[i % PCOL.length] }} />
+                {labels[i] && <span class="role">{labels[i]}</span>}
                 <input type="text" value={s.name} maxLength={14} onInput={(e) => setSeat(i, { name: (e.target as HTMLInputElement).value })} aria-label={`Seat ${i + 1} name`} />
                 <select value={s.kind === 'bot' ? 'bot' + (s.level || 2) : s.kind} onChange={(e) => {
                   const v = (e.target as HTMLSelectElement).value;
@@ -225,6 +227,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
                 </select>
               </div>
             ))}
+            {cfg.players === 2 && <div class="row"><button class="btn" onClick={() => setCfg((c) => ({ ...c, seats: [c.seats[1], c.seats[0]] }))}>⇅ Swap seats</button></div>}
           </div>
         )}
         <OptionsBox defs={game.options} value={cfg.options} onChange={(o) => setCfg((c) => ({ ...c, options: o }))} />

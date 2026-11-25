@@ -32,6 +32,7 @@ if (fs.existsSync(fj)) {
     fs.writeFileSync(fj, src);
   }
 }
+copy(path.join(root, 'scripts', 'fairy-worker.js'), pub('engines', 'fairy-worker.js'));
 for (const f of ['Copying.txt']) { const p = path.join(path.dirname(sfDir), f); if (fs.existsSync(p)) copy(p, pub('engines', 'STOCKFISH-COPYING.txt')); }
 
 // ---- word lists ----

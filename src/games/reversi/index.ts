@@ -105,6 +105,7 @@ Corners can never be flipped. Squares next to an empty corner are risky.`,
     },
   },
   sound: () => 'place',
+  seatLabels: () => ['Black', 'White'],
   scene: (s, ctx) => {
     const cell = s.n === 10 ? 60 : s.n === 6 ? 92 : 74;
     const g = squares({ rows: s.n, cols: s.n, cell, x: 0, y: 0, light: '#2f7d4a', dark: '#2f7d4a', frame: '#173d26', occ: (i) => !!s.b[i], tint: (i) => (i === s.last ? '#3d9a5d' : undefined) });

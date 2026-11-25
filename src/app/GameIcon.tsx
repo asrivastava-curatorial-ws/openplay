@@ -319,6 +319,33 @@ function motif(s: IconSpec) {
           <path d="M12 10H50" stroke="#e5534b" stroke-width="3" /><path d="M10 14L22 46" stroke="#4493f8" stroke-width="3" />
         </>
       );
+    case 'pits':
+      return (
+        <>
+          <rect x="6" y="18" width="52" height="28" rx="14" fill="#7a4a24" />
+          {[0, 1, 2].map((q) => [0, 1].map((r) => <circle key={q * 2 + r} cx={22 + q * 10} cy={26 + r * 12} r="4.4" fill="#4d2c12" />))}
+          <ellipse cx="11.5" cy="32" rx="4" ry="9" fill="#4d2c12" /><ellipse cx="52.5" cy="32" rx="4" ry="9" fill="#4d2c12" />
+          {[[21, 25], [23, 27], [32, 38], [42, 25], [52, 30], [52, 34]].map(([x, y], i) => <circle key={'s' + i} cx={x} cy={y} r="1.7" fill={c || '#e8c07a'} />)}
+        </>
+      );
+    case 'star': {
+      const pts = Array.from({ length: 12 }, (_, k) => { const a = (k * Math.PI) / 6 - Math.PI / 2, rr = k % 2 ? 13 : 24; return `${32 + rr * Math.cos(a)},${32 + rr * Math.sin(a)}`; }).join(' ');
+      return (
+        <>
+          <polygon points={pts} fill="#d9b77e" stroke="#8a6a3a" stroke-width="1.5" />
+          {[[32, 14, '#e5534b'], [32, 50, '#4493f8'], [17, 23, '#3fb950'], [47, 41, '#e3b341'], [32, 32, '#bc8cff'], [24, 37, '#fff'], [40, 27, '#fff']].map(([x, y, f], i) => <circle key={i} cx={x as number} cy={y as number} r="3.4" fill={f as string} stroke="#0003" />)}
+        </>
+      );
+    }
+    case 'bg':
+      return (
+        <>
+          <rect x="8" y="10" width="48" height="44" rx="4" fill="#1e4d33" stroke="#5a3a1e" stroke-width="3" />
+          {[0, 1, 2, 3, 4].map((k) => <polygon key={k} points={`${10 + k * 9},10 ${18 + k * 9},10 ${14 + k * 9},28`} fill={k % 2 ? '#c9a46a' : '#8c3b2a'} />)}
+          {[0, 1, 2, 3, 4].map((k) => <polygon key={'b' + k} points={`${10 + k * 9},54 ${18 + k * 9},54 ${14 + k * 9},36`} fill={k % 2 ? '#8c3b2a' : '#c9a46a'} />)}
+          <circle cx="14" cy="49" r="4" fill="#f1eadb" /><circle cx="14" cy="41" r="4" fill="#f1eadb" /><circle cx="41" cy="15" r="4" fill="#b3261e" />
+        </>
+      );
     case 'chip':
       return (
         <>

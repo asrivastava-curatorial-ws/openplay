@@ -115,6 +115,7 @@ const game: TurnGame<S> = {
     },
   },
   sound: () => 'place',
+  seatLabels: () => ['Red', 'Blue'],
   scene: (s, ctx) => {
     const n = s.n, Rr = n >= 13 ? 24 : n >= 11 ? 28 : 34, hw = Math.sqrt(3) * Rr;
     const bw = hw * n + hw * (n - 1) / 2 + Rr * 3, bh = 1.5 * Rr * (n - 1) + Rr * 2 + Rr * 3;

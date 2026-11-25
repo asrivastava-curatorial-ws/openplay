@@ -59,7 +59,16 @@ export const GAMES: GameMeta[] = [
   G('six-mens-morris', "Six Men's Morris", 'board', 'Six pieces each on sixteen points.', [2, 2], { m: 'morris', t: '6' }, () => import('./six-mens-morris'), { lan: true, ai: true, tags: ['mill'] }),
   G('nine-mens-morris', "Nine Men's Morris", 'board', 'The classic mill game — Navakankari.', [2, 2], { m: 'morris', t: '9' }, () => import('./nine-mens-morris'), { lan: true, ai: true, tags: ['mill', 'navakankari', 'nine men'] }),
   G('twelve-mens-morris', "Twelve Men's Morris", 'board', 'Mills on a board with diagonal lines.', [2, 2], { m: 'morris', t: '12' }, () => import('./twelve-mens-morris'), { lan: true, ai: true, tags: ['mill'] }),
+  G('backgammon', 'Backgammon', 'board', 'Race your checkers home — hit, block and double.', [2, 2], { m: 'bg' }, () => import('./backgammon'), { lan: true, ai: true, tags: ['dice', 'windows', 'tavla', 'nard'] }),
+  G('go', 'Go', 'board', 'Surround territory on 9×9, 13×13 or 19×19.', [2, 2], { m: 'stones', c2: '#dcb36c' }, () => import('./go'), { lan: true, ai: true, tags: ['weiqi', 'baduk'] }),
+  G('shogi', 'Shogi', 'board', 'Japanese chess — captured pieces come back as drops.', [2, 2], { m: 'shogi', t: '王' }, () => import('./shogi'), { lan: true, ai: true, tags: ['japanese chess'] }),
+  G('xiangqi', 'Xiangqi', 'board', 'Chinese chess: cannons, palaces and a river.', [2, 2], { m: 'cjk', t: '帥', c: '#b3261e' }, () => import('./xiangqi'), { lan: true, ai: true, tags: ['chinese chess'] }),
+  G('chinese-checkers', 'Chinese Checkers', 'board', 'Hop your marbles across the star.', [2, 6], { m: 'star' }, () => import('./chinese-checkers'), { lan: true, ai: true, def: 2, tags: ['halma', 'star'] }),
+  G('mancala', 'Mancala', 'board', 'Sow and capture seeds — Kalah or Oware.', [2, 2], { m: 'pits' }, () => import('./mancala'), { lan: true, ai: true, tags: ['kalah', 'oware', 'sowing'] }),
   G('tictactoe', 'Tic Tac Toe', 'board', 'Three in a row on a small grid.', [2, 2], { m: 'grid', t: 'XOXOX.O.X', c: '#58a6ff', c2: '#8b949e' }, () => import('./tictactoe'), { lan: true, ai: true, tags: ['noughts', 'crosses', 'kids'] }),
+  // ---------- traditional (India) ----------
+  G('pallanguzhi', 'Pallanguzhi', 'traditional', 'South Indian sowing game with fourteen pits.', [2, 2], { m: 'pits', c: '#f0883e' }, () => import('./pallanguzhi'), { lan: true, ai: true, tags: ['mancala', 'tamil', 'aliguli mane'] }),
+  G('bagh-chal', 'Bagh-Chal', 'traditional', 'Tigers hunt goats; goats trap tigers.', [2, 2], { m: 'cjk', t: '虎', c: '#e8892c' }, () => import('./bagh-chal'), { lan: true, ai: true, tags: ['tigers and goats', 'aadu puli attam', 'huli kuri'] }),
   // ---------- puzzle ----------
   G('mines', 'Mines', 'puzzle', 'Clear the field without touching a mine.', [1, 1], { m: 'mine' }, () => import('./mines'), { tags: ['windows', 'logic'] }),
   // ---------- arcade ----------

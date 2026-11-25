@@ -88,6 +88,8 @@ export interface TurnGame<S = any, A extends Action = Action, V = any> {
   workerBot?: boolean;
   /** sound for an action (default: card or move sound) */
   sound?(a: Action): SfxName | null;
+  /** role of each seat shown in setup, e.g. White / Black, Goats / Tigers */
+  seatLabels?(options: Record<string, any>, players: number): string[];
 }
 
 export interface EndInfo {
