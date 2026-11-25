@@ -147,16 +147,16 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Game | id | Notes | Status |
 |---|---|---|---|
 | Blockfall | blockfall | inspired by Tetris | ✅ |
-| Brick Blitz | brick-blitz | inspired by DX-Ball | ⏳ |
-| Bubble Burst | bubble-burst | bubble shooter | ⏳ |
-| Mithai Match | mithai-match | match-3 with Indian sweets (inspired by Candy Crush) | ⏳ |
-| Snake Arena 3D | snake-arena-3d | inspired by AxySnake | ⏳ |
-| Zone Cutter 3D | zone-cutter-3d | inspired by AirXonix | ⏳ |
+| Brick Blitz | brick-blitz | inspired by DX-Ball | ✅ |
+| Bubble Burst | bubble-burst | bubble shooter | ✅ |
+| Mithai Match | mithai-match | match-3 with Indian sweets (inspired by Candy Crush) | ✅ |
+| Snake Arena 3D | snake-arena-3d | inspired by AxySnake | ✅ |
+| Zone Cutter 3D | zone-cutter-3d | inspired by AirXonix | ✅ |
 | Highway Brawl | highway-brawl | inspired by Road Rash | ⏳ |
 | Bazaar Dash | bazaar-dash | endless runner (inspired by Temple Run / Subway Surfers) | ⏳ |
 | Gem Ruins | gem-ruins | puzzle-adventure (inspired by Diamond Rush) | ⏳ |
 | Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet | ⏳ |
-| Air Hockey | air-hockey | AI · two players on one screen | ⏳ |
+| Air Hockey | air-hockey | AI · two players on one screen | ✅ |
 
 ## Adding more puzzles
 **Settings → Puzzle packs → Import** reads `.json` or `.txt` packs (crossword words with clues in English or Hindi, word lists, quotes, Sudoku grids, pictures). Packs are stored on the device and work offline. Sample packs and the format are in [`packs/`](../packs).

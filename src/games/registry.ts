@@ -126,4 +126,10 @@ export const GAMES: GameMeta[] = [
   G('cryptogram', 'Cryptogram', 'word', 'Crack the letter code to reveal a famous quotation.', [1, 1], { m: 'crypto' }, () => import('./cryptogram'), { tags: ['cipher', 'quotes', 'code'] }),
   // ---------- arcade ----------
   G('blockfall', 'Blockfall', 'arcade', 'Rotate falling blocks and complete the rows.', [1, 1], { m: 'blocks' }, () => import('./blockfall'), { tags: ['falling', 'blocks'] }),
+  G('brick-blitz', 'Brick Blitz', 'arcade', 'Smash walls of bricks with ball, paddle and power-ups.', [1, 1], { m: 'bricks' }, () => import('./brick-blitz'), { tags: ['breakout', 'dx-ball', 'paddle'] }),
+  G('bubble-burst', 'Bubble Burst', 'arcade', 'Aim, bounce and pop groups of three before the bubbles land.', [1, 1], { m: 'bubbles' }, () => import('./bubble-burst'), { tags: ['bubble shooter', 'puzzle bobble', 'match'] }),
+  G('snake-arena-3d', 'Snake Arena 3D', 'arcade', 'Grow your snake in 3D arenas and race to the portal.', [1, 1], { m: 'snake' }, () => import('./snake-arena-3d'), { tags: ['snake', '3d', 'axysnake'] }),
+  G('zone-cutter-3d', 'Zone Cutter 3D', 'arcade', 'Cut off the sea in 3D while dodging bouncing balls.', [1, 1], { m: 'zone' }, () => import('./zone-cutter-3d'), { tags: ['xonix', 'airxonix', 'territory', '3d'] }),
+  G('air-hockey', 'Air Hockey', 'arcade', 'Fast table hockey against the computer or a friend on one screen.', [1, 2], { m: 'hockey' }, () => import('./air-hockey'), { ai: true, tags: ['two players', 'table', 'puck'] }),
+  G('mithai-match', 'Mithai Match', 'arcade', 'Swap laddoos, jalebis and barfis to make sweet matches.', [1, 1], { m: 'mithai' }, () => import('./mithai-match'), { tags: ['match 3', 'candy', 'sweets'] }),
 ];

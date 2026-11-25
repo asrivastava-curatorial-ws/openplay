@@ -607,6 +607,27 @@ function motif(s: IconSpec) {
           ))}
         </>
       );
+    case 'mithai':
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="8" fill="#3a2a1a" />
+          <circle cx="22" cy="22" r="9" fill="#f0a020" /><circle cx="19" cy="19" r="2.4" fill="#ffd27a" opacity=".8" />
+          {[0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={22 + Math.cos(k) * 5} cy={22 + Math.sin(k * 1.7) * 5} r="1" fill="#a05000" opacity=".6" />)}
+          <path d="M42 22m-7 0a7 7 0 1 0 14 0a5 5 0 1 0 -10 0a3 3 0 1 0 6 0" fill="none" stroke="#ff8c1a" stroke-width="2.6" stroke-linecap="round" />
+          <rect x="15" y="35" width="13" height="13" rx="2" fill="#7cc47a" transform="rotate(45 21.5 41.5)" /><rect x="18.5" y="38.5" width="6" height="6" fill="#e8eef2" transform="rotate(45 21.5 41.5)" />
+          <circle cx="42" cy="42" r="8" fill="#5a2410" /><ellipse cx="39.5" cy="39" rx="2.6" ry="1.3" fill="#fff" opacity=".5" />
+        </>
+      );
+    case 'zone':
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="4" fill="#0b2a4a" />
+          <path d="M8 8H56V24H34V40H8Z" fill="#1f6feb" opacity=".85" />
+          <path d="M34 24V40H8" fill="none" stroke="#e3b341" stroke-width="2" stroke-dasharray="3 2" />
+          <circle cx="44" cy="44" r="5" fill="#e5534b" /><circle cx="22" cy="49" r="3.5" fill="#db61a2" />
+          <path d="M34 36l4 4-4 4-4-4z" fill="#3fb950" />
+        </>
+      );
     case 'cages': {
       // Killer Sudoku / Calcudoku: dashed cages with corner labels
       const labs = t.split('|');
