@@ -517,3 +517,26 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .tt-table td, .tt-table th { padding: 3px 10px; text-align: left; }
 .tt-table tr.you td { color: #ffe066; font-weight: 700; }
 .tt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* Five-a-Side */
+.fs-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 12px; font-size: 14px; }
+.fs-team { display: inline-flex; align-items: center; gap: 6px; }
+.fs-score { font-size: 22px; font-weight: 900; color: #ffe066; min-width: 70px; text-align: center; }
+.fs-clock { color: var(--mut); } .fs-clock i { font-style: normal; font-size: 11px; }
+.fs-stage { position: relative; padding: 0 !important; overflow: hidden; touch-action: none; }
+.fs-canvas { width: 100%; height: 100%; }
+.fs-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font: 900 clamp(28px, 7vw, 64px) 'JetBrains Mono', monospace; color: #fff; text-shadow: 0 4px 0 #000; pointer-events: none; letter-spacing: 3px; }
+.fs-banner.goal { color: #ffe066; animation: fs-pop .6s ease-out; }
+@keyframes fs-pop { from { transform: translate(-50%, -50%) scale(.4); } to { transform: translate(-50%, -50%) scale(1); } }
+.fs-stick { position: absolute; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.06); pointer-events: none; }
+.fs-stick i { position: absolute; left: 31px; top: 31px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.fs-buttons { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; align-items: flex-end; }
+.fs-pass, .fs-shoot { min-width: 70px; min-height: 58px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) { .fs-pass, .fs-shoot { display: none; } }
+.fs-menu { width: min(640px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; padding: 10px; }
+.fs-title { font: 900 clamp(34px, 8vw, 58px)/1 'JetBrains Mono', monospace; margin: 6px 0 0; color: #3fb950; text-shadow: 3px 3px 0 #000; } .fs-title span { color: #fff; }
+.fs-sides { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.fs-side { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 10px; border: 1px solid var(--bd); border-radius: 12px; min-width: 230px; }
+.fs-kits { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.fs-kit { background: none; border: 2px solid transparent; border-radius: 8px; padding: 2px; cursor: pointer; } .fs-kit.on { border-color: #ffe066; }
+.fs-panel { min-width: min(380px, 92vw); } .fs-final { font-size: 20px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; } .fs-final b { font-size: 28px; color: #ffe066; }

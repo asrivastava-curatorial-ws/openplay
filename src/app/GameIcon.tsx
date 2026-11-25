@@ -657,6 +657,17 @@ function motif(s: IconSpec) {
           <g transform="translate(16 32) rotate(-80)"><rect x="-6" y="-3.4" width="12" height="6.8" rx="2" fill="#58a6ff" /><rect x="0.5" y="-2.6" width="2.5" height="5.2" fill="#16202c" /></g>
         </>
       );
+    case 'football':
+      return (
+        <>
+          <rect x="7" y="12" width="50" height="40" rx="3" fill="#2f8a3a" />
+          <rect x="7" y="12" width="50" height="40" rx="3" fill="none" stroke="#fff" stroke-width="1.6" />
+          <path d="M32 12V52" stroke="#fff" stroke-width="1.4" /><circle cx="32" cy="32" r="7" fill="none" stroke="#fff" stroke-width="1.4" />
+          <rect x="4" y="25" width="4" height="14" fill="none" stroke="#fff" stroke-width="1.4" /><rect x="56" y="25" width="4" height="14" fill="none" stroke="#fff" stroke-width="1.4" />
+          <circle cx="22" cy="24" r="3.4" fill="#2f6fda" /><circle cx="42" cy="40" r="3.4" fill="#d93a3a" /><circle cx="44" cy="22" r="3.4" fill="#d93a3a" />
+          <circle cx="29" cy="37" r="4.2" fill="#fff" /><circle cx="29" cy="37" r="1.5" fill="#1f2328" />
+        </>
+      );
     case 'business':
       return (
         <>

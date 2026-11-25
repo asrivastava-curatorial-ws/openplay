@@ -272,3 +272,36 @@ describe('turbo tracks', () => {
     expect(Math.hypot(you.x - p.x, you.y - p.y)).toBeLessThan(1);
   });
 });
+
+import { newMatch as fsMatch, step as fsStep } from '../src/games/five-a-side/engine';
+describe('five-a-side', () => {
+  const idle = { mx: 0, my: 0, pass: false, shoot: false };
+  it('two computer teams play a whole match with goals, saves and tackles', () => {
+    const m = fsMatch(60, [false, false], 1, 4);
+    const seen = new Set<string>();
+    while (m.phase !== 'over' && m.t < 200) { fsStep(m, 1 / 120, [idle, idle]); for (const e of m.events) seen.add(e); m.events.length = 0; }
+    expect(m.phase).toBe('over');
+    expect(m.score[0] + m.score[1]).toBeGreaterThan(0);
+    for (const e of ['pass', 'shot', 'tackle', 'goal', 'whistle']) expect(seen.has(e), e).toBe(true);
+  });
+  it('passing hands control to the receiver, and a held shot is harder', () => {
+    const m = fsMatch(60, [true, false], 1, 1);
+    for (let k = 0; k < 140; k++) fsStep(m, 1 / 120, [idle, idle]);
+    expect(m.phase).toBe('play');
+    const kicker = m.ctrl[0];
+    expect(m.owner).toBe(kicker);
+    fsStep(m, 1 / 120, [{ ...idle, pass: true, mx: 0, my: -1 }, idle]);
+    expect(m.owner).toBe(-1);
+    expect(m.ctrl[0]).not.toBe(kicker);
+    // give the ball back and shoot: a short tap and a long hold
+    const speed = (hold: number) => {
+      const g = fsMatch(60, [true, false], 1, 2);
+      for (let k = 0; k < 140; k++) fsStep(g, 1 / 120, [idle, idle]);
+      for (const p of g.pl) if (p.team === 1 && p.role) { p.x = 600; p.y = 20 + p.role * 40; }
+      for (let k = 0; k < hold; k++) fsStep(g, 1 / 120, [{ ...idle, shoot: true }, idle]);
+      fsStep(g, 1 / 120, [idle, idle]);
+      return Math.hypot(g.ball.vx, g.ball.vy);
+    };
+    expect(speed(90)).toBeGreaterThan(speed(2) + 100);
+  });
+});
