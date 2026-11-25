@@ -38,3 +38,6 @@ export const fmtTime = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 export const isTauri = () => typeof window !== 'undefined' && !!(window as any).__TAURI_INTERNALS__;
+
+/** "You pays" → "You pay": fix the verb after a seat name that turned out to be "You" */
+export const youVerbs = (m: string) => m.replace(/\bYou (is|does|goes|has|[a-z]+s)\b/g, (_, v: string) => 'You ' + ({ is: 'are', does: 'do', goes: 'go', has: 'have' }[v] ?? v.slice(0, -1)));

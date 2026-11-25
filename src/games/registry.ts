@@ -46,6 +46,7 @@ export const GAMES: GameMeta[] = [
   G('baccarat', 'Baccarat', 'casino', 'Back the Player, the Banker or a tie.', [1, 4], { m: 'chip', t: '9', c: '#cf222e' }, () => import('./baccarat'), { lan: true, ai: true, def: 1, tags: ['punto banco', 'chips'] }),
   G('video-poker', 'Video Poker', 'casino', 'Jacks or Better and Deuces Wild machines.', [1, 1], { m: 'chip', t: 'JoB', c: '#0969da' }, () => import('./video-poker'), { tags: ['poker', 'machine'] }),
   G('pai-gow', 'Pai Gow Poker', 'casino', 'Split seven cards into a high and a low hand.', [1, 1], { m: 'chip', t: '7·2', c: '#9a6700' }, () => import('./pai-gow'), { tags: ['poker', 'joker'] }),
+  G('teen-patti', 'Teen Patti', 'casino', 'Three-card Indian poker — play blind or seen, ask for a side show or a show.', [2, 6], { m: 'cards', t: '♦' }, () => import('./teen-patti'), { lan: true, ai: true, def: 4, tags: ['flush', 'flash', 'three card', 'muflis', 'chips', 'indian'] }),
   // ---------- strategy ----------
   G('sea-battle', 'Sea Battle', 'strategy', 'Hunt down the enemy fleet, square by square.', [2, 2], { m: 'sea' }, () => import('./sea-battle'), { lan: true, ai: true, tags: ['battleship', 'ships'] }),
   G('codebreaker', 'Codebreaker', 'strategy', 'Crack the secret colour code with clues.', [1, 2], { m: 'pegs' }, () => import('./codebreaker'), { lan: true, ai: true, tags: ['mastermind', 'logic'] }),
@@ -81,6 +82,7 @@ export const GAMES: GameMeta[] = [
   G('go', 'Go', 'board', 'Surround territory on 9×9, 13×13 or 19×19.', [2, 2], { m: 'stones', c2: '#dcb36c' }, () => import('./go'), { lan: true, ai: true, tags: ['weiqi', 'baduk'] }),
   G('shogi', 'Shogi', 'board', 'Japanese chess — captured pieces come back as drops.', [2, 2], { m: 'shogi', t: '王' }, () => import('./shogi'), { lan: true, ai: true, tags: ['japanese chess'] }),
   G('xiangqi', 'Xiangqi', 'board', 'Chinese chess: cannons, palaces and a river.', [2, 2], { m: 'cjk', t: '帥', c: '#b3261e' }, () => import('./xiangqi'), { lan: true, ai: true, tags: ['chinese chess'] }),
+  G('business-bharat', 'Business Bharat', 'board', 'Buy up India: trade cities, railways and utilities, build hotels and bankrupt your rivals.', [2, 6], { m: 'business' }, () => import('./business-bharat'), { lan: true, ai: true, def: 4, tags: ['monopoly', 'business', 'property', 'trading', 'dice', 'indian'] }),
   G('chinese-checkers', 'Chinese Checkers', 'board', 'Hop your marbles across the star.', [2, 6], { m: 'star' }, () => import('./chinese-checkers'), { lan: true, ai: true, def: 2, tags: ['halma', 'star'] }),
   G('mancala', 'Mancala', 'board', 'Sow and capture seeds — Kalah or Oware.', [2, 2], { m: 'pits' }, () => import('./mancala'), { lan: true, ai: true, tags: ['kalah', 'oware', 'sowing'] }),
   G('mahjong', 'Mahjong', 'board', 'Hong Kong mahjong for four: chow, pung, kong and faan.', [4, 4], { m: 'mahjong', t: '中', c: '#c62828' }, () => import('./mahjong'), { lan: true, ai: true, tags: ['hong kong', 'tiles', 'majiang'] }),
