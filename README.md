@@ -1,9 +1,80 @@
 # OpenPlay
 
-A free, offline, open-source collection of card, board, puzzle, word and arcade games — for Linux, Windows and Android.
+A free, offline, open-source collection of **116 games** — card, board, casino, puzzle, word,
+traditional Indian and arcade games — for **Linux, Windows and Android**.
 
-- Play against the computer, pass-and-play on one device, or connect players over **WiFi** (from the app or any phone browser).
-- No ads, no accounts, no tracking. Everything runs on your device.
+- Play against the computer (three strengths), pass-and-play on one device, or connect players
+  over **WiFi** from the app or from any phone's web browser.
+- No ads, no accounts, no tracking, no internet needed. Everything stays on your device.
+- All art and sound is made in code; the look is a GitHub-style dark theme with JetBrains Mono.
 - Licensed under the GNU GPL v3 or later.
 
-Built with Tauri 2, TypeScript and Preact. See `docs/` for the game catalogue, architecture and build notes.
+## The games
+
+- **Solitaire:** Klondike, Spider, FreeCell, Pyramid, TriPeaks, Golf and more
+- **Cards:** Hearts, Spades, Bridge, Euchre, Rummy, Gin Rummy, Canasta, Cribbage, Crazy Eights …
+- **Casino:** Blackjack, Texas Hold'em, Omaha, Seven-Card Stud, Baccarat, Video Poker, Pai Gow
+- **Board and strategy:** Chess (with a 3D board), Go, Shogi, Xiangqi, Checkers, Reversi,
+  Backgammon, Mahjong, Dominoes, Hex …
+- **Traditional Indian games:** Pachisi, Ashta Chamma, Bagh-Chal, Pallanguzhi, Tambola,
+  Snakes and Ladders, Carrom …
+- **Puzzles:** Sudoku, Killer Sudoku, Kakuro, Nonogram, Mines, 2048, Magic Cube, Jigsaw …
+- **Words:** Crossword, Hindi Crossword (शब्द पहेली), Word Guess, Word Tiles, Word Search,
+  Cryptogram, Hangman
+- **Arcade:** Highway Brawl, Zone Cutter 3D, Snake Arena 3D, Gem Ruins, Brick Blitz, Bazaar Dash,
+  Pinball: Nebula Patrol, Mithai Match, Blockfall, Bubble Burst, Air Hockey
+
+Games inspired by well-known titles are written from scratch under new names; only the way they
+play is similar. The full list is in [docs/GAMES.md](docs/GAMES.md).
+
+## Download
+
+Get the latest version from the
+[Releases page](https://github.com/asrivastava-curatorial-ws/openplay/releases):
+
+| System | File |
+|---|---|
+| Debian, Ubuntu, Mint | `OpenPlay_1.0.0_amd64.deb` — `sudo apt install ./OpenPlay_1.0.0_amd64.deb` |
+| Fedora, openSUSE | `OpenPlay-1.0.0-1.x86_64.rpm` |
+| Any Linux | `OpenPlay_1.0.0_amd64.AppImage` — `chmod +x` it and run |
+| Windows 10 and 11 | `OpenPlay_1.0.0_x64-setup.exe` |
+| Android 7 and newer | `OpenPlay_1.0.0_android.apk` |
+
+For example, on Debian or Ubuntu:
+
+```
+wget https://github.com/asrivastava-curatorial-ws/openplay/releases/download/v1.0.0/OpenPlay_1.0.0_amd64.deb
+sudo apt install ./OpenPlay_1.0.0_amd64.deb
+```
+
+## Playing over WiFi
+
+Pick a game with the **WiFi** tag and press **Host WiFi game**. Other players scan the QR code
+or open the address shown, type the room code and play — on the OpenPlay app or any browser on
+the same network. See [docs/WIFI.md](docs/WIFI.md).
+
+## Your own puzzles
+
+**Settings → Puzzle packs** imports crossword words and clues (English or Hindi), Word Search
+themes, Cryptogram quotations, Sudoku grids and Nonogram pictures from `.json` or `.txt` files.
+The format and sample packs are in [packs/](packs/README.md).
+
+## Building from source
+
+```
+git clone https://github.com/asrivastava-curatorial-ws/openplay.git
+cd openplay
+npm ci
+npx tauri dev        # run the desktop app
+npm test             # run the tests
+npx tauri build      # make the installers for this system
+```
+
+Details, Android builds and APK signing are in [docs/BUILDING.md](docs/BUILDING.md); how the code
+is organised is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the open-source parts OpenPlay
+uses are listed in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
+
+## Licence
+
+Copyright © 2026 Abhisht Srivastava &lt;abhishtsrivastava@gmail.com&gt;.
+OpenPlay is free software under the [GNU General Public License v3.0 or later](LICENSE).

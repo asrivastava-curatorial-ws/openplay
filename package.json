@@ -2,7 +2,7 @@
   "name": "openplay",
   "private": true,
   "version": "1.0.0",
-  "description": "OpenPlay — a free, offline, open-source collection of 114 card, board, puzzle, word and arcade games with WiFi multiplayer.",
+  "description": "OpenPlay — a free, offline, open-source collection of 116 card, board, puzzle, word and arcade games with WiFi multiplayer.",
   "license": "GPL-3.0-or-later",
   "author": "Abhisht Srivastava <abhishtsrivastava@gmail.com>",
   "type": "module",
