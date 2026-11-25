@@ -120,6 +120,7 @@ export const GAMES: GameMeta[] = [
   G('hindi-crossword', 'Hindi Crossword (शब्द पहेली)', 'word', 'Hindi crossword with one akshara in each square.', [1, 1], { m: 'hxword' }, () => import('./hindi-crossword'), { tags: ['hindi', 'shabd paheli', 'devanagari', 'daily'] }),
   G('word-guess', 'Word Guess', 'word', 'Six tries to find the hidden word — with a daily word.', [1, 1], { m: 'wguess' }, D(() => import('./word-guess')), { tags: ['wordle', 'daily', 'five letters'] }),
   G('letter-knots', 'Letter Knots', 'word', 'Untangle four words; the circled letters make a fifth.', [1, 1], { m: 'knots' }, D(() => import('./letter-knots')), { tags: ['jumble', 'anagram', 'scramble'] }),
+  G('word-tiles', 'Word Tiles', 'word', 'Build crossing words from letter tiles for points — vs computer or friends on WiFi.', [2, 4], { m: 'wtiles' }, D(() => import('./word-tiles')), { lan: true, ai: true, def: 2, tags: ['scrabble', 'crossword', 'letters', 'multiplayer'] }),
   G('word-search', 'Word Search', 'word', 'Find the hidden words in a grid of letters, by theme.', [1, 1], { m: 'wsearch' }, () => import('./word-search'), { tags: ['themes', 'find words'] }),
   G('hangman', 'Hangman', 'word', 'Guess the word letter by letter, with a dictionary clue.', [1, 1], { m: 'hang' }, D(() => import('./hangman')), { tags: ['letters', 'guess'] }),
   G('cryptogram', 'Cryptogram', 'word', 'Crack the letter code to reveal a famous quotation.', [1, 1], { m: 'crypto' }, () => import('./cryptogram'), { tags: ['cipher', 'quotes', 'code'] }),

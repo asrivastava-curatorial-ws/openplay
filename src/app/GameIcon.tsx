@@ -597,6 +597,16 @@ function motif(s: IconSpec) {
           {['Q', 'X', 'Z', 'B'].map((l, i) => <g key={i}><text x={13 + i * 12.6} y="30" text-anchor="middle" font-size="11" font-weight="800" font-family={FONT_MONO} fill={i < 2 ? '#d29922' : c2}>{'CODE'[i]}</text><line x1={8 + i * 12.6} y1="34" x2={18 + i * 12.6} y2="34" stroke="#8b949e" stroke-width="1.2" /><text x={13 + i * 12.6} y="42" text-anchor="middle" font-size="6.4" font-family={FONT_MONO} fill="#8b949e">{l}</text></g>)}
         </>
       );
+    case 'wtiles':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="5" fill="#3b2f22" />
+          {[[1, 1, '#b62324'], [3, 3, '#1158c7'], [1, 3, '#1b7c83'], [3, 1, '#a8326e']].map(([x, y, col], i) => <rect key={'p' + i} x={9 + (x as number) * 11.6} y={9 + (y as number) * 11.6} width="10.6" height="10.6" rx="1.5" fill={col as string} />)}
+          {[['W', 0, 2], ['O', 1, 2], ['R', 2, 2], ['D', 3, 2], ['A', 2, 0], ['T', 2, 1]].map(([l, x, y], i) => (
+            <g key={i}><rect x={9 + (x as number) * 11.6} y={9 + (y as number) * 11.6} width="10.6" height="10.6" rx="1.5" fill="#f3e2bf" /><text x={14.3 + (x as number) * 11.6} y={17.4 + (y as number) * 11.6} text-anchor="middle" font-size="7.6" font-weight="800" font-family={FONT_MONO} fill="#24292f">{l}</text></g>
+          ))}
+        </>
+      );
     case 'cages': {
       // Killer Sudoku / Calcudoku: dashed cages with corner labels
       const labs = t.split('|');
