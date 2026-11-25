@@ -107,4 +107,18 @@ describe('views draw cleanly', () => {
     }
     expect(bad.slice(0, 3)).toEqual([]);
   });
+  it('gulel', async () => {
+    const { LEVELS, newGame, step, release, ability } = await import('../src/games/gulel/engine');
+    const { View } = await import('../src/games/gulel/view');
+    for (let i = 0; i < LEVELS.length; i += 2) for (const [w, h] of [[1280, 720], [430, 860]]) {
+      const g = newGame(i, 1, 1), v = new View();
+      for (let f = 0; f < 700; f++) {
+        if (g.phase === 'aim' && !g.pull) g.pull = { x: -1.1 - (f % 3) * 0.1, y: -0.5 };
+        if (g.phase === 'aim' && f % 40 === 0) release(g);
+        if (g.phase === 'fly' && g.phaseT > 0.6) ability(g);
+        step(g, 1 / 60); v.draw(shared, w, h, g, f / 60, 1 / 60, null); g.events.length = 0;
+      }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
 });

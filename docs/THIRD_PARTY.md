@@ -13,6 +13,7 @@ listed here.
 | [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) (`fairy-stockfish-nnue.wasm`) | GPL-3.0 | shogi and xiangqi computer player |
 | [Preact](https://preactjs.com) | MIT | user interface |
 | [three.js](https://threejs.org) | MIT | 3D games and the 3D chess board |
+| [planck.js](https://piqnt.com/planck.js/) (a JavaScript port of Box2D) | MIT | rigid-body physics in Gulel |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | MIT | WiFi join QR codes |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (via `@fontsource/jetbrains-mono`) | SIL OFL 1.1 | interface font |
 | [Noto Sans Devanagari](https://fonts.google.com/noto) (via `@fontsource/noto-sans-devanagari`) | SIL OFL 1.1 | Hindi text |

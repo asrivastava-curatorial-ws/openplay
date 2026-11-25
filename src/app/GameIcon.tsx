@@ -771,6 +771,19 @@ function motif(s: IconSpec) {
           <circle cx="12" cy="40" r="2.6" fill="#9b2226" /><circle cx="12" cy="38.2" r="1.4" fill="#ee9b00" /><circle cx="17" cy="40" r="2.6" fill="#264653" /><circle cx="18.6" cy="40" r="1.6" fill="#c9a227" />
         </>
       );
+    case 'sling':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#bfe3f7" />
+          <rect x="7" y="47" width="50" height="10" fill="#6aa84f" />
+          <path d="M16 47 V36 L12 28 M16 36 L20 28" stroke="#7f5539" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M12 28 L15 33 L20 28" stroke="#3d2210" stroke-width="1.2" fill="none" /><circle cx="15" cy="33" r="2.6" fill="#8b5e3c" />
+          <path d="M22 26 Q30 14 38 24" stroke="#fff" stroke-width="1" stroke-dasharray="1.5 2" fill="none" />
+          <rect x="38" y="31" width="2.4" height="16" fill="#c9b458" /><rect x="50" y="31" width="2.4" height="16" fill="#c9b458" /><rect x="36.5" y="28.5" width="17.5" height="2.6" fill="#c9b458" />
+          <circle cx="45.2" cy="43" r="3.6" fill="#16161a" /><circle cx="43.6" cy="42" r="0.9" fill="#fff" /><path d="M41.8 42.5 L39.6 43.2 L41.8 43.9Z" fill="#495057" />
+          <circle cx="45.2" cy="25" r="3.2" fill="#16161a" /><circle cx="43.8" cy="24.2" r="0.8" fill="#fff" />
+        </>
+      );
     case 'business':
       return (
         <>

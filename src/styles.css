@@ -710,3 +710,19 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .qd-map canvas { width: 100%; height: auto; border-radius: 8px; }
 .qd-roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
 .qd-ros { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; } .qd-ros span { color: var(--mut); text-align: center; }
+
+/* Gulel */
+.gl-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 10px; flex-wrap: wrap; row-gap: 4px; }
+.gl-name { font-weight: 800; } .gl-ammo { display: inline-flex; gap: 2px; align-items: center; } .gl-crows { color: #c9d1d9; } .gl-score { font-weight: 900; font-size: 16px; color: #ffd43b; min-width: 5ch; text-align: right; }
+.gl-stage { position: relative; padding: 0 !important; overflow: hidden; background: #7cc4f2; touch-action: none; user-select: none; -webkit-user-select: none; }
+.gl-canvas { width: 100%; height: 100%; display: block; }
+.gl-tip { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(13,17,23,.78); color: #e6edf3; padding: 6px 12px; border-radius: 8px; font: 500 13px 'JetBrains Mono', monospace; pointer-events: none; text-align: center; max-width: 92%; }
+.gl-stars { font-size: 36px; color: #ffd43b; margin: 4px 0; letter-spacing: 4px; } .gl-stars i { color: #30363d; font-style: normal; }
+.gl-title { color: #c9b458; }
+.gl-place { width: 100%; } .gl-place h3 { margin: 6px 0; font-size: 15px; color: #e6edf3; text-align: left; }
+.gl-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.gl-lv { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border-radius: 10px; border: 1px solid var(--bd); background: var(--bg2, #161b22); color: var(--fg); cursor: pointer; }
+.gl-lv b { font: 900 20px 'JetBrains Mono', monospace; color: #c9b458; } .gl-lv span { font-size: 12px; color: var(--mut); } .gl-lv i { font-style: normal; color: #ffd43b; letter-spacing: 2px; } .gl-lv em { font-style: normal; color: #30363d; }
+.gl-lv.locked { opacity: .35; cursor: default; }
+.gl-ammo-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
+.gl-ammo-list > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; } .gl-ammo-list span { color: var(--mut); text-align: center; }

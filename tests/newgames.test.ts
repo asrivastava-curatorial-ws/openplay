@@ -794,3 +794,58 @@ describe('qila defence', () => {
     expect(stars(g)).toBe(3);
   });
 });
+
+describe('gulel', () => {
+  it('builds every level to stand still until it is hit', async () => {
+    const { LEVELS, newGame, step } = await import('../src/games/gulel/engine');
+    for (let i = 0; i < LEVELS.length; i++) {
+      const g = newGame(i, 1, 1), start = g.pieces.map((p) => { const q = p.body.getPosition(); return [q.x, q.y]; });
+      for (let k = 0; k < 60 * 3; k++) step(g, 1 / 60);
+      expect(g.phase, LEVELS[i].name).toBe('aim');
+      expect(g.pieces.some((p) => p.dead), LEVELS[i].name).toBe(false);
+      g.pieces.forEach((p, j) => { const q = p.body.getPosition(); expect(Math.hypot(q.x - start[j][0], q.y - start[j][1]), `${LEVELS[i].name} ${p.kind}`).toBeLessThan(0.3); });
+    }
+  });
+  it('launches harder the further you pull, and knocks the first fort down with a good shot', async () => {
+    const { newGame, step, release, launchV, crowsLeft, MAX_PULL } = await import('../src/games/gulel/engine');
+    const a = launchV({ x: -0.5, y: 0 }), b = launchV({ x: -1.0, y: 0 }), c = launchV({ x: -5, y: 0 });
+    expect(b.x).toBeCloseTo(a.x * 2); expect(c.x).toBeCloseTo(launchV({ x: -MAX_PULL, y: 0 }).x);
+    const g = newGame(0, 1, 1);
+    while (g.phase === 'settle') step(g, 1 / 60);
+    g.pull = { x: -1.3, y: -0.3 }; release(g);
+    for (let k = 0; k < 60 * 12 && g.phase !== 'aim' && g.phase !== 'won'; k++) step(g, 1 / 60);
+    expect(g.score).toBeGreaterThan(0);
+    expect(crowsLeft(g)).toBeLessThan(2);
+  });
+  it('splits the pebbles, speeds the dart and bursts the coconut on a tap', async () => {
+    const { newGame, step, release, ability } = await import('../src/games/gulel/engine');
+    const g = newGame(3, 1, 1); // pebbles first
+    while (g.phase === 'settle') step(g, 1 / 60);
+    g.pull = { x: -1.2, y: -0.8 }; release(g);
+    for (let k = 0; k < 20; k++) step(g, 1 / 60);
+    const n = g.pieces.filter((p) => p.kind === 'shot' && !p.dead).length;
+    expect(ability(g)).toBe(true);
+    expect(g.pieces.filter((p) => p.kind === 'shot' && !p.dead).length).toBe(n + 2);
+    expect(ability(g)).toBe(false); // once only
+    const d = newGame(4, 1, 1); // stone then dart
+    while (d.phase === 'settle') step(d, 1 / 60);
+    d.next = 1; d.pull = { x: -1.0, y: -0.6 }; release(d);
+    for (let k = 0; k < 10; k++) step(d, 1 / 60);
+    const v0 = d.current!.body.getLinearVelocity().x; ability(d);
+    expect(d.current!.body.getLinearVelocity().x).toBeGreaterThan(v0 * 1.8);
+    const c = newGame(10, 1, 1); // ends with a coconut
+    while (c.phase === 'settle') step(c, 1 / 60);
+    c.next = 2; c.pull = { x: -1.2, y: -0.6 }; release(c);
+    for (let k = 0; k < 30; k++) step(c, 1 / 60);
+    expect(ability(c)).toBe(true);
+    step(c, 1 / 60);
+    expect(c.flashes.length).toBeGreaterThan(0);
+  });
+  it('loses when the shots run out with crows still standing', async () => {
+    const { newGame, step, release } = await import('../src/games/gulel/engine');
+    const g = newGame(0, 1, 1);
+    while (g.phase === 'settle') step(g, 1 / 60);
+    for (let s = 0; s < 3; s++) { g.pull = { x: 1.0, y: -0.2 }; release(g); for (let k = 0; k < 60 * 20 && g.phase !== 'aim' && g.phase !== 'lost'; k++) step(g, 1 / 60); }
+    expect(g.phase).toBe('lost');
+  });
+});
