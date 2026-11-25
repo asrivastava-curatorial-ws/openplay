@@ -633,6 +633,19 @@ function motif(s: IconSpec) {
           <rect x="38" y="29.5" width="3" height="3" fill="#ffff55" /><rect x="41.5" y="28.5" width="3" height="3" fill="#ffff55" />
         </g>
       );
+    case 'shmup':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#050a1e" />
+          {[[14, 14], [46, 12], [22, 30], [50, 34], [12, 44], [38, 22], [30, 48]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 ? 0.7 : 1.1} fill="#c9d1ff" />)}
+          <ellipse cx="25" cy="16" rx="6" ry="2.6" fill="rgba(200,240,255,.55)" transform="rotate(-20 25 16)" /><ellipse cx="39" cy="16" rx="6" ry="2.6" fill="rgba(200,240,255,.55)" transform="rotate(20 39 16)" />
+          <ellipse cx="32" cy="13" rx="4" ry="6" fill="#ffd23f" /><rect x="28" y="10" width="8" height="1.6" fill="#1a1208" /><rect x="28" y="13.5" width="8" height="1.6" fill="#1a1208" />
+          <circle cx="32" cy="21" r="3.4" fill="#ffb000" /><circle cx="30.6" cy="21.6" r="1" fill="#ff3355" /><circle cx="33.4" cy="21.6" r="1" fill="#ff3355" />
+          <rect x="30.5" y="28" width="1.4" height="7" fill="#fffbe6" /><rect x="33.5" y="31" width="1.4" height="7" fill="#fffbe6" />
+          <path d="M32 38 L42 50 L36 49 L32 52 L28 49 L22 50 Z" fill="#4f8ff7" /><path d="M32 37 L35 47 L32 50 L29 47 Z" fill="#eef3f8" /><ellipse cx="32" cy="43" rx="1.3" ry="2.6" fill="#1d8fd1" />
+          <path d="M29.5 51 L31 56 L32.5 51 Z M31.5 51 L33 56 L34.5 51 Z" fill="#ff9f1c" />
+        </>
+      );
     case 'business':
       return (
         <>

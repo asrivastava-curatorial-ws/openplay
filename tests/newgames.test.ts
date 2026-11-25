@@ -170,3 +170,73 @@ describe('mutant city', () => {
     expect(b.def.secret).toBe(true); expect(b.score).toBe(5000); expect(b.secretFrom).toBe(3);
   });
 });
+
+import { autopilot as ssPilot, continueGame as ssContinue, newGame as ssNew, step as ssStep, type Game as SSGame } from '../src/games/swarm-strike/engine';
+import { STAGES as SS_STAGES } from '../src/games/swarm-strike/stages';
+describe('swarm strike', () => {
+  const idle = { dx: 0, dy: 0, fire: false, bomb: false, focus: false };
+  const run = (g: SSGame, secs: number, until: () => boolean) => { for (let t = 0; t < secs && !until(); t += 1 / 60) { ssStep(g, 1 / 60, ssPilot(g)); g.events.length = 0; g.fx.length = 0; } };
+  it('every stage can be flown to the end and its boss destroyed', () => {
+    for (let st = 0; st < SS_STAGES.length; st++) {
+      const g = ssNew(st, 1, 7);
+      g.ship.power = 4; g.ship.sub = 'L'; g.ship.subLv = 2;
+      run(g, 400, () => { g.ship.inv = 9; return g.phase === 'clear'; });
+      expect(g.phase, SS_STAGES[st].name).toBe('clear');
+      expect(g.boss!.hp).toBeLessThanOrEqual(0);
+      expect(g.bonus).toBeGreaterThanOrEqual(10000 * (st + 1));
+      expect(g.next).toBe(SS_STAGES[st].waves.length);
+    }
+  });
+  it('a careful pilot gets through the first stage without being invincible', () => {
+    const g = ssNew(0, 1, 3);
+    run(g, 300, () => g.phase === 'clear' || g.phase === 'over');
+    expect(g.phase).toBe('clear');
+  });
+  it('capsules power up the guns, medals grow in value and bombs clear the screen', () => {
+    const g = ssNew(0, 1, 1), s = g.ship;
+    const give = (k: any) => { g.items.push({ x: s.x, y: s.y, vx: 0, vy: 0, k, t: 0 }); ssStep(g, 1 / 60, idle); };
+    give('P'); expect(s.power).toBe(2);
+    give('L'); expect([s.sub, s.subLv]).toEqual(['L', 1]);
+    give('L'); expect(s.subLv).toBe(2);
+    give('S'); expect([s.sub, s.subLv]).toEqual(['S', 2]);
+    const sc = g.score; give('medal'); give('medal'); expect(g.score - sc).toBe(300);
+    for (let i = 0; i < 20; i++) g.bullets.push({ x: 100 + i * 5, y: 100, vx: 0, vy: 10, r: 4, k: 'orb', acc: 0 });
+    const b = s.bombs; ssStep(g, 1 / 60, { ...idle, bomb: true });
+    expect(g.bullets.length).toBe(0); expect(s.bombs).toBe(b - 1); expect(s.bombT).toBeGreaterThan(0);
+  });
+  it('a hit costs a ship and some power; after the last one you may continue', () => {
+    const g = ssNew(1, 1, 1), s = g.ship;
+    s.power = 3; s.sub = 'M'; s.subLv = 1; s.inv = 0;
+    g.bullets.push({ x: s.x, y: s.y, vx: 0, vy: 0, r: 4, k: 'orb', acc: 0 });
+    ssStep(g, 1 / 60, idle);
+    expect(s.lives).toBe(2); expect(s.power).toBe(2); expect(s.sub).toBe(null);
+    for (let k = 0; k < 200; k++) ssStep(g, 1 / 60, idle);
+    s.lives = 0; s.inv = 0; s.shield = true;
+    g.bullets.push({ x: s.x, y: s.y, vx: 0, vy: 0, r: 4, k: 'orb', acc: 0 });
+    ssStep(g, 1 / 60, idle);
+    expect(s.shield).toBe(false); expect(s.lives).toBe(0); // the shield took it
+    s.inv = 0; g.bullets.push({ x: s.x, y: s.y, vx: 0, vy: 0, r: 4, k: 'orb', acc: 0 });
+    ssStep(g, 1 / 60, idle);
+    expect(g.phase).toBe('over');
+    expect(ssContinue(g)).toBe(true);
+    expect(g.phase).toBe('play'); expect(g.score).toBe(0); expect(g.continues).toBe(2); expect(s.lives).toBe(2);
+  });
+  it("the Hive Mind's core is shielded while its pods live", () => {
+    const g = ssNew(4, 1, 1);
+    g.clock = 999; g.next = SS_STAGES[4].waves.length;
+    for (let k = 0; k < 60 * 8 && !(g.boss && g.boss.phase > 0); k++) ssStep(g, 1 / 60, { ...idle, dy: 0 });
+    const core = g.boss!;
+    expect(core.k).toBe('hivemind');
+    expect(g.foes.filter((f) => f.k === 'pod').length).toBe(4);
+    const before = core.hp;
+    g.ship.x = core.x; g.ship.inv = 99; g.ship.power = 5;
+    for (let k = 0; k < 60; k++) ssStep(g, 1 / 60, { ...idle, fire: true });
+    const shielded = before - core.hp;
+    for (const p of g.foes) if (p.k === 'pod') p.hp = 0;
+    for (let k = 0; k < 30; k++) ssStep(g, 1 / 60, { ...idle, fire: true });
+    expect(g.foes.filter((f) => f.k === 'pod').length).toBe(0);
+    const mid = core.hp;
+    for (let k = 0; k < 60; k++) ssStep(g, 1 / 60, { ...idle, fire: true });
+    expect(mid - core.hp).toBeGreaterThan(shielded * 3);
+  });
+});
