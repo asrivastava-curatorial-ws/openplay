@@ -342,3 +342,39 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .bd-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, rgba(20,10,30,.15), rgba(20,10,30,.55)); text-align: center; padding: 16px; cursor: pointer; }
 .bd-start p { color: #fff3e0; text-shadow: 0 1px 6px #000; max-width: 520px; }
 .bd-logo { font-size: 40px; font-weight: 800; letter-spacing: .1em; color: #ffd54f; text-shadow: 3px 3px 0 #b71c1c, 0 0 26px #ff980099; }
+
+/* Pinball: Nebula Patrol */
+.pb-wrap { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 8px; justify-content: center; }
+.pb-side { width: 240px; flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
+.pb-lcd { background: #05070d; border: 1px solid var(--bd); border-radius: 8px; padding: 8px 10px; }
+.pb-score { font-size: 26px; font-weight: 800; color: #ffd54f; text-align: right; letter-spacing: .03em; text-shadow: 0 0 12px #ffd54f55; font-variant-numeric: tabular-nums; }
+.pb-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--mu); margin-top: 2px; }
+.pb-row b { color: var(--fg); }
+.pb-rank { color: #79c0ff; font-weight: 700; }
+.pb-mission { min-height: 112px; }
+.pb-status { color: #7ee787; font-weight: 700; font-size: 13px; line-height: 1.35; }
+.pb-msgs { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; color: #8b949e; display: grid; gap: 2px; }
+.pb-msgs li:last-child { color: #c9d1d9; }
+.pb-fuel { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mu); }
+.pb-fuel span { flex: 1; }
+.pb-fuel i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 11px; background: #21262d; color: #6e7681; }
+.pb-fuel i.on { background: #ffb347; color: #3e2723; box-shadow: 0 0 8px #ffb34788; }
+.pb-small { font-size: 11px; color: var(--mu); line-height: 1.55; }
+.pb-small b { color: var(--fg); font-weight: 700; }
+.pb-pause { align-self: flex-start; }
+.pb-stage { position: relative; flex: 0 1 auto; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; height: 100%; aspect-ratio: 400 / 780; max-width: 100%; }
+.pb-table { position: relative; width: 100%; aspect-ratio: 400 / 780; max-height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pb-table canvas { display: block; width: 100%; height: 100%; border-radius: 10px; box-shadow: 0 0 0 1px var(--bd), 0 12px 40px rgba(0,0,0,.55); }
+.pb-launch { position: absolute; right: 9.6%; bottom: .6%; width: 16%; padding: 6px 2px; font: inherit; font-size: 11px; font-weight: 800; color: #0d1117; background: #ffb74d; border: 0; border-radius: 8px; box-shadow: 0 0 14px #ffb74d99; touch-action: none; cursor: pointer; }
+.pb-toast { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); max-width: 86%; background: rgba(13,17,23,.9); border: 1px solid #e3b341; color: #ffd54f; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; }
+@media (max-width: 720px), (max-aspect-ratio: 3/4) {
+  .pb-wrap { flex-direction: column; gap: 6px; padding: 6px; align-items: center; }
+  .pb-side { width: 100%; max-width: 520px; flex-direction: row; flex-wrap: wrap; gap: 6px; overflow: visible; }
+  .pb-scorebox { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; padding: 4px 10px; }
+  .pb-scorebox .pb-score { font-size: 20px; flex: 1; text-align: left; }
+  .pb-scorebox .pb-row { margin: 0; flex: none; gap: 10px; }
+  .pb-mission { flex: 1 1 100%; min-height: 0; padding: 4px 10px; }
+  .pb-msgs, .pb-fuel, .pb-best, .pb-keys, .pb-pause { display: none; }
+  .pb-stage { flex: 1; width: 100%; height: auto; aspect-ratio: auto; }
+  .pb-table { height: 100%; width: auto; max-width: 100%; }
+}

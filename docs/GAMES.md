@@ -152,10 +152,10 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Mithai Match | mithai-match | match-3 with Indian sweets (inspired by Candy Crush) | ✅ |
 | Snake Arena 3D | snake-arena-3d | inspired by AxySnake | ✅ |
 | Zone Cutter 3D | zone-cutter-3d | inspired by AirXonix | ✅ |
-| Highway Brawl | highway-brawl | inspired by Road Rash | ⏳ |
-| Bazaar Dash | bazaar-dash | endless runner (inspired by Temple Run / Subway Surfers) | ⏳ |
-| Gem Ruins | gem-ruins | puzzle-adventure (inspired by Diamond Rush) | ⏳ |
-| Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet | ⏳ |
+| Highway Brawl | highway-brawl | inspired by Road Rash · city and ghat tracks · career, cops, weapons, cheat words | ✅ |
+| Bazaar Dash | bazaar-dash | 3D endless runner (inspired by Temple Run / Subway Surfers) | ✅ |
+| Gem Ruins | gem-ruins | puzzle-adventure (inspired by Diamond Rush) · Angkor Wat, Bavaria, Siberia · 24 levels | ✅ |
+| Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet · missions and ranks, the old typed codes | ✅ |
 | Air Hockey | air-hockey | AI · two players on one screen | ✅ |
 
 ## Adding more puzzles
