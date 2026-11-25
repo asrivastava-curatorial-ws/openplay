@@ -31,6 +31,8 @@ export const GAMES: GameMeta[] = [
   G('gin-rummy', 'Gin Rummy', 'cards', 'Knock or go gin — the two-player rummy classic.', [2, 2], { m: 'card', t: 'GIN', c: '#1a7f37' }, () => import('./gin-rummy'), { lan: true, ai: true, tags: ['meld', 'gin'] }),
   G('canasta', 'Canasta', 'cards', 'Partners build canastas with two decks and jokers.', [4, 4], { m: 'cards', t: '♥' }, () => import('./canasta'), { lan: true, ai: true, tags: ['meld', 'partners'] }),
   G('cribbage', 'Cribbage', 'cards', 'Peg to 121 with fifteens, pairs and runs.', [2, 2], { m: 'card', t: '15', c: '#9a6700' }, () => import('./cribbage'), { lan: true, ai: true, tags: ['pegging'] }),
+  G('dominoes', 'Dominoes', 'cards', 'Draw, Block or All Fives with a double-six set.', [2, 4], { m: 'domino' }, () => import('./dominoes'), { lan: true, ai: true, def: 2, tags: ['muggins', 'bones', 'tiles'] }),
+  G('expeditions', 'Expeditions', 'cards', 'Two-player card duel: invest in the right expeditions.', [2, 2], { m: 'card', t: '20', c: '#e3b341' }, () => import('./expeditions'), { lan: true, ai: true, tags: ['lost cities', 'two player'] }),
   G('war', 'War', 'cards', 'Flip cards — the higher card wins. Watch for war!', [2, 2], { m: 'cards', t: '♦' }, () => import('./war'), { lan: true, ai: true, tags: ['kids', 'luck'] }),
   // ---------- casino ----------
   G('holdem', "Texas Hold'em", 'casino', 'No-limit poker: two hole cards, five on the board.', [2, 8], { m: 'cards', t: '♠' }, () => import('./holdem'), { lan: true, ai: true, def: 6, tags: ['poker', 'chips'] }),
@@ -48,6 +50,9 @@ export const GAMES: GameMeta[] = [
   G('wall-race', 'Wall Race', 'strategy', 'Race across the board — or wall in your rivals.', [2, 4], { m: 'walls' }, () => import('./wall-race'), { lan: true, ai: true, def: 2, counts: [2, 4], tags: ['quoridor', 'maze'] }),
   G('hidden-ranks', 'Hidden Ranks', 'strategy', 'Secret armies clash — find the enemy flag.', [2, 2], { m: 'ranks' }, () => import('./hidden-ranks'), { lan: true, ai: true, tags: ['stratego', 'military'] }),
   G('swarm', 'Swarm', 'strategy', 'Surround the queen bee with your bugs.', [2, 2], { m: 'hex' }, () => import('./swarm'), { lan: true, ai: true, tags: ['hive', 'insects'] }),
+  G('corner-claim', 'Corner Claim', 'strategy', 'Fit your pieces corner to corner and claim the board.', [2, 4], { m: 'polyo' }, () => import('./corner-claim'), { lan: true, ai: true, def: 4, tags: ['blokus', 'polyomino'] }),
+  G('shape-hue', 'Shape & Hue', 'strategy', 'Line up tiles by shape or colour.', [2, 4], { m: 'shapes' }, () => import('./shape-hue'), { lan: true, ai: true, def: 2, tags: ['qwirkle', 'tiles'] }),
+  G('rangoli-tiles', 'Rangoli Tiles', 'strategy', 'Draft tiles and decorate your wall.', [2, 4], { m: 'rangoli' }, () => import('./rangoli-tiles'), { lan: true, ai: true, def: 2, tags: ['azul', 'drafting'] }),
   G('tile-rummy', 'Tile Rummy', 'strategy', 'Play runs and groups of numbered tiles.', [2, 4], { m: 'tiles', t: '789', c: '#cf222e', c2: '#fbf7ea' }, () => import('./tile-rummy'), { lan: true, ai: true, def: 4, tags: ['tiles', 'rummy squares'] }),
   // ---------- board ----------
   G('chess', 'Chess', 'board', 'The royal game, with a Stockfish opponent.', [2, 2], { m: 'piece', t: '♞', c: '#6e4a2a' }, () => import('./chess'), { lan: true, ai: true, tags: ['strategy', 'windows', 'titans'] }),

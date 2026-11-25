@@ -415,6 +415,27 @@ function motif(s: IconSpec) {
           <rect x="40" y="12" width="12" height="12" rx="2" fill="#2c6fbb" /><rect x="26" y="40" width="12" height="12" rx="2" fill="#c0392b" /><text x="32" y="50" text-anchor="middle" font-size="9" font-weight="800" font-family={FONT_MONO} fill="#fff">F</text>
         </>
       );
+    case 'polyo':
+      return (
+        <>
+          {[[10, 10, '#4493f8'], [19, 10, '#4493f8'], [10, 19, '#4493f8'], [28, 19, '#e3b341'], [37, 19, '#e3b341'], [37, 28, '#e3b341'], [19, 37, '#e5534b'], [28, 37, '#e5534b'], [28, 46, '#e5534b'], [46, 37, '#3fb950'], [46, 46, '#3fb950'], [10, 46, '#3fb950']].map(([x, y, f], i) => <rect key={i} x={x as number} y={y as number} width="8" height="8" rx="1.5" fill={f as string} />)}
+        </>
+      );
+    case 'shapes':
+      return (
+        <>
+          {[[10, 10], [33, 10], [10, 33], [33, 33]].map(([x, y], i) => <rect key={i} x={x} y={y} width="21" height="21" rx="4" fill="#0d1117" stroke="#30363d" />)}
+          <circle cx="20.5" cy="20.5" r="6.5" fill="#e5534b" /><rect x="37" y="14" width="13" height="13" fill="#e5534b" />
+          <path d="M20.5 36L27 43.5L20.5 51L14 43.5Z" fill="#3fb950" /><path d="M43.5 36l2.2 5.3 5.3 2.2-5.3 2.2-2.2 5.3-2.2-5.3-5.3-2.2 5.3-2.2Z" fill="#4493f8" />
+        </>
+      );
+    case 'rangoli':
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="5" fill="#161b22" />
+          {[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((q) => <rect key={r * 5 + q} x={11 + q * 9} y={11 + r * 9} width="7.4" height="7.4" rx="1.6" fill={['#1f6feb', '#e3b341', '#e5534b', '#6e7681', '#3fb950'][(q - r + 5) % 5]} opacity={(r * 7 + q * 3) % 4 ? 0.25 : 1} />))}
+        </>
+      );
     case 'chip':
       return (
         <>

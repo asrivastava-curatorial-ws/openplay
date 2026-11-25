@@ -33,7 +33,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Canasta | canasta | 4 | AI · WiFi | ✅ |
 | Cribbage | cribbage | 2 | AI · WiFi | ✅ |
 | War | war | 2 | AI · WiFi | ✅ |
-| Expeditions | expeditions | 2 | inspired by Lost Cities · AI · WiFi | ⏳ |
+| Expeditions | expeditions | 2 | inspired by Lost Cities · AI · WiFi | ✅ |
 
 ## Casino (play chips only)
 | Game | id | Players | Notes | Status |
@@ -71,7 +71,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Nine Men's Morris | nine-mens-morris | 2 | Navakankari · AI · WiFi | ✅ |
 | Twelve Men's Morris | twelve-mens-morris | 2 | AI · WiFi | ✅ |
 | Mancala | mancala | 2 | Kalah and Oware · AI · WiFi | ✅ |
-| Dominoes | dominoes | 2–4 | Draw, Block, All Fives · AI · WiFi | ⏳ |
+| Dominoes | dominoes | 2–4 | Draw, Block, All Fives · AI · WiFi | ✅ |
 | Mahjong | mahjong | 4 | Hong Kong style · AI · WiFi | ⏳ |
 
 ## Traditional Indian
@@ -92,9 +92,9 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Tile Rummy | tile-rummy | 2–4 | inspired by Rummy Squares · AI · WiFi | ✅ |
 | Sea Battle | sea-battle | 2 | inspired by Battleship · AI · WiFi | ✅ |
 | Wall Race | wall-race | 2, 4 | inspired by Quoridor · AI · WiFi | ✅ |
-| Corner Claim | corner-claim | 2–4 | inspired by Blokus · AI · WiFi | ⏳ |
-| Shape & Hue | shape-hue | 2–4 | inspired by Qwirkle · AI · WiFi | ⏳ |
-| Rangoli Tiles | rangoli-tiles | 2–4 | inspired by Azul · AI · WiFi | ⏳ |
+| Corner Claim | corner-claim | 2–4 | inspired by Blokus · AI · WiFi | ✅ |
+| Shape & Hue | shape-hue | 2–4 | inspired by Qwirkle · AI · WiFi | ✅ |
+| Rangoli Tiles | rangoli-tiles | 2–4 | inspired by Azul · AI · WiFi | ✅ |
 | Rail Routes | rail-routes | 2–5 | India map, inspired by Ticket to Ride · AI · WiFi | ⏳ |
 | Hexlands | hexlands | 3–4 | inspired by Catan · AI · WiFi | ⏳ |
 | Conquest | conquest | 2–6 | inspired by Risk · AI · WiFi | ⏳ |
