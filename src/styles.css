@@ -154,3 +154,15 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
   .field > label { min-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* 2048 */
+.t2048 { position: relative; }
+.t2048-tile { transition: transform 0.1s ease-in-out; }
+.t2048-tile.fresh .t2048-in { animation: t2048-in 0.16s ease-out; }
+.t2048-tile.pop .t2048-in { animation: t2048-pop 0.16s ease-out; }
+@keyframes t2048-in { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes t2048-pop { 0% { transform: scale(1); } 50% { transform: scale(1.14); } 100% { transform: scale(1); } }
+.t2048-msg { position: absolute; inset: auto 0 42% 0; text-align: center; font-size: 26px; font-weight: 800; color: var(--fg); text-shadow: 0 2px 8px #000; pointer-events: none; }
+.cube-pad { gap: 6px; }
+.cube-pair { display: inline-flex; gap: 2px; }
+.cube-pad .btn { min-width: 42px; min-height: 40px; font-size: 15px; padding: 0 8px; }

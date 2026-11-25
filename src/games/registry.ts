@@ -108,6 +108,9 @@ export const GAMES: GameMeta[] = [
   G('switch-off', 'Switch Off', 'puzzle', 'Every press flips a light and its neighbours. Turn them all off.', [1, 1], { m: 'lights' }, () => import('./switch-off'), { tags: ['lights out', 'logic', 'daily'] }),
   G('peg-solitaire', 'Peg Solitaire', 'puzzle', 'Jump pegs until only one is left.', [1, 1], { m: 'pegsol' }, () => import('./peg-solitaire'), { tags: ['brainvita', 'marble solitaire', 'english', 'european', 'triangle'] }),
   G('tower-of-hanoi', 'Tower of Hanoi', 'puzzle', 'Move the tower one disc at a time, never big on small.', [1, 1], { m: 'hanoi' }, () => import('./tower-of-hanoi'), { tags: ['hanoi', 'brahma', 'recursion'] }),
+  G('2048', '2048', 'puzzle', 'Slide and merge equal tiles to reach 2048.', [1, 1], { m: 't2048' }, () => import('./2048'), { tags: ['merge', 'numbers', 'swipe'] }),
+  G('jigsaw', 'Jigsaw', 'puzzle', 'Classic jigsaw with pictures drawn in code — or your own photos.', [1, 1], { m: 'jigsaw' }, () => import('./jigsaw'), { tags: ['picture', 'photo', 'relax'] }),
+  G('magic-cube', 'Magic Cube', 'puzzle', 'Twist a 3D cube until every face is one colour.', [1, 1], { m: 'cube' }, () => import('./magic-cube'), { tags: ['3d', 'twisty', 'speedcube', 'inspired by rubik'] }),
   G('mines', 'Mines', 'puzzle', 'Clear the field without touching a mine.', [1, 1], { m: 'mine' }, () => import('./mines'), { tags: ['windows', 'logic'] }),
   // ---------- arcade ----------
   G('blockfall', 'Blockfall', 'arcade', 'Rotate falling blocks and complete the rows.', [1, 1], { m: 'blocks' }, () => import('./blockfall'), { tags: ['falling', 'blocks'] }),

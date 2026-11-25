@@ -127,9 +127,9 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Switch Off | switch-off | lights-out style toggling puzzle | ✅ |
 | Peg Solitaire | peg-solitaire | English and European boards | ✅ |
 | Tower of Hanoi | tower-of-hanoi | 3–10 discs | ✅ |
-| 2048 | 2048 | 4×4 to 6×6 | ⏳ |
-| Jigsaw | jigsaw | generated pictures and your own photos | ⏳ |
-| Magic Cube | magic-cube | 2×2 to 5×5, 3D (inspired by Rubik's Cube) | ⏳ |
+| 2048 | 2048 | 4×4 to 6×6 | ✅ |
+| Jigsaw | jigsaw | generated pictures and your own photos | ✅ |
+| Magic Cube | magic-cube | 2×2 to 5×5, 3D (inspired by Rubik's Cube) | ✅ |
 
 ## Word
 | Game | id | Notes | Status |

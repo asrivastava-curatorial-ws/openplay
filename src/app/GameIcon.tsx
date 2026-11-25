@@ -534,6 +534,16 @@ function motif(s: IconSpec) {
         </>
       );
     }
+    case 't2048':
+      return (
+        <>
+          <rect x="9" y="9" width="46" height="46" rx="6" fill="#161b22" />
+          {[[2, '#30363d'], [4, '#3d444d'], [8, '#9e6a03'], [16, '#bd561d'], [32, '#da3633'], [64, '#e5534b'], [128, '#d29922'], [2048, '#a371f7'], [512, '#3fb950']].map(([v, col], i) => (
+            <g key={i}><rect x={11 + (i % 3) * 14.3} y={11 + Math.floor(i / 3) * 14.3} width="13" height="13" rx="2.4" fill={col as string} />
+              <text x={17.5 + (i % 3) * 14.3} y={19.6 + Math.floor(i / 3) * 14.3} text-anchor="middle" font-size={String(v).length > 2 ? 4.6 : 6.5} font-weight="800" font-family={FONT_MONO} fill="#fff">{v}</text></g>
+          ))}
+        </>
+      );
     case 'cages': {
       // Killer Sudoku / Calcudoku: dashed cages with corner labels
       const labs = t.split('|');
