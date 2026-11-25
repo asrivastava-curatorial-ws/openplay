@@ -142,5 +142,6 @@ export const GAMES: GameMeta[] = [
   G('turbo-tracks', 'Turbo Tracks', 'arcade', 'Top-down racing on six circuits: drift, bump and nitro your way to the championship.', [1, 1], { m: 'racer' }, () => import('./turbo-tracks'), { tags: ['racing', 'cars', 'micro machines', 'top down'] }),
   G('five-a-side', 'Five-a-Side', 'arcade', 'Indoor football: dribble, pass, slide-tackle and blast it past the keeper.', [1, 2], { m: 'football' }, () => import('./five-a-side'), { tags: ['football', 'soccer', 'futsal', 'sports', 'two players'] }),
   G('shuttle-smash', 'Shuttle Smash', 'arcade', 'Singles badminton: smash, clear, drop and net shots against the computer or a friend.', [1, 2], { m: 'badminton' }, () => import('./shuttle-smash'), { tags: ['badminton', 'sports', 'racket', 'two players'] }),
+  G('beach-volley', 'Beach Volley', 'arcade', 'Two-a-side beach volleyball: dig, set, spike and block.', [1, 2], { m: 'volley' }, () => import('./beach-volley'), { tags: ['volleyball', 'beach', 'sports', 'two players'] }),
   G('mithai-match', 'Mithai Match', 'arcade', 'Swap laddoos, jalebis and barfis through 24 levels of jelly, icing, chocolate and dry fruit.', [1, 1], { m: 'mithai' }, () => import('./mithai-match'), { tags: ['match 3', 'candy', 'sweets'] }),
 ];

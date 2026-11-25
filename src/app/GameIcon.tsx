@@ -678,6 +678,16 @@ function motif(s: IconSpec) {
           <g transform="translate(19 30) rotate(-30)"><rect x="-1" y="0" width="2" height="12" fill="#30363d" /><ellipse cx="0" cy="-6" rx="5" ry="7" fill="rgba(255,255,255,.15)" stroke="#e3b341" stroke-width="1.6" /></g>
         </>
       );
+    case 'volley':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#5aa9e6" />
+          <rect x="7" y="36" width="50" height="8" fill="#1d6fa3" /><rect x="7" y="44" width="50" height="13" fill="#f1d79a" />
+          <circle cx="48" cy="16" r="5" fill="#fff6c2" />
+          <rect x="31" y="26" width="2" height="22" fill="#e6edf3" /><rect x="29" y="26" width="6" height="7" fill="rgba(20,25,30,.35)" stroke="#fff" stroke-width=".8" />
+          <circle cx="22" cy="20" r="6" fill="#f7f3e8" /><path d="M18 16 Q22 20 18 25" stroke="#f2cc0c" stroke-width="2.4" fill="none" /><path d="M26 15 Q22 20 26 25" stroke="#2f6fda" stroke-width="2.4" fill="none" />
+        </>
+      );
     case 'business':
       return (
         <>

@@ -63,11 +63,11 @@ export class View {
   post(g: Ctx, y: number) { const s = this.s; g.fillStyle = '#c9d1d9'; g.fillRect(this.X(0) - 0.035 * s, y - NET * s, 0.07 * s, NET * s); }
   net(g: Ctx, back: number, front: number) {
     const s = this.s, x = this.X(0), top = NET * s;
-    g.fillStyle = 'rgba(20,24,30,0.35)'; g.beginPath(); g.moveTo(x - 0.06 * s, back - top); g.lineTo(x + 0.06 * s, front - top); g.lineTo(x + 0.06 * s, front - top + 0.76 * s); g.lineTo(x - 0.06 * s, back - top + 0.76 * s); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(20,24,30,0.35)'; g.beginPath(); g.moveTo(x - 0.24 * s, back - top); g.lineTo(x + 0.24 * s, front - top); g.lineTo(x + 0.24 * s, front - top + 0.76 * s); g.lineTo(x - 0.24 * s, back - top + 0.76 * s); g.closePath(); g.fill();
     g.strokeStyle = 'rgba(230,235,240,0.5)'; g.lineWidth = 1;
-    for (let k = 0; k <= 8; k++) { const u = k / 8; g.beginPath(); g.moveTo(x - 0.06 * s + u * 0.12 * s, back - top + u * (front - back)); g.lineTo(x - 0.06 * s + u * 0.12 * s, back - top + u * (front - back) + 0.76 * s); g.stroke(); }
-    for (let k = 0; k <= 5; k++) { const dy = (k / 5) * 0.76 * s; g.beginPath(); g.moveTo(x - 0.06 * s, back - top + dy); g.lineTo(x + 0.06 * s, front - top + dy); g.stroke(); }
-    g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2, 0.06 * s); g.beginPath(); g.moveTo(x - 0.06 * s, back - top); g.lineTo(x + 0.06 * s, front - top); g.stroke();
+    for (let k = 0; k <= 8; k++) { const u = k / 8; g.beginPath(); g.moveTo(x - 0.24 * s + u * 0.48 * s, back - top + u * (front - back)); g.lineTo(x - 0.24 * s + u * 0.48 * s, back - top + u * (front - back) + 0.76 * s); g.stroke(); }
+    for (let k = 0; k <= 5; k++) { const dy = (k / 5) * 0.76 * s; g.beginPath(); g.moveTo(x - 0.24 * s, back - top + dy); g.lineTo(x + 0.24 * s, front - top + dy); g.stroke(); }
+    g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2, 0.24 * s); g.beginPath(); g.moveTo(x - 0.24 * s, back - top); g.lineTo(x + 0.24 * s, front - top); g.stroke();
     g.fillStyle = '#e6edf3'; g.fillRect(x + 0.04 * s, front - top, 0.08 * s, top);
   }
   shuttle(g: Ctx, x: number, y: number, a: number) {

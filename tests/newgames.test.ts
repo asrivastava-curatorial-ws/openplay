@@ -319,7 +319,7 @@ describe('shuttle smash', () => {
     let points = 0;
     while (g.phase !== 'over' && g.t < 900) { bdStep(g, 1 / 120, [idle, idle]); points += g.events.filter((e) => e === 'point').length; g.events.length = 0; }
     expect(g.phase).toBe('over');
-    expect(g.games[g.winner]).toBe(1);
+    expect(g.games[g.winner as 0 | 1]).toBe(1);
     expect(points).toBeGreaterThanOrEqual(11);
     expect(Math.abs(g.s.x)).toBeLessThan(BD_HALF + 3);
     void BD_NET;
@@ -332,5 +332,28 @@ describe('shuttle smash', () => {
     const rally = g.rally;
     bdStep(g, 1 / 120, [idle, idle]); bdStep(g, 1 / 120, [{ ...idle, touch: true }, idle]);
     expect(g.rally).toBe(rally); // the shuttle is already on its way across
+  });
+});
+
+import { landing as bvLanding, newGame as bvNew, step as bvStep } from '../src/games/beach-volley/engine';
+describe('beach volley', () => {
+  const idle = { left: false, right: false, jump: false, hit: false };
+  it('four computer players finish a set with digs, sets and spikes', () => {
+    const g = bvNew([false, false], 11, 1, 1, 2);
+    const seen = new Set<string>();
+    while (g.phase !== 'over' && g.t < 900) { bvStep(g, 1 / 120, [idle, idle]); for (const e of g.events) seen.add(e); g.events.length = 0; }
+    expect(g.phase).toBe('over');
+    expect(Math.max(...g.score)).toBeGreaterThanOrEqual(11);
+    expect(Math.abs(g.score[0] - g.score[1])).toBeGreaterThanOrEqual(2);
+    for (const e of ['serve', 'bump', 'spike', 'point']) expect(seen.has(e), e).toBe(true);
+  });
+  it('a held serve goes deeper than a tapped one', () => {
+    const depth = (hold: number) => {
+      const g = bvNew([true, false], 21, 1, 1, 1);
+      for (let k = 0; k < hold; k++) bvStep(g, 1 / 120, [{ ...idle, hit: true }, idle]);
+      bvStep(g, 1 / 120, [idle, idle]);
+      return bvLanding(g.ball).x;
+    };
+    expect(depth(100)).toBeGreaterThan(depth(4) + 2);
   });
 });
