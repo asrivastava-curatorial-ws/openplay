@@ -72,7 +72,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Twelve Men's Morris | twelve-mens-morris | 2 | AI · WiFi | ✅ |
 | Mancala | mancala | 2 | Kalah and Oware · AI · WiFi | ✅ |
 | Dominoes | dominoes | 2–4 | Draw, Block, All Fives · AI · WiFi | ✅ |
-| Mahjong | mahjong | 4 | Hong Kong style · AI · WiFi | ⏳ |
+| Mahjong | mahjong | 4 | Hong Kong style · AI · WiFi | ✅ |
 
 ## Traditional Indian
 | Game | id | Players | Notes | Status |
@@ -83,7 +83,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Ashta Chamma | ashta-chamma | 2–4 | Chowka Bara · AI · WiFi | ✅ |
 | Pallanguzhi | pallanguzhi | 2 | South Indian mancala · AI · WiFi | ✅ |
 | Bagh-Chal | bagh-chal | 2 | tigers and goats; Aadu Puli Attam board · AI · WiFi | ✅ |
-| Carrom | carrom | 1–4 | physics · AI · pass-and-play | ⏳ |
+| Carrom | carrom | 2 or 4 | physics · AI · pass-and-play | ✅ |
 | Tambola | tambola | 1–8 | Housie tickets and calls · WiFi | ✅ |
 
 ## Strategy (modern)
@@ -95,13 +95,13 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Corner Claim | corner-claim | 2–4 | inspired by Blokus · AI · WiFi | ✅ |
 | Shape & Hue | shape-hue | 2–4 | inspired by Qwirkle · AI · WiFi | ✅ |
 | Rangoli Tiles | rangoli-tiles | 2–4 | inspired by Azul · AI · WiFi | ✅ |
-| Rail Routes | rail-routes | 2–5 | India map, inspired by Ticket to Ride · AI · WiFi | ⏳ |
-| Hexlands | hexlands | 3–4 | inspired by Catan · AI · WiFi | ⏳ |
-| Conquest | conquest | 2–6 | inspired by Risk · AI · WiFi | ⏳ |
+| Rail Routes | rail-routes | 2–5 | India map, inspired by Ticket to Ride · AI · WiFi | ✅ |
+| Hexlands | hexlands | 2–4 | inspired by Catan (bank and harbour trades) · AI · WiFi | ✅ |
+| Conquest | conquest | 2–6 | inspired by Risk · AI · WiFi | ✅ |
 | Hidden Ranks | hidden-ranks | 2 | inspired by Stratego · AI · WiFi | ✅ |
 | Swarm | swarm | 2 | inspired by Hive · AI · WiFi | ✅ |
 | Skyward | skyward | 2 | inspired by Santorini · AI · WiFi | ✅ |
-| Kingdom Tiles | kingdom-tiles | 2–5 | inspired by Carcassonne · AI · WiFi | ⏳ |
+| Kingdom Tiles | kingdom-tiles | 2–5 | inspired by Carcassonne · AI · WiFi | ✅ |
 | Codebreaker | codebreaker | 1–2 | inspired by Mastermind · WiFi | ✅ |
 
 ## Dice and party

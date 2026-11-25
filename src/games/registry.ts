@@ -49,10 +49,14 @@ export const GAMES: GameMeta[] = [
   G('skyward', 'Skyward', 'strategy', 'Move, build and climb to the third level.', [2, 2], { m: 'towers' }, () => import('./skyward'), { lan: true, ai: true, tags: ['santorini', 'towers'] }),
   G('wall-race', 'Wall Race', 'strategy', 'Race across the board — or wall in your rivals.', [2, 4], { m: 'walls' }, () => import('./wall-race'), { lan: true, ai: true, def: 2, counts: [2, 4], tags: ['quoridor', 'maze'] }),
   G('hidden-ranks', 'Hidden Ranks', 'strategy', 'Secret armies clash — find the enemy flag.', [2, 2], { m: 'ranks' }, () => import('./hidden-ranks'), { lan: true, ai: true, tags: ['stratego', 'military'] }),
-  G('swarm', 'Swarm', 'strategy', 'Surround the queen bee with your bugs.', [2, 2], { m: 'hex' }, () => import('./swarm'), { lan: true, ai: true, tags: ['hive', 'insects'] }),
+  G('swarm', 'Swarm', 'strategy', 'Surround the queen bee with your bugs.', [2, 2], { m: 'bugs' }, () => import('./swarm'), { lan: true, ai: true, tags: ['hive', 'insects'] }),
   G('corner-claim', 'Corner Claim', 'strategy', 'Fit your pieces corner to corner and claim the board.', [2, 4], { m: 'polyo' }, () => import('./corner-claim'), { lan: true, ai: true, def: 4, tags: ['blokus', 'polyomino'] }),
   G('shape-hue', 'Shape & Hue', 'strategy', 'Line up tiles by shape or colour.', [2, 4], { m: 'shapes' }, () => import('./shape-hue'), { lan: true, ai: true, def: 2, tags: ['qwirkle', 'tiles'] }),
   G('rangoli-tiles', 'Rangoli Tiles', 'strategy', 'Draft tiles and decorate your wall.', [2, 4], { m: 'rangoli' }, () => import('./rangoli-tiles'), { lan: true, ai: true, def: 2, tags: ['azul', 'drafting'] }),
+  G('kingdom-tiles', 'Kingdom Tiles', 'strategy', 'Lay tiles to grow roads, cities and monasteries.', [2, 5], { m: 'kingdom' }, () => import('./kingdom-tiles'), { lan: true, ai: true, def: 2, tags: ['carcassonne', 'tiles', 'meeple'] }),
+  G('rail-routes', 'Rail Routes', 'strategy', 'Build railways across India to connect your destinations.', [2, 5], { m: 'rail' }, () => import('./rail-routes'), { lan: true, ai: true, def: 3, tags: ['ticket to ride', 'trains', 'india'] }),
+  G('conquest', 'Conquest', 'strategy', 'Reinforce, attack and fortify to conquer the world.', [2, 6], { m: 'map' }, () => import('./conquest'), { lan: true, ai: true, def: 3, tags: ['risk', 'war', 'dice'] }),
+  G('hexlands', 'Hexlands', 'strategy', 'Settle an island: roads, towns, cities and trade.', [2, 4], { m: 'hex' }, () => import('./hexlands'), { lan: true, ai: true, def: 3, tags: ['catan', 'settlers', 'resources'] }),
   G('tile-rummy', 'Tile Rummy', 'strategy', 'Play runs and groups of numbered tiles.', [2, 4], { m: 'tiles', t: '789', c: '#cf222e', c2: '#fbf7ea' }, () => import('./tile-rummy'), { lan: true, ai: true, def: 4, tags: ['tiles', 'rummy squares'] }),
   // ---------- board ----------
   G('chess', 'Chess', 'board', 'The royal game, with a Stockfish opponent.', [2, 2], { m: 'piece', t: '♞', c: '#6e4a2a' }, () => import('./chess'), { lan: true, ai: true, tags: ['strategy', 'windows', 'titans'] }),
@@ -76,6 +80,7 @@ export const GAMES: GameMeta[] = [
   G('xiangqi', 'Xiangqi', 'board', 'Chinese chess: cannons, palaces and a river.', [2, 2], { m: 'cjk', t: '帥', c: '#b3261e' }, () => import('./xiangqi'), { lan: true, ai: true, tags: ['chinese chess'] }),
   G('chinese-checkers', 'Chinese Checkers', 'board', 'Hop your marbles across the star.', [2, 6], { m: 'star' }, () => import('./chinese-checkers'), { lan: true, ai: true, def: 2, tags: ['halma', 'star'] }),
   G('mancala', 'Mancala', 'board', 'Sow and capture seeds — Kalah or Oware.', [2, 2], { m: 'pits' }, () => import('./mancala'), { lan: true, ai: true, tags: ['kalah', 'oware', 'sowing'] }),
+  G('mahjong', 'Mahjong', 'board', 'Hong Kong mahjong for four: chow, pung, kong and faan.', [4, 4], { m: 'mahjong', t: '中', c: '#c62828' }, () => import('./mahjong'), { lan: true, ai: true, tags: ['hong kong', 'tiles', 'majiang'] }),
   G('tictactoe', 'Tic Tac Toe', 'board', 'Three in a row on a small grid.', [2, 2], { m: 'grid', t: 'XOXOX.O.X', c: '#58a6ff', c2: '#8b949e' }, () => import('./tictactoe'), { lan: true, ai: true, tags: ['noughts', 'crosses', 'kids'] }),
   // ---------- traditional (India) ----------
   G('pallanguzhi', 'Pallanguzhi', 'traditional', 'South Indian sowing game with fourteen pits.', [2, 2], { m: 'pits', c: '#f0883e' }, () => import('./pallanguzhi'), { lan: true, ai: true, tags: ['mancala', 'tamil', 'aliguli mane'] }),
@@ -84,6 +89,7 @@ export const GAMES: GameMeta[] = [
   G('snakes-ladders', 'Snakes & Ladders', 'traditional', 'Climb the ladders, dodge the snakes — Moksha Patam.', [2, 6], { m: 'snakes' }, () => import('./snakes-ladders'), { lan: true, ai: true, def: 4, tags: ['moksha patam', 'paramapadam', 'kids', 'dice'] }),
   G('pachisi', 'Pachisi', 'traditional', 'The royal cross-and-circle race game, in teams.', [2, 4], { m: 'cross' }, () => import('./pachisi'), { lan: true, ai: true, def: 4, counts: [2, 4], tags: ['chaupar', 'chausar', 'pagade', 'cowries'] }),
   G('ashta-chamma', 'Ashta Chamma', 'traditional', 'Cowrie-shell race on a 5×5 board.', [2, 4], { m: 'grid5' }, () => import('./ashta-chamma'), { lan: true, ai: true, def: 4, tags: ['chowka bara', 'kavade', 'cowries'] }),
+  G('carrom', 'Carrom', 'traditional', 'Flick the striker and pocket your coins and the queen.', [2, 4], { m: 'carrom' }, () => import('./carrom'), { ai: true, def: 2, counts: [2, 4], tags: ['karrom', 'board', 'physics'] }),
   G('tambola', 'Tambola', 'traditional', 'Housie: claim lines and the full house first.', [1, 8], { m: 'bingo', c: '#3fb950' }, () => import('./tambola'), { lan: true, ai: true, def: 4, tags: ['housie', 'bingo', 'party'] }),
   // ---------- dice ----------
   G('yacht', 'Yacht', 'dice', 'Five dice, three rolls, thirteen boxes to fill.', [1, 6], { m: 'dice', c: '#e5534b' }, () => import('./yacht'), { lan: true, ai: true, def: 2, tags: ['yahtzee', 'poker dice'] }),

@@ -374,7 +374,8 @@ export function SceneView({ scene, legal, interactive, onAction, hint }: SceneVi
           const style: any = {
             transform: `translate(${x}px,${y}px)` + (it.rot ? ` rotate(${it.rot}deg)` : '') + (it.s && it.s !== 1 ? ` scale(${it.s})` : ''),
           };
-          if (off || fr) style.transition = 'none';
+          // only items with a stable id animate; anonymous decorations just appear where they belong
+          if (off || fr || !id) style.transition = 'none';
           else if (trans && !it.still) style.transition = trans;
           if (it.op != null) style.opacity = it.op;
           if (it.k === 'text' && !id) style.pointerEvents = 'none';

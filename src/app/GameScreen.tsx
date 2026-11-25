@@ -362,7 +362,7 @@ function ComponentScreen({ meta, game }: { meta: GameMeta; game: ComponentGame }
             {mn !== mx && (
               <div class="field">
                 <label>Number of players</label>
-                <div class="seg">{Array.from({ length: mx - mn + 1 }, (_, i) => mn + i).map((n) => <button key={n} class={players === n ? 'on' : ''} onClick={() => setPlayers(n)}>{n}</button>)}</div>
+                <div class="seg">{(meta.counts || Array.from({ length: mx - mn + 1 }, (_, i) => mn + i)).map((n) => <button key={n} class={players === n ? 'on' : ''} onClick={() => setPlayers(n)}>{n}</button>)}</div>
               </div>
             )}
             {Array.from({ length: players }, (_, i) => (

@@ -436,6 +436,27 @@ function motif(s: IconSpec) {
           {[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((q) => <rect key={r * 5 + q} x={11 + q * 9} y={11 + r * 9} width="7.4" height="7.4" rx="1.6" fill={['#1f6feb', '#e3b341', '#e5534b', '#6e7681', '#3fb950'][(q - r + 5) % 5]} opacity={(r * 7 + q * 3) % 4 ? 0.25 : 1} />))}
         </>
       );
+    case 'kingdom':
+      return (
+        <>
+          <rect x="8" y="8" width="24" height="24" fill="#7fb24f" /><rect x="32" y="8" width="24" height="24" fill="#7fb24f" /><rect x="8" y="32" width="24" height="24" fill="#7fb24f" /><rect x="32" y="32" width="24" height="24" fill="#7fb24f" />
+          <path d="M8 8H32Q20 18 8 32Z" fill="#c98a4b" stroke="#6b4421" stroke-width="1.5" /><path d="M8 44H56" stroke="#f3ead2" stroke-width="4" /><path d="M44 32V56" stroke="#f3ead2" stroke-width="4" />
+          <rect x="37" y="13" width="14" height="11" fill="#efe6d2" /><path d="M35 14L44 6L53 14Z" fill="#b3261e" />
+          <path d="M18 48l-3 6h3l2-3 2 3h3l-3-6 4-1-2-3-4 1 1-4a3 3 0 1 0-4 0l1 4-4-1-2 3Z" fill="#e5534b" stroke="#000" stroke-width=".6" />
+        </>
+      );
+    case 'bugs':
+      return (
+        <>
+          {[[32, 18, '#f2ead8', 'Q', '#e3b341'], [21, 37, '#2d2a26', 'A', '#4493f8'], [43, 37, '#f2ead8', 'B', '#a371f7']].map(([x, y, f, t2, col], i) => (
+            <g key={i}>
+              <polygon points={Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 3 * k + Math.PI / 6; return `${(x as number) + Math.cos(a) * 11.5},${(y as number) + Math.sin(a) * 11.5}`; }).join(' ')} fill={f as string} stroke="#000" stroke-width="1.5" />
+              <circle cx={x as number} cy={y as number} r="6" fill={col as string} />
+              <text x={x as number} y={(y as number) + 3.5} text-anchor="middle" font-size="8" font-weight="900" font-family={FONT_MONO} fill="#0d1117">{t2 as string}</text>
+            </g>
+          ))}
+        </>
+      );
     case 'chip':
       return (
         <>
