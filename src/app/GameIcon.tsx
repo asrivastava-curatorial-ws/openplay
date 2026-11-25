@@ -373,6 +373,48 @@ function motif(s: IconSpec) {
           {[[22, 50, '#e5534b'], [50, 22, '#3fb950'], [41, 14, '#e3b341'], [14, 41, '#4493f8']].map(([x, y, f], i) => <circle key={'p' + i} cx={x as number} cy={y as number} r="3.6" fill={f as string} stroke="#0006" />)}
         </>
       );
+    case 'sea':
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="6" fill="#1b5e86" />
+          {[1, 2, 3].map((k) => <path key={k} d={`M8 ${8 + k * 12}H56M${8 + k * 12} 8V56`} stroke="#0b3d5c" stroke-width="1.5" />)}
+          <rect x="11" y="23" width="34" height="8" rx="4" fill="#a8b3bd" /><circle cx="49" cy="15" r="4" fill="#e5534b" /><circle cx="27" cy="45" r="2.5" fill="#8fb9d6" />
+        </>
+      );
+    case 'pegs':
+      return (
+        <>
+          <rect x="10" y="8" width="44" height="48" rx="6" fill="#3a2a1a" />
+          {[0, 1, 2].map((r) => [0, 1, 2, 3].map((q) => <circle key={r * 4 + q} cx={18 + q * 9} cy={18 + r * 14} r="3.6" fill={['#e5534b', '#3fb950', '#4493f8', '#e3b341', '#bc8cff', '#f0883e'][(r * 3 + q * 2) % 6]} />))}
+          {[0, 1, 2].map((r) => <circle key={'k' + r} cx="51" cy={18 + r * 14} r="2" fill={r ? '#f4f4f0' : '#111'} />)}
+        </>
+      );
+    case 'towers':
+      return (
+        <>
+          <rect x="8" y="40" width="48" height="12" rx="3" fill="#5d8a46" />
+          <rect x="12" y="30" width="16" height="10" fill="#e9e4d8" stroke="#8f8672" /><rect x="34" y="22" width="18" height="18" fill="#d3ccbb" stroke="#8f8672" />
+          <rect x="37" y="14" width="12" height="8" fill="#bdb5a2" stroke="#8f8672" /><path d="M37 14a6 6 0 0 1 12 0Z" fill="#1f6feb" />
+          <circle cx="20" cy="24" r="5" fill="#e5534b" stroke="#000" />
+        </>
+      );
+    case 'walls':
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="5" fill="#4a2f1a" />
+          {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((q) => <rect key={r * 4 + q} x={11 + q * 11.3} y={11 + r * 11.3} width="9" height="9" rx="1.5" fill="#c69a6d" />))}
+          <rect x="10" y="30.5" width="22" height="2.6" fill="#f0e2c6" /><rect x="42.6" y="11" width="2.6" height="22" fill="#f0e2c6" />
+          <circle cx="37.5" cy="49" r="3.5" fill="#e5534b" /><circle cx="26" cy="15" r="3.5" fill="#4493f8" />
+        </>
+      );
+    case 'ranks':
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="5" fill="#3e6b35" /><rect x="20" y="28" width="10" height="8" fill="#2d6fa3" /><rect x="36" y="28" width="10" height="8" fill="#2d6fa3" />
+          <rect x="12" y="40" width="12" height="12" rx="2" fill="#c0392b" /><text x="18" y="50" text-anchor="middle" font-size="9" font-weight="800" font-family={FONT_MONO} fill="#fff">9</text>
+          <rect x="40" y="12" width="12" height="12" rx="2" fill="#2c6fbb" /><rect x="26" y="40" width="12" height="12" rx="2" fill="#c0392b" /><text x="32" y="50" text-anchor="middle" font-size="9" font-weight="800" font-family={FONT_MONO} fill="#fff">F</text>
+        </>
+      );
     case 'chip':
       return (
         <>

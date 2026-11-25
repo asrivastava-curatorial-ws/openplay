@@ -90,19 +90,19 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Game | id | Players | Notes | Status |
 |---|---|---|---|---|
 | Tile Rummy | tile-rummy | 2–4 | inspired by Rummy Squares · AI · WiFi | ✅ |
-| Sea Battle | sea-battle | 2 | inspired by Battleship · AI · WiFi | ⏳ |
-| Wall Race | wall-race | 2, 4 | inspired by Quoridor · AI · WiFi | ⏳ |
+| Sea Battle | sea-battle | 2 | inspired by Battleship · AI · WiFi | ✅ |
+| Wall Race | wall-race | 2, 4 | inspired by Quoridor · AI · WiFi | ✅ |
 | Corner Claim | corner-claim | 2–4 | inspired by Blokus · AI · WiFi | ⏳ |
 | Shape & Hue | shape-hue | 2–4 | inspired by Qwirkle · AI · WiFi | ⏳ |
 | Rangoli Tiles | rangoli-tiles | 2–4 | inspired by Azul · AI · WiFi | ⏳ |
 | Rail Routes | rail-routes | 2–5 | India map, inspired by Ticket to Ride · AI · WiFi | ⏳ |
 | Hexlands | hexlands | 3–4 | inspired by Catan · AI · WiFi | ⏳ |
 | Conquest | conquest | 2–6 | inspired by Risk · AI · WiFi | ⏳ |
-| Hidden Ranks | hidden-ranks | 2 | inspired by Stratego · AI · WiFi | ⏳ |
-| Swarm | swarm | 2 | inspired by Hive · AI · WiFi | ⏳ |
-| Skyward | skyward | 2 | inspired by Santorini · AI · WiFi | ⏳ |
+| Hidden Ranks | hidden-ranks | 2 | inspired by Stratego · AI · WiFi | ✅ |
+| Swarm | swarm | 2 | inspired by Hive · AI · WiFi | ✅ |
+| Skyward | skyward | 2 | inspired by Santorini · AI · WiFi | ✅ |
 | Kingdom Tiles | kingdom-tiles | 2–5 | inspired by Carcassonne · AI · WiFi | ⏳ |
-| Codebreaker | codebreaker | 1–2 | inspired by Mastermind · WiFi | ⏳ |
+| Codebreaker | codebreaker | 1–2 | inspired by Mastermind · WiFi | ✅ |
 
 ## Dice and party
 | Game | id | Players | Notes | Status |

@@ -113,6 +113,12 @@ export function search<S, M>(g: Searchable<S, M>, s: S, o: SearchOpts): M {
   return pool.length ? R.pick(pool) : ms[0];
 }
 
+/** negamax value of a position for the player to move (fixed depth, time-limited) */
+export function value<S, M>(g: Searchable<S, M>, s: S, depth: number, ms = 300): number {
+  const c: Ctx = { deadline: performance.now() + think(ms), nodes: 0, stop: false, tt: new Map() };
+  return negamax(g, s, depth, -Infinity, Infinity, 0, c);
+}
+
 // ---------------------------------------------------------------- Monte-Carlo tree search
 
 export interface Playable<S, M> {

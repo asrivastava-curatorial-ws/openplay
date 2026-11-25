@@ -42,6 +42,12 @@ export const GAMES: GameMeta[] = [
   G('video-poker', 'Video Poker', 'casino', 'Jacks or Better and Deuces Wild machines.', [1, 1], { m: 'chip', t: 'JoB', c: '#0969da' }, () => import('./video-poker'), { tags: ['poker', 'machine'] }),
   G('pai-gow', 'Pai Gow Poker', 'casino', 'Split seven cards into a high and a low hand.', [1, 1], { m: 'chip', t: '7·2', c: '#9a6700' }, () => import('./pai-gow'), { tags: ['poker', 'joker'] }),
   // ---------- strategy ----------
+  G('sea-battle', 'Sea Battle', 'strategy', 'Hunt down the enemy fleet, square by square.', [2, 2], { m: 'sea' }, () => import('./sea-battle'), { lan: true, ai: true, tags: ['battleship', 'ships'] }),
+  G('codebreaker', 'Codebreaker', 'strategy', 'Crack the secret colour code with clues.', [1, 2], { m: 'pegs' }, () => import('./codebreaker'), { lan: true, ai: true, tags: ['mastermind', 'logic'] }),
+  G('skyward', 'Skyward', 'strategy', 'Move, build and climb to the third level.', [2, 2], { m: 'towers' }, () => import('./skyward'), { lan: true, ai: true, tags: ['santorini', 'towers'] }),
+  G('wall-race', 'Wall Race', 'strategy', 'Race across the board — or wall in your rivals.', [2, 4], { m: 'walls' }, () => import('./wall-race'), { lan: true, ai: true, def: 2, counts: [2, 4], tags: ['quoridor', 'maze'] }),
+  G('hidden-ranks', 'Hidden Ranks', 'strategy', 'Secret armies clash — find the enemy flag.', [2, 2], { m: 'ranks' }, () => import('./hidden-ranks'), { lan: true, ai: true, tags: ['stratego', 'military'] }),
+  G('swarm', 'Swarm', 'strategy', 'Surround the queen bee with your bugs.', [2, 2], { m: 'hex' }, () => import('./swarm'), { lan: true, ai: true, tags: ['hive', 'insects'] }),
   G('tile-rummy', 'Tile Rummy', 'strategy', 'Play runs and groups of numbered tiles.', [2, 4], { m: 'tiles', t: '789', c: '#cf222e', c2: '#fbf7ea' }, () => import('./tile-rummy'), { lan: true, ai: true, def: 4, tags: ['tiles', 'rummy squares'] }),
   // ---------- board ----------
   G('chess', 'Chess', 'board', 'The royal game, with a Stockfish opponent.', [2, 2], { m: 'piece', t: '♞', c: '#6e4a2a' }, () => import('./chess'), { lan: true, ai: true, tags: ['strategy', 'windows', 'titans'] }),
