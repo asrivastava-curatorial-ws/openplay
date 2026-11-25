@@ -131,5 +131,8 @@ export const GAMES: GameMeta[] = [
   G('snake-arena-3d', 'Snake Arena 3D', 'arcade', 'Grow your snake in 3D arenas and race to the portal.', [1, 1], { m: 'snake' }, () => import('./snake-arena-3d'), { tags: ['snake', '3d', 'axysnake'] }),
   G('zone-cutter-3d', 'Zone Cutter 3D', 'arcade', 'Cut off the sea in 3D while dodging bouncing balls.', [1, 1], { m: 'zone' }, () => import('./zone-cutter-3d'), { tags: ['xonix', 'airxonix', 'territory', '3d'] }),
   G('air-hockey', 'Air Hockey', 'arcade', 'Fast table hockey against the computer or a friend on one screen.', [1, 2], { m: 'hockey' }, () => import('./air-hockey'), { ai: true, tags: ['two players', 'table', 'puck'] }),
+  G('highway-brawl', 'Highway Brawl', 'arcade', 'Race eleven rivals through the city and over the ghats — and fight them off their bikes.', [1, 1], { m: 'road' }, () => import('./highway-brawl'), { tags: ['racing', 'bike', 'road rash', 'combat'] }),
+  G('bazaar-dash', 'Bazaar Dash', 'arcade', 'Run, jump and slide through a busy 3D bazaar.', [1, 1], { m: 'runner' }, () => import('./bazaar-dash'), { tags: ['endless runner', '3d', 'temple run', 'subway'] }),
+  G('gem-ruins', 'Gem Ruins', 'arcade', 'Dig for gems in ancient ruins where rocks fall when you least expect.', [1, 1], { m: 'gem' }, () => import('./gem-ruins'), { tags: ['diamond rush', 'boulder', 'puzzle adventure'] }),
   G('mithai-match', 'Mithai Match', 'arcade', 'Swap laddoos, jalebis and barfis to make sweet matches.', [1, 1], { m: 'mithai' }, () => import('./mithai-match'), { tags: ['match 3', 'candy', 'sweets'] }),
 ];

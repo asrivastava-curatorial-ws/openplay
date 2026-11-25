@@ -111,3 +111,9 @@ describe('kakuro', () => {
     });
   }
 });
+
+import { LEVELS as RUINS } from '../src/games/gem-ruins/levels';
+import { load as loadRuin, solve as solveRuin } from '../src/games/gem-ruins/engine';
+describe('gem ruins', () => {
+  for (const l of RUINS) test(`"${l.name}" can be solved`, () => { expect(solveRuin(loadRuin(l))).not.toBeNull(); }, 60000);
+});

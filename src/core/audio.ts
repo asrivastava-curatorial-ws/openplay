@@ -3,7 +3,7 @@ import { settings } from './store';
 /** All sounds are synthesised with WebAudio — no audio files are shipped. */
 export type SfxName =
   | 'click' | 'move' | 'card' | 'deal' | 'flip' | 'win' | 'lose' | 'error'
-  | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn' | 'place';
+  | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn' | 'place' | 'siren';
 
 export interface Sfx {
   play(n: SfxName, vol?: number): void;
@@ -93,6 +93,29 @@ export const sfx: Sfx = {
       case 'whoosh': noise(c, 0.25, 0.2, 0, 600); break;
       case 'thud': tone(c, 120, 0.12, 'sine', 0.5, 0, 0.5); break;
       case 'place': noise(c, 0.025, 0.45, 0, 4200); tone(c, 210, 0.07, 'sine', 0.3, 0, 0.7); break;
+      case 'siren': for (let i = 0; i < 6; i++) tone(c, i % 2 ? 960 : 720, 0.2, 'square', 0.07, i * 0.2); break;
     }
   },
 };
+
+/** a continuous engine note for racing games; set(rate) with rate 0..1.3 follows the speed */
+export interface LoopSound { set(rate: number, vol?: number): void; stop(): void }
+export function engineLoop(): LoopSound {
+  const c = ac();
+  if (!c) return { set() {}, stop() {} };
+  const o1 = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+  o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0;
+  o1.connect(f); o2.connect(f); f.connect(g).connect(c.destination);
+  o1.start(); o2.start();
+  let stopped = false;
+  return {
+    set(rate, vol = 1) {
+      if (stopped) return;
+      const st = settings.get(), t = c.currentTime, r = Math.max(0, rate);
+      o1.frequency.setTargetAtTime(38 + r * 120, t, 0.06); o2.frequency.setTargetAtTime(19 + r * 61, t, 0.06);
+      f.frequency.setTargetAtTime(260 + r * 1100, t, 0.06);
+      g.gain.setTargetAtTime(st.sound ? st.volume * 0.045 * vol : 0, t, 0.1);
+    },
+    stop() { if (stopped) return; stopped = true; try { g.gain.setTargetAtTime(0, c.currentTime, 0.05); o1.stop(c.currentTime + 0.3); o2.stop(c.currentTime + 0.3); } catch { /* already stopped */ } },
+  };
+}
