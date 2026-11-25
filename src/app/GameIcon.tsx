@@ -794,6 +794,18 @@ function motif(s: IconSpec) {
           <path d="M32 33.5 V46.5 M25.5 40 H38.5 M27.4 35.4 L36.6 44.6 M36.6 35.4 L27.4 44.6" stroke="#b88c5c" stroke-width="1" /><circle cx="32" cy="40" r="1.6" fill="#c99a66" />
         </>
       );
+    case 'godown':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="5" fill="#6f675b" />
+          <path d="M7 7 H57 V19 H19 V57 H7 Z" fill="#9c4a32" />
+          <path d="M7 11 H57 M7 15 H57 M7 19 H19 M7 23 H19 M7 27 H19 M7 31 H19 M7 35 H19 M7 39 H19 M7 43 H19 M7 47 H19 M7 51 H19" stroke="#6e2c1c" stroke-width="1" />
+          <rect x="36" y="36" width="17" height="17" rx="2.5" fill="none" stroke="#e3b341" stroke-width="2" stroke-dasharray="4 3" />
+          <path d="M27 31 Q26 44 31 46 Q36 47.5 41 46 Q46 44 45 31 Q44 26 39 25.5 L33 25.5 Q28 26 27 31 Z" fill="#c79c5d" stroke="#5e4020" stroke-width="1.2" />
+          <ellipse cx="36" cy="25.5" rx="4.5" ry="2.4" fill="#b58b52" stroke="#5e4020" stroke-width="1" />
+          <circle cx="27" cy="44" r="5.2" fill="#d93a2b" /><circle cx="27" cy="43" r="3.6" fill="#b9784f" />
+        </>
+      );
     case 'business':
       return (
         <>

@@ -887,3 +887,46 @@ describe('sun temple', () => {
     expect(g.lives).toBe(lives - 1);
   });
 });
+
+describe('godown', () => {
+  it('solves every level with its recorded solution, in the recorded number of pushes', async () => {
+    const { LEVELS } = await import('../src/games/godown/levels');
+    const { parse, replay, solved, stuck, start } = await import('../src/games/godown/engine');
+    expect(LEVELS.length).toBe(40);
+    for (const [i, L] of LEVELS.entries()) {
+      const b = parse(L.map), s = replay(b, L.sol);
+      expect(s, `level ${i + 1}`).not.toBeNull();
+      expect(solved(b, s!), `level ${i + 1}`).toBe(true);
+      expect(s!.pushes, `level ${i + 1}`).toBe(L.par);
+      expect(b.goals.length).toBe(b.boxes0.length);
+      expect(stuck(b, start(b))).toEqual([]);
+    }
+  });
+  it('par is the fewest pushes possible (checked by a forward search on the smaller levels)', async () => {
+    const { LEVELS } = await import('../src/games/godown/levels');
+    const { parse } = await import('../src/games/godown/engine');
+    for (const L of LEVELS.slice(0, 22)) {
+      const b = parse(L.map), N = b.w * b.h, dirs = [1, b.w, -1, -b.w];
+      const reach = (boxes: number[], p: number) => { const occ = new Set(boxes), seen = new Set([p]), out = [p]; for (let k = 0; k < out.length; k++) for (const d of dirs) { const n = out[k] + d; if (b.inside[n] && !occ.has(n) && !seen.has(n)) { seen.add(n); out.push(n); } } return out; };
+      const key = (boxes: number[], p: number) => boxes.join(',') + ':' + Math.min(...reach(boxes, p));
+      let frontier: [number[], number][] = [[b.boxes0.slice().sort((x, y) => x - y), b.keeper0]], depth = 0, found = -1;
+      const seen = new Set([key(frontier[0][0], frontier[0][1])]);
+      while (frontier.length && found < 0 && depth <= L.par) {
+        const nextF: [number[], number][] = [];
+        for (const [boxes, p] of frontier) {
+          if (boxes.every((x) => b.goal[x])) { found = depth; break; }
+          const occ = new Set(boxes);
+          for (const c of reach(boxes, p)) for (const d of dirs) {
+            const bx = c + d, to = bx + d;
+            if (!occ.has(bx) || !b.inside[to] || occ.has(to)) continue;
+            const nb = boxes.map((x) => (x === bx ? to : x)).sort((x, y) => x - y), k = key(nb, bx);
+            if (!seen.has(k)) { seen.add(k); nextF.push([nb, bx]); }
+          }
+        }
+        if (found < 0) { frontier = nextF; depth++; }
+      }
+      expect(found).toBe(L.par);
+      void N;
+    }
+  });
+});
