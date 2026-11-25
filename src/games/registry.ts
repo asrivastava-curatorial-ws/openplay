@@ -27,7 +27,13 @@ export const GAMES: GameMeta[] = [
   G('crazy-eights', 'Crazy Eights', 'cards', 'Match suit or rank — eights are wild.', [2, 6], { m: 'card', t: '8', c: '#cf222e' }, () => import('./crazy-eights'), { lan: true, ai: true, def: 4, tags: ['shedding', 'kids'] }),
   G('old-maid', 'Old Maid', 'cards', 'Pair up your cards and dodge the lonely queen.', [2, 6], { m: 'card', t: 'Q', c: '#cf222e' }, () => import('./old-maid'), { lan: true, ai: true, def: 4, tags: ['kids'] }),
   G('go-fish', 'Go Fish', 'cards', 'Ask for ranks and collect books of four.', [2, 6], { m: 'card', t: '?', c: '#0969da' }, () => import('./go-fish'), { lan: true, ai: true, def: 3, tags: ['kids'] }),
+  G('rummy', 'Rummy', 'cards', 'Indian 13-card Rummy or Western Rummy with lay-offs.', [2, 6], { m: 'cards', t: '♦' }, () => import('./rummy'), { lan: true, ai: true, def: 4, tags: ['meld', 'indian', 'pool', '500'] }),
+  G('gin-rummy', 'Gin Rummy', 'cards', 'Knock or go gin — the two-player rummy classic.', [2, 2], { m: 'card', t: 'GIN', c: '#1a7f37' }, () => import('./gin-rummy'), { lan: true, ai: true, tags: ['meld', 'gin'] }),
+  G('canasta', 'Canasta', 'cards', 'Partners build canastas with two decks and jokers.', [4, 4], { m: 'cards', t: '♥' }, () => import('./canasta'), { lan: true, ai: true, tags: ['meld', 'partners'] }),
+  G('cribbage', 'Cribbage', 'cards', 'Peg to 121 with fifteens, pairs and runs.', [2, 2], { m: 'card', t: '15', c: '#9a6700' }, () => import('./cribbage'), { lan: true, ai: true, tags: ['pegging'] }),
   G('war', 'War', 'cards', 'Flip cards — the higher card wins. Watch for war!', [2, 2], { m: 'cards', t: '♦' }, () => import('./war'), { lan: true, ai: true, tags: ['kids', 'luck'] }),
+  // ---------- strategy ----------
+  G('tile-rummy', 'Tile Rummy', 'strategy', 'Play runs and groups of numbered tiles.', [2, 4], { m: 'tiles', t: '789', c: '#cf222e', c2: '#fbf7ea' }, () => import('./tile-rummy'), { lan: true, ai: true, def: 4, tags: ['tiles', 'rummy squares'] }),
   // ---------- board ----------
   G('chess', 'Chess', 'board', 'The royal game, with a Stockfish opponent.', [2, 2], { m: 'piece', t: '♞', c: '#6e4a2a' }, () => import('./chess'), { lan: true, ai: true, tags: ['strategy', 'windows', 'titans'] }),
   G('tictactoe', 'Tic Tac Toe', 'board', 'Three in a row on a small grid.', [2, 2], { m: 'grid', t: 'XOXOX.O.X', c: '#58a6ff', c2: '#8b949e' }, () => import('./tictactoe'), { lan: true, ai: true, tags: ['noughts', 'crosses', 'kids'] }),
