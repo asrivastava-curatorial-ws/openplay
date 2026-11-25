@@ -12,7 +12,7 @@ export interface Village {
   hero: { lvl: number; hp: number; at: number; up?: { start: number; end: number } };
   /** stars won on each bandit camp, and how much of its loot is still there */
   camp: { stars: number[]; left: { gold: number; grain: number }[] };
-  raids: number; wins: number; log: Defence[]; nextAttack: number; created: number; searches: number;
+  raids: number; wins: number; log: Defence[]; nextAttack: number; created: number; searches: number; tips?: boolean;
 }
 export interface Defence { at: number; who: string; stars: number; pct: number; gold: number; grain: number; seed: number; army: Partial<Record<TKind, number>>; layout: VB[]; seen: boolean }
 

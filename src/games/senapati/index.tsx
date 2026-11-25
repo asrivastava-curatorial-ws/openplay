@@ -240,7 +240,7 @@ function Senapati({ sfx, onEnd, seed }: GameProps) {
   };
   const goHome = () => {
     fight.current = null; setShown(null); setMode('home'); setTroop(null);
-    const sc = scene.current; if (sc) { sc.clearZone(); sc.battle(null, 0, 0); }
+    const sc = scene.current; if (sc) { sc.clearZone(); sc.battle(null, 0, 0); sc.fit(box.current!.clientHeight > box.current!.clientWidth); }
     modeRef.current = 'home'; syncHome();
   };
 
@@ -387,6 +387,18 @@ function Senapati({ sfx, onEnd, seed }: GameProps) {
             <span class="sp-chip" title="Builders at work / builders">⚒ {busy(v)}/{builders(v)}</span>
             <span class="sp-chip" title="Army / room in the camps">⚔ {armySize(v)}/{housing(v)}</span>
           </div>
+          {!v.tips && !placing && !selB && !panel && (
+            <div class="sp-tips">
+              <b>Senapati, your village awaits</b>
+              <ol>
+                <li>Tap the <b>gold mine</b> and the <b>grain field</b> to bring in what they've made.</li>
+                <li><b>Build</b> more mines, fields and stores, and upgrade the <b>palace</b> to unlock more.</li>
+                <li>Train troops in the <b>Army</b> with grain.</li>
+                <li><b>Raid</b> the first bandit camp — you already have ten lathaits.</li>
+              </ol>
+              <button class="btn primary" onClick={() => { vr.current.tips = true; commit(); }}>Got it</button>
+            </div>
+          )}
           {!placing && !selB && (
             <div class="sp-bottom">
               <button class="btn primary big sp-raid" onClick={() => setPanel('map')}>⚔ Raid</button>
