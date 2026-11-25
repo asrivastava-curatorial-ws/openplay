@@ -268,6 +268,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
   let title = '';
   if (r) {
     if (r.draw) title = 'Draw';
+    else if (!r.winners.length) title = 'Game over';
     else if (humans.length === 1) title = r.winners.includes(humans[0]) ? 'You win!' : `${r.winners.map((w) => names[w]).join(' & ')} won`;
     else title = `${r.winners.map((w) => names[w]).join(' & ')} won!`;
   }

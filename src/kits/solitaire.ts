@@ -17,14 +17,15 @@ export function slot(id: string, x: number, y: number, label = '', o: Partial<It
 export function column(opts: {
   key: string; x: number; y: number; down: number[]; up: number[]; downStep: number; upStep: number;
   movableFrom?: number; // index in `up` from which cards can be dragged (default 0)
+  from?: { x: number; y: number }; // deal animation origin
 }): Item[] {
-  const { key, x, y, down, up, downStep, upStep } = opts;
+  const { key, x, y, down, up, downStep, upStep, from } = opts;
   const out: Item[] = [];
   let yy = y;
-  down.forEach((c) => { out.push({ k: 'card', id: 'c' + c, v: null, x, y: yy, tgt: key }); yy += downStep; });
+  down.forEach((c) => { out.push({ k: 'card', id: 'c' + c, v: null, x, y: yy, tgt: key, from }); yy += downStep; });
   up.forEach((c, i) => {
     const above = up.slice(i + 1).map((d) => 'c' + d);
-    out.push({ k: 'card', id: 'c' + c, v: c, x, y: yy, tgt: key, top: i === up.length - 1, drag: above });
+    out.push({ k: 'card', id: 'c' + c, v: c, x, y: yy, tgt: key, top: i === up.length - 1, drag: above, from });
     yy += upStep;
   });
   return out;

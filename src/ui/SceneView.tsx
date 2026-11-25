@@ -205,7 +205,7 @@ function shape(it: Item, nx0: boolean, sl: boolean, hn: boolean) {
       return (
         <>
           <g dangerouslySetInnerHTML={{ __html: it.html }} />
-          {on && <rect x={-3} y={-3} width={it.w + 6} height={it.h + 6} rx={8} fill={ring} fill-opacity={0.18} stroke={ring} stroke-width={4} />}
+          {on && <rect x={-3} y={-3} width={it.w + 6} height={it.h + 6} rx={8} fill={ring} fill-opacity={sl ? 0.3 : 0.18} stroke={ring} stroke-width={soft ? 2 : 4} />}
         </>
       );
   }

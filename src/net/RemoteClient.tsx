@@ -137,7 +137,7 @@ export function RemoteClient() {
           {r && (
             <div class="overlay" style={{ pointerEvents: 'none' }}>
               <div class="panel center" style={{ pointerEvents: 'auto' }}>
-                <h2>{r.draw ? 'Draw' : r.winners.includes(state.seat) ? 'You win!' : `${r.winners.map((w) => state.names[w]).join(' & ')} won`}</h2>
+                <h2>{r.draw ? 'Draw' : !r.winners.length ? 'Game over' : r.winners.includes(state.seat) ? 'You win!' : `${r.winners.map((w) => state.names[w]).join(' & ')} won`}</h2>
                 {r.text && <p>{r.text}</p>}
                 {r.scores && <div class="result-scores">{r.scores.map((s, i) => <div key={i}><span>{state.names[i]}</span><b>{s}</b></div>)}</div>}
                 <p class="muted">Waiting for the host to start another game…</p>

@@ -90,3 +90,26 @@ describe.each(list.map((m) => [m.id, m]))('%s', (_id, meta) => {
     expect(finished).toBeGreaterThanOrEqual(0);
   });
 });
+
+/** computer players must be able to finish every multiplayer game on their own */
+describe.each(list.filter((m) => m.ai && m.players[1] > 1).map((m) => [m.id, m]))('%s bots', (_id, meta) => {
+  it('finish a full game', async () => {
+    const impl = (await meta.load()).default;
+    if (impl.kind !== 'turn') return;
+    const E = impl.engine;
+    const players = meta.defPlayers ?? meta.players[0];
+    let s = E.setup({ players, seed: 4242, options: defaults(impl) });
+    let steps = 0;
+    for (; steps < 20000 && !E.result(s); steps++) {
+      const acting = E.toAct(s);
+      if (!acting.length) { s = E.advance!(s); continue; }
+      const seat = acting[0];
+      const a = E.bot ? await E.bot(s, seat, 2) : E.legal(s, seat)[0];
+      const key = JSON.stringify(a);
+      const L = E.legal(s, seat);
+      expect(L.some((x) => JSON.stringify(x) === key), `illegal bot move at step ${steps}: ${key.slice(0, 160)}`).toBe(true);
+      s = E.apply(s, a, seat);
+    }
+    expect(E.result(s), `${meta.id}: computer players did not finish within ${steps} steps`).not.toBeNull();
+  });
+});

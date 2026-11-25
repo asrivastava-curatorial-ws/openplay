@@ -9,8 +9,25 @@ const G = (id: string, name: string, cat: Category, blurb: string, players: [num
 export const GAMES: GameMeta[] = [
   // ---------- solitaire ----------
   G('klondike', 'Klondike Solitaire', 'solitaire', 'The classic patience: build suits from Ace to King.', [1, 1], { m: 'solitaire', t: '♥' }, () => import('./klondike'), { tags: ['solitaire', 'patience', 'windows'] }),
+  G('spider', 'Spider Solitaire', 'solitaire', 'Two decks, ten columns — build runs from King to Ace.', [1, 1], { m: 'solitaire', t: '♠' }, () => import('./spider'), { tags: ['patience', 'windows'] }),
+  G('freecell', 'FreeCell', 'solitaire', 'Every card face up; four free cells to plan with.', [1, 1], { m: 'solitaire', t: '♦' }, () => import('./freecell'), { tags: ['patience', 'windows'] }),
+  G('pyramid', 'Pyramid Solitaire', 'solitaire', 'Pair cards that add up to 13 to clear the pyramid.', [1, 1], { m: 'card', t: '13', c: '#cf222e' }, () => import('./pyramid'), { tags: ['patience'] }),
+  G('golf', 'Golf Solitaire', 'solitaire', 'Play cards one higher or lower — fewest left wins.', [1, 1], { m: 'card', t: '±1', c: '#1a7f37' }, () => import('./golf'), { tags: ['patience'] }),
+  G('tripeaks', 'TriPeaks Solitaire', 'solitaire', 'Clear three peaks with long runs of cards.', [1, 1], { m: 'solitaire', t: '♣' }, () => import('./tripeaks'), { tags: ['patience'] }),
+  G('mahjong-solitaire', 'Mahjong Solitaire', 'solitaire', 'Match free tiles in pairs across six layouts.', [1, 1], { m: 'mahjong', t: '發', c: '#2e7d32' }, () => import('./mahjong-solitaire'), { tags: ['tiles', 'titans', 'shanghai'] }),
+  G('domino-zen', 'Domino Zen', 'solitaire', 'A calm matching solitaire played with dominoes.', [1, 1], { m: 'domino' }, () => import('./domino-zen'), { tags: ['tiles', 'zen', 'bones'] }),
   // ---------- cards ----------
   G('hearts', 'Hearts', 'cards', 'Dodge the hearts and the Queen of Spades.', [4, 4], { m: 'cards', t: '♥' }, () => import('./hearts'), { lan: true, ai: true, tags: ['trick', 'windows'] }),
+  G('spades', 'Spades', 'cards', 'Bid your tricks with a partner; spades are trumps.', [4, 4], { m: 'cards', t: '♠' }, () => import('./spades'), { lan: true, ai: true, tags: ['trick', 'partners', 'windows'] }),
+  G('euchre', 'Euchre', 'cards', 'Quick partnership game with bowers and 24 cards.', [4, 4], { m: 'card', t: 'J', c: '#1f2328' }, () => import('./euchre'), { lan: true, ai: true, tags: ['trick', 'partners'] }),
+  G('whist', 'Whist', 'cards', 'The classic English trick-taking game for partners.', [4, 4], { m: 'cards', t: '♣' }, () => import('./whist'), { lan: true, ai: true, tags: ['trick', 'partners'] }),
+  G('bridge', 'Contract Bridge', 'cards', 'Bid, declare and defend — Chicago scoring.', [4, 4], { m: 'card', t: '3NT', c: '#0969da' }, () => import('./bridge'), { lan: true, ai: true, tags: ['trick', 'partners', 'auction'] }),
+  G('pinochle', 'Pinochle', 'cards', 'Meld, bid and take counters with a partner.', [4, 4], { m: 'card', t: 'Q♠', c: '#1f2328' }, () => import('./pinochle'), { lan: true, ai: true, tags: ['trick', 'partners', 'meld'] }),
+  G('pitch', 'Pitch', 'cards', 'Bid for High, Low, Jack and Game.', [2, 4], { m: 'card', t: 'HLJG', c: '#cf222e' }, () => import('./pitch'), { lan: true, ai: true, def: 4, tags: ['trick', 'auction', 'setback'] }),
+  G('crazy-eights', 'Crazy Eights', 'cards', 'Match suit or rank — eights are wild.', [2, 6], { m: 'card', t: '8', c: '#cf222e' }, () => import('./crazy-eights'), { lan: true, ai: true, def: 4, tags: ['shedding', 'kids'] }),
+  G('old-maid', 'Old Maid', 'cards', 'Pair up your cards and dodge the lonely queen.', [2, 6], { m: 'card', t: 'Q', c: '#cf222e' }, () => import('./old-maid'), { lan: true, ai: true, def: 4, tags: ['kids'] }),
+  G('go-fish', 'Go Fish', 'cards', 'Ask for ranks and collect books of four.', [2, 6], { m: 'card', t: '?', c: '#0969da' }, () => import('./go-fish'), { lan: true, ai: true, def: 3, tags: ['kids'] }),
+  G('war', 'War', 'cards', 'Flip cards — the higher card wins. Watch for war!', [2, 2], { m: 'cards', t: '♦' }, () => import('./war'), { lan: true, ai: true, tags: ['kids', 'luck'] }),
   // ---------- board ----------
   G('chess', 'Chess', 'board', 'The royal game, with a Stockfish opponent.', [2, 2], { m: 'piece', t: '♞', c: '#6e4a2a' }, () => import('./chess'), { lan: true, ai: true, tags: ['strategy', 'windows', 'titans'] }),
   G('tictactoe', 'Tic Tac Toe', 'board', 'Three in a row on a small grid.', [2, 2], { m: 'grid', t: 'XOXOX.O.X', c: '#58a6ff', c2: '#8b949e' }, () => import('./tictactoe'), { lan: true, ai: true, tags: ['noughts', 'crosses', 'kids'] }),

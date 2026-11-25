@@ -153,7 +153,7 @@ Move all 52 cards to the four foundations, building each suit up from Ace to Kin
     const up = fitStep(maxUp + 1, H - ty - 20, 34, 16);
     s.t.forEach((p, i) => {
       items.push(...slot('t' + i, colX(i), ty, 'K'));
-      items.push(...column({ key: 't' + i, x: colX(i), y: ty, down: p.d, up: p.u, downStep: Math.min(16, up * 0.55), upStep: up }));
+      items.push(...column({ key: 't' + i, x: colX(i), y: ty, down: p.d, up: p.u, downStep: Math.min(16, up * 0.55), upStep: up, from: { x: colX(0), y: y0 } }));
     });
     items.push(infoText(W - 22, H - 14, `${s.stock.length} in stock`, 'end'));
     void CW;
