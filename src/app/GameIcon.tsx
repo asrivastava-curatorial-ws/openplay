@@ -852,6 +852,15 @@ function motif(s: IconSpec) {
           <path d="M17 17 L31.5 17 L46 17 L17 31.5" fill="none" stroke="rgba(31,111,235,.75)" stroke-width="2.2" stroke-linecap="round" />
         </>
       );
+    case 'gulal': {
+      const cols = ['#e8368f', '#f08a24', '#f5c518', '#3fb950', '#2e86de', '#8e44ad'], g = [0, 0, 0, 2, 4, 0, 0, 3, 5, 1, 0, 2, 4, 4, 1, 3, 2, 5, 5, 0, 1, 3, 2, 4, 3];
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#c9b99a" />
+          {g.map((c, k) => <rect key={k} x={10 + (k % 5) * 8.8} y={10 + Math.floor(k / 5) * 8.8} width="9" height="9" fill={cols[c]} />)}
+        </>
+      );
+    }
     case 'godown':
       return (
         <>

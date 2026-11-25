@@ -1153,3 +1153,16 @@ describe('word grid', () => {
     expect(roll(4, 1)).toEqual(roll(4, 1));
   });
 });
+
+describe('gulal', () => {
+  it('a throw takes in touching squares of the colour, and the solver finishes every board', async () => {
+    const { make, play, region, done, par } = await import('../src/games/gulal/engine');
+    const b = { n: 3, k: 3, cells: Uint8Array.from([0, 1, 1, 2, 1, 0, 2, 2, 2]) };
+    expect(region(b).size).toBe(1);
+    const a = play(b, 1);
+    expect(region(b, a).size).toBe(4);
+    expect(region(b, play(b, 0, a)).size).toBe(5);
+    expect(done(b, play(b, 2, play(b, 0, a)))).toBe(true);
+    for (const n of [10, 14]) { const bd = make(n, 6, 3), p = par(bd); expect(p).toBeGreaterThan(5); expect(p).toBeLessThan(n * 3); }
+  });
+});

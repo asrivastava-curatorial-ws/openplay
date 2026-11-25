@@ -914,3 +914,19 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .wg-words span { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; margin: 3px; border-radius: 6px; background: var(--bg2); border: 1px solid var(--bd); font-family: 'JetBrains Mono', monospace; font-size: 13px; cursor: pointer; }
 .wg-words span i { font-style: normal; color: var(--mu); font-size: 11px; }
 .wg-words .both { text-decoration: line-through; opacity: .55; } .wg-words .miss { opacity: .8; } .wg-words .bot { border-color: #f0883e; } .wg-words .mine { border-color: #3fb950; }
+
+/* Gulal */
+.gu-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 12px; }
+.gu-hud i { font-style: normal; color: var(--mu); } .gu-hud > span { white-space: nowrap; } .gu-hud .gu-gap { flex: 1; }
+.gu-low { color: #f85149; }
+.gu-stage { position: relative; }
+.gu-board { width: 100%; height: 100%; display: block; }
+.gu-cell { transition: fill .25s ease; cursor: pointer; }
+.gu-done { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(13,17,23,.9); border: 1px solid #e8368f; color: #ffb3d9; border-radius: 10px; padding: 8px 18px; font-weight: 900; font-size: 18px; pointer-events: none; }
+.gu-done.lost { border-color: #8b949e; color: #c9d1d9; }
+.gu-pad { gap: 6px; }
+.gu-bowl { background: none; border: 2px solid transparent; border-radius: 12px; padding: 2px 4px; cursor: pointer; width: 68px; }
+.gu-bowl svg { width: 100%; height: auto; display: block; }
+.gu-bowl:hover:not(:disabled) { border-color: var(--bd); background: var(--bg2); }
+.gu-bowl.cur { opacity: .45; } .gu-bowl:disabled { cursor: default; }
+@media (max-width: 640px) { .gu-bowl { width: 52px; } }
