@@ -139,5 +139,6 @@ export const GAMES: GameMeta[] = [
   G('pinball', 'Pinball: Nebula Patrol', 'arcade', 'Space-cadet pinball: take on missions and rise from Cadet to Fleet Admiral.', [1, 1], { m: 'pinball' }, () => import('./pinball'), { tags: ['pinball', 'space cadet', 'flippers', 'missions'] }),
   G('mutant-city', 'Mutant City', 'arcade', 'Run and gun through mutant-infested streets, sewers and labs to free the hostages.', [1, 1], { m: 'mutant' }, () => import('./mutant-city'), { tags: ['bio menace', 'platformer', 'run and gun', 'shooter'] }),
   G('swarm-strike', 'Swarm Strike', 'arcade', 'Blast through five stages of space insects and their giant bug bosses.', [1, 1], { m: 'shmup' }, () => import('./swarm-strike'), { tags: ['shoot em up', 'shmup', 'battle insects', 'space shooter'] }),
+  G('turbo-tracks', 'Turbo Tracks', 'arcade', 'Top-down racing on six circuits: drift, bump and nitro your way to the championship.', [1, 1], { m: 'racer' }, () => import('./turbo-tracks'), { tags: ['racing', 'cars', 'micro machines', 'top down'] }),
   G('mithai-match', 'Mithai Match', 'arcade', 'Swap laddoos, jalebis and barfis through 24 levels of jelly, icing, chocolate and dry fruit.', [1, 1], { m: 'mithai' }, () => import('./mithai-match'), { tags: ['match 3', 'candy', 'sweets'] }),
 ];

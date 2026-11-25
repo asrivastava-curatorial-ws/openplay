@@ -240,3 +240,35 @@ describe('swarm strike', () => {
     expect(mid - core.hp).toBeGreaterThan(shielded * 3);
   });
 });
+
+import { newRace as ttRace, rescue as ttRescue, step as ttStep } from '../src/games/turbo-tracks/engine';
+import { TRACKS as TT_TRACKS } from '../src/games/turbo-tracks/tracks';
+describe('turbo tracks', () => {
+  const none = { up: false, down: false, left: false, right: false, nitro: false };
+  it('six computer drivers finish every circuit, lap by lap', () => {
+    for (let i = 0; i < TT_TRACKS.length; i++) {
+      const rc = ttRace(i, 2, 1, 11, true);
+      while (rc.phase !== 'done' && rc.t < 300) { ttStep(rc, 1 / 60, none); rc.events.length = 0; rc.fx.length = 0; }
+      expect(rc.phase, TT_TRACKS[i].name).toBe('done');
+      for (const c of rc.cars) { expect(c.finished, `${TT_TRACKS[i].name} ${c.name}`).toBeGreaterThan(0); expect(c.laps.length).toBe(2); }
+      expect(new Set(rc.cars.map((c) => c.place)).size).toBe(6);
+      expect(rc.order.length).toBe(6);
+    }
+  });
+  it('counts laps only going forwards and puts a lost car back on the road', () => {
+    const rc = ttRace(0, 3, 1, 1);
+    const you = rc.cars.find((c) => !c.ai)!;
+    for (let k = 0; k < 200; k++) ttStep(rc, 1 / 60, none); // the countdown
+    expect(rc.phase).toBe('race');
+    for (let k = 0; k < 120; k++) ttStep(rc, 1 / 60, { ...none, up: true });
+    expect(you.prog).toBeGreaterThan(100);
+    // reverse over the line: no lap is counted
+    you.x = rc.track.pts[2].x; you.y = rc.track.pts[2].y; you.idx = 2; you.prog = 16; you.a += Math.PI;
+    for (let k = 0; k < 60; k++) ttStep(rc, 1 / 60, { ...none, up: true });
+    expect(you.lap).toBe(0); expect(you.prog).toBeLessThan(16);
+    you.x += 900; you.y += 900;
+    ttRescue(rc, you);
+    const p = rc.track.pts[you.idx];
+    expect(Math.hypot(you.x - p.x, you.y - p.y)).toBeLessThan(1);
+  });
+});

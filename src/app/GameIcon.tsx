@@ -646,6 +646,17 @@ function motif(s: IconSpec) {
           <path d="M29.5 51 L31 56 L32.5 51 Z M31.5 51 L33 56 L34.5 51 Z" fill="#ff9f1c" />
         </>
       );
+    case 'racer':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#3e8c38" />
+          <path d="M18 50 C10 36 12 18 26 14 C40 10 54 18 50 32 C47 42 34 38 30 46 C27 52 22 54 18 50Z" fill="none" stroke="#f2f2f2" stroke-width="12" stroke-linejoin="round" />
+          <path d="M18 50 C10 36 12 18 26 14 C40 10 54 18 50 32 C47 42 34 38 30 46 C27 52 22 54 18 50Z" fill="none" stroke="#d63a3a" stroke-width="12" stroke-dasharray="3 3" />
+          <path d="M18 50 C10 36 12 18 26 14 C40 10 54 18 50 32 C47 42 34 38 30 46 C27 52 22 54 18 50Z" fill="none" stroke="#4a4d53" stroke-width="9" />
+          <g transform="translate(37 14) rotate(12)"><rect x="-6" y="-3.4" width="12" height="6.8" rx="2" fill="#e5534b" /><rect x="0.5" y="-2.6" width="2.5" height="5.2" fill="#16202c" /></g>
+          <g transform="translate(16 32) rotate(-80)"><rect x="-6" y="-3.4" width="12" height="6.8" rx="2" fill="#58a6ff" /><rect x="0.5" y="-2.6" width="2.5" height="5.2" fill="#16202c" /></g>
+        </>
+      );
     case 'business':
       return (
         <>

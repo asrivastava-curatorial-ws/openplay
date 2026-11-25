@@ -483,3 +483,37 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .ss-hi { font-family: 'JetBrains Mono', monospace; color: #ffe066 !important; }
 .ss-panel { min-width: min(360px, 92vw); }
 .ss-count { font: 900 56px 'JetBrains Mono', monospace; color: #ffe066; margin: 4px 0 10px; }
+
+/* Turbo Tracks */
+.tt-hud { font-family: 'JetBrains Mono', monospace; font-size: 13px; gap: 14px; align-items: center; }
+.tt-pos { font-size: 20px; font-weight: 800; color: #ffe066; } .tt-pos i { font-size: 12px; font-style: normal; color: var(--mut); }
+.tt-nitro { display: inline-flex; gap: 3px; } .tt-nitro i { width: 10px; height: 14px; border-radius: 3px; background: #30363d; display: inline-block; } .tt-nitro i.on { background: linear-gradient(#bfe6ff, #2f81f7); }
+.tt-speed b { display: inline-block; min-width: 3ch; text-align: right; }
+.tt-stage { position: relative; padding: 0 !important; overflow: hidden; background: #111; }
+.tt-canvas { width: 100%; height: 100%; }
+.tt-big { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font: 900 clamp(60px, 14vw, 120px) 'JetBrains Mono', monospace; color: #ffe066; text-shadow: 0 6px 0 #000, 0 0 30px rgba(255,200,0,.5); pointer-events: none; }
+.tt-banner { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font: 900 clamp(22px, 5vw, 40px) 'JetBrains Mono', monospace; color: #fff; text-shadow: 0 3px 0 #000; pointer-events: none; letter-spacing: 2px; }
+.tt-banner.warn { color: #ff5555; animation: tt-blink .5s steps(2) infinite; }
+@keyframes tt-blink { 50% { opacity: .2; } }
+.tt-pad { justify-content: space-between; align-items: center; }
+.tt-group { display: flex; gap: 8px; }
+.tt-pad .btn { min-width: 62px; min-height: 56px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) { .tt-pad { display: none; } }
+.tt-menu { width: min(860px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; align-items: center; padding: 10px; text-align: center; }
+.tt-title { font: 900 clamp(34px, 8vw, 60px)/1 'JetBrains Mono', monospace; font-style: italic; margin: 6px 0 0; color: #e5534b; text-shadow: 3px 3px 0 #000; letter-spacing: 2px; }
+.tt-title span { color: #fff; margin-left: 10px; }
+.tt-modes { flex-wrap: wrap; justify-content: center; }
+.tt-tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; width: 100%; }
+.tt-track { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: 12px; border: 1px solid var(--bd); background: var(--bg2, #161b22); color: var(--fg); cursor: pointer; min-height: 190px; }
+.tt-track.on { border-color: #e5534b; box-shadow: 0 0 0 2px rgba(229,83,75,.35); }
+.tt-track svg { color: #8b949e; margin: 4px 0; } .tt-track.on svg { color: #e6edf3; }
+.tt-track span { font-size: 12px; color: var(--mut); } .tt-track i { font-size: 12px; color: #ffe066; font-style: normal; }
+.tt-cup { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.tt-strip { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.tt-mini { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--mut); width: 110px; } .tt-mini svg { color: #c9d1d9; }
+.tt-auto { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--mut); }
+.tt-panel { min-width: min(460px, 94vw); }
+.tt-table { margin: 8px auto; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+.tt-table td, .tt-table th { padding: 3px 10px; text-align: left; }
+.tt-table tr.you td { color: #ffe066; font-weight: 700; }
+.tt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
