@@ -51,3 +51,20 @@ describe('puzzle generators', () => {
     });
   }
 });
+
+import { magic, isMagic } from '../src/games/magic-square/index';
+import { solveLights } from '../src/games/switch-off/index';
+describe('magic squares and lights', () => {
+  test('construction gives magic squares of every order', () => {
+    for (let n = 3; n <= 10; n++) { const g = magic(n); expect(new Set(g).size).toBe(n * n); expect(isMagic(g, n)).toBe(true); }
+  });
+  test('lights solver finds a pressing pattern that clears the board', () => {
+    for (const n of [4, 5, 6, 7]) for (let seed = 1; seed <= 4; seed++) {
+      const f = rng({ seed }).f, on = Array.from({ length: n * n }, () => (f() < 0.5 ? 1 : 0)), x = solveLights(on, n);
+      if (!x) continue; // some 4×4 and 5×5 patterns have no solution
+      const t = on.slice();
+      x.forEach((p, i) => { if (!p) return; const r = Math.floor(i / n), c = i % n; for (const j of [i, r > 0 ? i - n : -1, r < n - 1 ? i + n : -1, c > 0 ? i - 1 : -1, c < n - 1 ? i + 1 : -1]) if (j >= 0) t[j] ^= 1; });
+      expect(t.every((v) => !v)).toBe(true);
+    }
+  });
+});

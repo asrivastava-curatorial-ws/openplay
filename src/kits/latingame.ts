@@ -49,7 +49,7 @@ export function makeLatinGame(o: {
         if (solved(s)) s.end = Date.now();
         return s;
       },
-      result: (s) => (solved(s) ? { winners: [0], score: Math.round((s.end - s.start) / 1000), text: `Solved in ${fmtMs(s.end - s.start)}` } : null),
+      result: (s) => (solved(s) ? { winners: [0], time: s.end - s.start, text: `Solved in ${fmtMs(s.end - s.start)}` } : null),
       status: (s) => (solved(s) ? '' : `${s.vals.filter(Boolean).length}/${s.given.filter((g) => !g).length} filled`),
       bot: (s) => {
         if (s.notesOn) return { k: 'notes', path: ['@notes'], label: 'Notes: on' };

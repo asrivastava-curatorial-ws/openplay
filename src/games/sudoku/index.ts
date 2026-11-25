@@ -38,7 +38,7 @@ export function sudokuEngine(make: (level: string, f: () => number) => { given: 
       if (solved(s)) s.end = Date.now();
       return s;
     },
-    result: (s: SudokuState) => (solved(s) ? { winners: [0], score: Math.round((s.end - s.start) / 1000), text: `Solved in ${fmtMs(s.end - s.start)}${s.mistakes ? ` with ${s.mistakes} mistake${s.mistakes > 1 ? 's' : ''}` : ''}` } : null),
+    result: (s: SudokuState) => (solved(s) ? { winners: [0], time: s.end - s.start, text: `Solved in ${fmtMs(s.end - s.start)}${s.mistakes ? ` with ${s.mistakes} mistake${s.mistakes > 1 ? 's' : ''}` : ''}` } : null),
     status: (s: SudokuState) => (solved(s) ? '' : `${s.vals.filter((v, i) => !s.given[i] && v).length}/${s.given.filter((g) => !g).length} filled · ${s.mistakes} mistakes`),
     bot: (s: SudokuState) => {
       // hint: a cell with a single possible digit, otherwise any wrong or empty cell

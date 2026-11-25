@@ -57,7 +57,7 @@ Like golf, lower is better: your score is the number of cards left in the column
       else s.waste.push(s.t[a.col].pop()!);
       return s;
     },
-    result: (s) => (left(s) === 0 ? { winners: [0], scores: [0], text: 'All columns cleared!' } : !moves(s).length ? { winners: [], scores: [left(s)], text: `Score ${left(s)} (cards left)` } : null),
+    result: (s) => (left(s) === 0 ? { winners: [0], scores: [0], low: true, text: 'All columns cleared!' } : !moves(s).length ? { winners: [], scores: [left(s)], low: true, text: `Score ${left(s)} (cards left)` } : null),
     status: (s) => `${left(s)} cards left · stock ${s.stock.length}`,
     bot: (s) => {
       const L = moves(s);

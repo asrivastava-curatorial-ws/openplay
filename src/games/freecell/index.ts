@@ -126,7 +126,7 @@ Deals are numbered 1–32000 like the classic version, so you can replay a deal 
       autoplay(s);
       return s;
     },
-    result: (s) => (won(s) ? { winners: [0], scores: [s.moves], text: `Deal #${s.deal} solved in ${s.moves} moves` } : !moves(s).length ? { winners: [], text: `No more moves in deal #${s.deal}.` } : null),
+    result: (s) => (won(s) ? { winners: [0], scores: [s.moves], low: true, text: `Deal #${s.deal} solved in ${s.moves} moves` } : !moves(s).length ? { winners: [], text: `No more moves in deal #${s.deal}.` } : null),
     status: (s) => `Deal #${s.deal} · ${s.moves} moves`,
     bot: (s) => {
       const L = moves(s);

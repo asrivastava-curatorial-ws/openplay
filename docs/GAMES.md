@@ -122,11 +122,11 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Nonogram | nonogram | generated (unique solution) + pictures from packs | ⏳ |
 | Calcudoku | calcudoku | arithmetic cages, Easy–Expert, daily | ✅ |
 | Futoshiki | futoshiki | inequality Latin squares, Easy–Expert, daily | ✅ |
-| Magic Square | magic-square | 3×3 to 6×6 | ⏳ |
-| Sliding Puzzle | sliding-puzzle | 3×3 to 6×6, numbers or pictures | ⏳ |
-| Switch Off | switch-off | lights-out style toggling puzzle | ⏳ |
-| Peg Solitaire | peg-solitaire | English and European boards | ⏳ |
-| Tower of Hanoi | tower-of-hanoi | 3–10 discs | ⏳ |
+| Magic Square | magic-square | 3×3 to 6×6 | ✅ |
+| Sliding Puzzle | sliding-puzzle | 3×3 to 6×6, numbers or pictures | ✅ |
+| Switch Off | switch-off | lights-out style toggling puzzle | ✅ |
+| Peg Solitaire | peg-solitaire | English and European boards | ✅ |
+| Tower of Hanoi | tower-of-hanoi | 3–10 discs | ✅ |
 | 2048 | 2048 | 4×4 to 6×6 | ⏳ |
 | Jigsaw | jigsaw | generated pictures and your own photos | ⏳ |
 | Magic Cube | magic-cube | 2×2 to 5×5, 3D (inspired by Rubik's Cube) | ⏳ |

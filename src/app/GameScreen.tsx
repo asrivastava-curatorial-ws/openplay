@@ -171,7 +171,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
       if (humans.length === 1) {
         const h = humans[0];
         const won = r.winners.includes(h);
-        recordResult(meta.id, { won: r.draw ? undefined : won, draw: r.draw, score: r.scores?.[h] });
+        recordResult(meta.id, { won: r.draw ? undefined : won, draw: r.draw, score: r.scores?.[h], lowIsBetter: r.low, time: r.time });
         sfx.play(r.draw ? 'chime' : won ? 'win' : 'lose');
       } else {
         recordResult(meta.id, { draw: r.draw });

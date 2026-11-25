@@ -14,6 +14,10 @@ export interface Result {
   scores?: number[];
   text?: string;
   draw?: boolean;
+  /** single-player games: lower score is better (moves, cards left) */
+  low?: boolean;
+  /** single-player games: time taken in ms (kept as the best time when won) */
+  time?: number;
 }
 
 export interface OptionDef {

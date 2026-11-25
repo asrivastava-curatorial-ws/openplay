@@ -466,6 +466,47 @@ function motif(s: IconSpec) {
           <text x="32" y={t.length > 2 ? 36 : 38} text-anchor="middle" font-size={t.length > 2 ? 11 : 16} font-weight="800" font-family={FONT_MONO} fill="#fbfbf8">{t}</text>
         </>
       );
+    case 'hanoi': {
+      const cols = ['#e5534b', '#e3b341', '#3fb950', '#4493f8'];
+      return (
+        <>
+          <rect x="7" y="48" width="50" height="6" rx="2" fill="#9a7550" />
+          {[16, 32, 48].map((x) => <rect key={x} x={x - 1.5} y="18" width="3" height="31" rx="1.5" fill="#c4a57f" />)}
+          {[0, 1, 2, 3].map((k) => <rect key={k} x={16 - 12 + k * 2.4} y={42 - k * 6.4} width={24 - k * 4.8} height="5.6" rx="2.8" fill={cols[k]} stroke="#0d1117" stroke-width=".8" />)}
+          <rect x="44" y="42" width="8" height="5.6" rx="2.8" fill="#bc8cff" stroke="#0d1117" stroke-width=".8" />
+        </>
+      );
+    }
+    case 'lights':
+      return (
+        <>
+          {[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((q) => { const on = [1, 5, 6, 7, 11, 13, 17, 18, 23].includes(r * 5 + q); return <rect key={r * 5 + q} x={10 + q * 9} y={10 + r * 9} width="7.4" height="7.4" rx="1.8" fill={on ? '#e3b341' : '#0d1117'} stroke={on ? '#fff1b8' : '#30363d'} stroke-width=".8" />; }))}
+        </>
+      );
+    case 'magic':
+      return (
+        <>
+          {[2, 7, 6, 9, 5, 1, 4, 3, 8].map((v, i) => <g key={i}><rect x={11 + (i % 3) * 13.6} y={11 + Math.floor(i / 3) * 13.6} width="12.4" height="12.4" rx="2" fill="#21262d" stroke="#444c56" stroke-width=".8" /><text x={17.2 + (i % 3) * 13.6} y={20.6 + Math.floor(i / 3) * 13.6} text-anchor="middle" font-size="8.5" font-weight="800" font-family={FONT_MONO} fill={c2}>{v}</text></g>)}
+          <path d="M10 10L54 54" stroke={c} stroke-width="1.2" opacity=".7" stroke-dasharray="2 2" />
+        </>
+      );
+    case 'slide':
+      return (
+        <>
+          <rect x="9" y="9" width="46" height="46" rx="5" fill="#0d1117" stroke="#30363d" />
+          {[1, 2, 3, 4, 5, 6, 7, 8, 0].map((v, i) => v ? <g key={i}><rect x={11 + (i % 3) * 14.3} y={11 + Math.floor(i / 3) * 14.3} width="13" height="13" rx="2.4" fill={i === 7 ? '#1f6feb' : '#2d333b'} stroke="#444c56" stroke-width=".8" /><text x={17.5 + (i % 3) * 14.3} y={21 + Math.floor(i / 3) * 14.3} text-anchor="middle" font-size="8" font-weight="800" font-family={FONT_MONO} fill={c2}>{v}</text></g> : null)}
+        </>
+      );
+    case 'pegsol': {
+      const holes: [number, number][] = [];
+      for (let r = 0; r < 7; r++) for (let q = 0; q < 7; q++) if ((r >= 2 && r <= 4) || (q >= 2 && q <= 4)) holes.push([r, q]);
+      return (
+        <>
+          <circle cx="32" cy="32" r="25" fill="#5c3d24" />
+          {holes.map(([r, q]) => <circle key={r * 7 + q} cx={14 + q * 6} cy={14 + r * 6} r={r === 3 && q === 3 ? 1.4 : 2.4} fill={r === 3 && q === 3 ? '#1a0f07' : '#58a6ff'} />)}
+        </>
+      );
+    }
     case 'cages': {
       // Killer Sudoku / Calcudoku: dashed cages with corner labels
       const labs = t.split('|');

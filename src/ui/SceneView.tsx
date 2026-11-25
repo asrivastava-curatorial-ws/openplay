@@ -165,6 +165,12 @@ function shape(it: Item, nx0: boolean, sl: boolean, hn: boolean) {
       const sh = it.shape || 'disc';
       let body = null;
       if (sh === 'stone') body = <circle r={rr} fill={it.fill === 'white' ? 'url(#g-stone-w)' : 'url(#g-stone-b)'} stroke="#000" stroke-opacity={0.35} stroke-width={1} />;
+      else if (sh === 'marble') body = (
+        <>
+          <circle r={rr} fill={it.fill} stroke={it.stroke || 'rgba(0,0,0,.5)'} stroke-width={1.5} />
+          <circle r={rr} fill="url(#g-shine)" />
+        </>
+      );
       else if (sh === 'shogi') body = <path d={pentagon(rr)} fill={it.fill} stroke={it.stroke || '#5a4520'} stroke-width={1.8} transform={it.flip ? 'rotate(180)' : undefined} />;
       else if (sh === 'ring') body = <circle r={rr} fill="none" stroke={it.fill} stroke-width={rr * 0.3} />;
       else if (sh === 'square') body = <rect x={-rr} y={-rr} width={rr * 2} height={rr * 2} rx={rr * 0.25} fill={it.fill} stroke={it.stroke || 'rgba(0,0,0,.45)'} stroke-width={2} />;

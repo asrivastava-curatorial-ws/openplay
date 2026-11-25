@@ -41,7 +41,7 @@ export interface TextItem extends Base {
 export interface PieceItem extends Base {
   k: 'piece'; id: string; r: number; fill: string; stroke?: string;
   glyph?: string; gfill?: string; gstroke?: string; font?: Font; gsize?: number;
-  shape?: 'disc' | 'stone' | 'shogi' | 'ring' | 'square' | 'pawn' | 'hex' | 'none';
+  shape?: 'disc' | 'stone' | 'marble' | 'shogi' | 'ring' | 'square' | 'pawn' | 'hex' | 'none';
   king?: boolean; flip?: boolean;
 }
 export interface DieItem extends Base { k: 'die'; v: number; size?: number; fill?: string; pip?: string; held?: boolean }

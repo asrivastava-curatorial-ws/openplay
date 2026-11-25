@@ -140,7 +140,7 @@ export function makeTileMatch(cfg: { set: TileSet; layouts: Record<string, P[]>;
         } else { s.face[a.i] = null; s.face[a.j] = null; s.removed += 2; }
         return s;
       },
-      result: (s) => (left(s) ? null : { winners: [0], scores: [s.shuffles], text: `Cleared ${s.layout} in ${s.moves} moves${s.shuffles ? ` with ${s.shuffles} shuffle${s.shuffles > 1 ? 's' : ''}` : ''}` }),
+      result: (s) => (left(s) ? null : { winners: [0], scores: [s.shuffles], low: true, text: `Cleared ${s.layout} in ${s.moves} moves${s.shuffles ? ` with ${s.shuffles} shuffle${s.shuffles > 1 ? 's' : ''}` : ''}` }),
       status: (s) => `${left(s)} tiles left · ${pairs(s).length} matches available`,
       bot: (s) => {
         const L = pairs(s);
