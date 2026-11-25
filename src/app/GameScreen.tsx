@@ -206,7 +206,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
               <div class="field">
                 <label>Number of players</label>
                 <div class="seg">
-                  {Array.from({ length: mx - mn + 1 }, (_, i) => mn + i).map((n) => <button key={n} class={cfg.players === n ? 'on' : ''} onClick={() => setPlayers(n)}>{n}</button>)}
+                  {(meta.counts || Array.from({ length: mx - mn + 1 }, (_, i) => mn + i)).map((n) => <button key={n} class={cfg.players === n ? 'on' : ''} onClick={() => setPlayers(n)}>{n}</button>)}
                 </div>
               </div>
             )}

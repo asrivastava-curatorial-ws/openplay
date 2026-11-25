@@ -43,7 +43,7 @@ describe.each(list.map((m) => [m.id, m]))('%s', (_id, meta) => {
     }
     const g = impl as TurnGame;
     const E = g.engine;
-    const playerCounts = Array.from({ length: meta.players[1] - meta.players[0] + 1 }, (_, i) => meta.players[0] + i);
+    const playerCounts = meta.counts || Array.from({ length: meta.players[1] - meta.players[0] + 1 }, (_, i) => meta.players[0] + i);
     let finished = 0;
     for (const options of optionSets(g)) for (const players of playerCounts) for (let run = 0; run < RUNS; run++) {
       let s = E.setup({ players, seed: 1000 + run * 77 + players, options });

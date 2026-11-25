@@ -153,7 +153,18 @@ export class Session {
       return;
     }
     const bot = acting.find((s) => this.seats[s]?.kind === 'bot' || this.seats[s]?.kind === 'open');
-    if (bot == null) return;
+    if (bot == null) {
+      // real-time games (Bingo, Tambola): move on by themselves if people do not act in time
+      const wait = this.engine.timeout?.(this.state);
+      if (wait != null && this.engine.expire) {
+        this.timer = setTimeout(() => {
+          if (ep !== this.epoch || this.dead) return;
+          this.state = this.engine.expire!(this.state);
+          this.push();
+        }, wait);
+      }
+      return;
+    }
     this.timer = setTimeout(async () => {
       if (ep !== this.epoch || this.dead) return;
       this.thinking = bot;

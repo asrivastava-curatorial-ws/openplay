@@ -77,14 +77,14 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 ## Traditional Indian
 | Game | id | Players | Notes | Status |
 |---|---|---|---|---|
-| Ludo | ludo | 2–4 | AI · WiFi | ⏳ |
-| Snakes & Ladders | snakes-ladders | 2–4 | Moksha Patam · AI · WiFi | ⏳ |
-| Pachisi | pachisi | 2–4 | cowrie shells or Chaupar long dice · AI · WiFi | ⏳ |
-| Ashta Chamma | ashta-chamma | 2–4 | Chowka Bara · AI · WiFi | ⏳ |
+| Ludo | ludo | 2–4 | AI · WiFi | ✅ |
+| Snakes & Ladders | snakes-ladders | 2–4 | Moksha Patam · AI · WiFi | ✅ |
+| Pachisi | pachisi | 2 or 4 | cowrie shells or Chaupar long dice · AI · WiFi | ✅ |
+| Ashta Chamma | ashta-chamma | 2–4 | Chowka Bara · AI · WiFi | ✅ |
 | Pallanguzhi | pallanguzhi | 2 | South Indian mancala · AI · WiFi | ✅ |
 | Bagh-Chal | bagh-chal | 2 | tigers and goats; Aadu Puli Attam board · AI · WiFi | ✅ |
 | Carrom | carrom | 1–4 | physics · AI · pass-and-play | ⏳ |
-| Tambola | tambola | 1–8 | Housie tickets and calls · WiFi | ⏳ |
+| Tambola | tambola | 1–8 | Housie tickets and calls · WiFi | ✅ |
 
 ## Strategy (modern)
 | Game | id | Players | Notes | Status |
@@ -107,10 +107,10 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 ## Dice and party
 | Game | id | Players | Notes | Status |
 |---|---|---|---|---|
-| Yacht | yacht | 1–6 | inspired by Yahtzee · AI · WiFi | ⏳ |
-| Farkle | farkle | 1–6 | AI · WiFi | ⏳ |
-| Liar's Dice | liars-dice | 2–6 | AI · WiFi | ⏳ |
-| Bingo | bingo | 1–8 | 75-ball · WiFi | ⏳ |
+| Yacht | yacht | 1–6 | inspired by Yahtzee · AI · WiFi | ✅ |
+| Farkle | farkle | 1–6 | AI · WiFi | ✅ |
+| Liar's Dice | liars-dice | 2–6 | AI · WiFi | ✅ |
+| Bingo | bingo | 1–8 | 75-ball · WiFi | ✅ |
 
 ## Puzzle
 | Game | id | Notes | Status |

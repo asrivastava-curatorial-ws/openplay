@@ -63,6 +63,9 @@ export interface TurnEngine<S = any, A extends Action = Action, V = any> {
    *  person any more, the session ends the game at once with finish(). */
   active?(s: S): number[];
   finish?(s: S): S;
+  /** real-time games: when only people are left to act, expire(s) runs after timeout(s) ms */
+  timeout?(s: S): number | null;
+  expire?(s: S): S;
 }
 
 export interface SceneCtx {
@@ -152,6 +155,8 @@ export interface GameMeta {
   tags?: string[];
   /** default number of players in setup */
   defPlayers?: number;
+  /** allowed player counts when not every number in the range works */
+  counts?: number[];
   load(): Promise<{ default: GameImpl }>;
 }
 

@@ -346,6 +346,33 @@ function motif(s: IconSpec) {
           <circle cx="14" cy="49" r="4" fill="#f1eadb" /><circle cx="14" cy="41" r="4" fill="#f1eadb" /><circle cx="41" cy="15" r="4" fill="#b3261e" />
         </>
       );
+    case 'snakes':
+      return (
+        <>
+          <rect x="10" y="10" width="44" height="44" rx="4" fill="#f6e7c1" />
+          {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((q) => ((r + q) % 2 ? <rect key={r * 4 + q} x={10 + q * 11} y={10 + r * 11} width="11" height="11" fill="#e8f0d8" /> : null)))}
+          <path d="M18 46L30 18M26 48L38 20" stroke="#8a5a1f" stroke-width="2.5" />
+          {[0, 1, 2, 3].map((k) => <path key={'r' + k} d={`M${20 + k * 3} ${41 - k * 7}L${28 + k * 3} ${43 - k * 7}`} stroke="#8a5a1f" stroke-width="2" />)}
+          <path d="M46 16C30 22 54 34 40 48" stroke="#2da44e" stroke-width="4.5" fill="none" stroke-linecap="round" /><circle cx="46" cy="16" r="3.6" fill="#2da44e" />
+        </>
+      );
+    case 'cross':
+      return (
+        <>
+          <rect x="26" y="6" width="12" height="52" fill="#f1dfb8" stroke="#8a5a33" /><rect x="6" y="26" width="52" height="12" fill="#f1dfb8" stroke="#8a5a33" />
+          <rect x="26" y="26" width="12" height="12" fill="#c98f4f" />
+          <circle cx="32" cy="50" r="3.4" fill="#d73a2f" /><circle cx="50" cy="32" r="3.4" fill="#2f9a4a" /><circle cx="32" cy="14" r="3.4" fill="#e3b341" /><circle cx="14" cy="32" r="3.4" fill="#2b2b2b" />
+        </>
+      );
+    case 'grid5':
+      return (
+        <>
+          <rect x="9" y="9" width="46" height="46" fill="#f3e4c6" stroke="#6e4a2a" stroke-width="2" />
+          {[1, 2, 3, 4].map((k) => <path key={k} d={`M${9 + k * 9.2} 9V55M9 ${9 + k * 9.2}H55`} stroke="#6e4a2a" stroke-width="1" />)}
+          <path d="M28 46l8 8M36 46l-8 8M28 9l8 8M36 9l-8 8M9 28l8 8M17 28l-8 8M46 28l8 8M54 28l-8 8M28 28l8 8M36 28l-8 8" stroke="#a4683f" stroke-width="1.4" />
+          {[[22, 50, '#e5534b'], [50, 22, '#3fb950'], [41, 14, '#e3b341'], [14, 41, '#4493f8']].map(([x, y, f], i) => <circle key={'p' + i} cx={x as number} cy={y as number} r="3.6" fill={f as string} stroke="#0006" />)}
+        </>
+      );
     case 'chip':
       return (
         <>

@@ -1,8 +1,8 @@
 import type { Category, GameMeta, IconSpec } from '../core/types';
 
-type Flags = { lan?: boolean; ai?: boolean; def?: number; tags?: string[] };
+type Flags = { lan?: boolean; ai?: boolean; def?: number; tags?: string[]; counts?: number[] };
 const G = (id: string, name: string, cat: Category, blurb: string, players: [number, number], icon: IconSpec, load: GameMeta['load'], f: Flags = {}): GameMeta => ({
-  id, name, cat, blurb, players, icon, load, lan: f.lan, ai: f.ai, defPlayers: f.def, tags: f.tags,
+  id, name, cat, blurb, players, icon, load, lan: f.lan, ai: f.ai, defPlayers: f.def, tags: f.tags, counts: f.counts,
 });
 
 /** Every game in OpenPlay. Code for each game loads only when it is opened. */
@@ -69,6 +69,16 @@ export const GAMES: GameMeta[] = [
   // ---------- traditional (India) ----------
   G('pallanguzhi', 'Pallanguzhi', 'traditional', 'South Indian sowing game with fourteen pits.', [2, 2], { m: 'pits', c: '#f0883e' }, () => import('./pallanguzhi'), { lan: true, ai: true, tags: ['mancala', 'tamil', 'aliguli mane'] }),
   G('bagh-chal', 'Bagh-Chal', 'traditional', 'Tigers hunt goats; goats trap tigers.', [2, 2], { m: 'cjk', t: '虎', c: '#e8892c' }, () => import('./bagh-chal'), { lan: true, ai: true, tags: ['tigers and goats', 'aadu puli attam', 'huli kuri'] }),
+  G('ludo', 'Ludo', 'traditional', 'Roll a six, race round the board, send rivals home.', [2, 4], { m: 'race' }, () => import('./ludo'), { lan: true, ai: true, def: 4, tags: ['pachisi', 'parcheesi', 'kids', 'dice'] }),
+  G('snakes-ladders', 'Snakes & Ladders', 'traditional', 'Climb the ladders, dodge the snakes — Moksha Patam.', [2, 6], { m: 'snakes' }, () => import('./snakes-ladders'), { lan: true, ai: true, def: 4, tags: ['moksha patam', 'paramapadam', 'kids', 'dice'] }),
+  G('pachisi', 'Pachisi', 'traditional', 'The royal cross-and-circle race game, in teams.', [2, 4], { m: 'cross' }, () => import('./pachisi'), { lan: true, ai: true, def: 4, counts: [2, 4], tags: ['chaupar', 'chausar', 'pagade', 'cowries'] }),
+  G('ashta-chamma', 'Ashta Chamma', 'traditional', 'Cowrie-shell race on a 5×5 board.', [2, 4], { m: 'grid5' }, () => import('./ashta-chamma'), { lan: true, ai: true, def: 4, tags: ['chowka bara', 'kavade', 'cowries'] }),
+  G('tambola', 'Tambola', 'traditional', 'Housie: claim lines and the full house first.', [1, 8], { m: 'bingo', c: '#3fb950' }, () => import('./tambola'), { lan: true, ai: true, def: 4, tags: ['housie', 'bingo', 'party'] }),
+  // ---------- dice ----------
+  G('yacht', 'Yacht', 'dice', 'Five dice, three rolls, thirteen boxes to fill.', [1, 6], { m: 'dice', c: '#e5534b' }, () => import('./yacht'), { lan: true, ai: true, def: 2, tags: ['yahtzee', 'poker dice'] }),
+  G('farkle', 'Farkle', 'dice', 'Push your luck: keep scoring dice or bank the points.', [1, 6], { m: 'dice', c: '#3fb950' }, () => import('./farkle'), { lan: true, ai: true, def: 2, tags: ['10000', 'zilch', 'push your luck'] }),
+  G('liars-dice', "Liar's Dice", 'dice', 'Bid on hidden dice — or call the bluff.', [2, 6], { m: 'dice', c: '#5a2330' }, () => import('./liars-dice'), { lan: true, ai: true, def: 4, tags: ['perudo', 'dudo', 'bluff'] }),
+  G('bingo', 'Bingo', 'dice', '75-ball bingo: lines, corners or blackout.', [1, 8], { m: 'bingo' }, () => import('./bingo'), { lan: true, ai: true, def: 4, tags: ['party'] }),
   // ---------- puzzle ----------
   G('mines', 'Mines', 'puzzle', 'Clear the field without touching a mine.', [1, 1], { m: 'mine' }, () => import('./mines'), { tags: ['windows', 'logic'] }),
   // ---------- arcade ----------
