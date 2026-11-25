@@ -408,3 +408,19 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .sa-level span { font-size: 12px; text-align: center; }
 .sa-level i { font-size: 11px; color: var(--mu); font-style: normal; text-transform: capitalize; }
 .sa-level:disabled { opacity: .4; cursor: default; }
+
+/* Mithai Match */
+.mm-map { width: min(760px, 100%); margin: 0 auto; padding: 10px 8px 24px; }
+.mm-title { text-align: center; font-size: 30px; font-weight: 800; letter-spacing: .16em; color: #ffb347; text-shadow: 0 0 18px #f0883e55, 3px 3px 0 #0d1117; margin: 4px 0 10px; }
+.mm-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.mm-level { font: inherit; color: var(--fg); background: var(--bg2); border: 1px solid var(--bd); border-radius: 12px; padding: 8px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mm-level b { font-size: 20px; color: #ffb347; }
+.mm-level .mm-goal { font-size: 11px; color: var(--mu); }
+.mm-level i { font-style: normal; display: flex; gap: 1px; }
+.mm-level em { font-style: normal; color: #484f58; font-size: 13px; }
+.mm-level em.on { color: #ffd54f; }
+.mm-level.on { border-color: #f0883e; box-shadow: 0 0 0 2px #f0883e55; }
+.mm-level:disabled { opacity: .4; cursor: default; }
+.mm-result { max-width: 420px; }
+.mm-stars { font-size: 44px; letter-spacing: 6px; color: #484f58; }
+.mm-stars .on { color: #ffd54f; text-shadow: 0 0 12px #ffd54f88; }
