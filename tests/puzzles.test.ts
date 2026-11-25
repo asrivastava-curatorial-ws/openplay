@@ -68,3 +68,46 @@ describe('magic squares and lights', () => {
     }
   });
 });
+
+import { PICTURES } from '../src/games/nonogram/pictures';
+import { cluesFor, lineSolve, givensFor, randomPicture } from '../src/kits/nonogram';
+describe('nonograms', () => {
+  test('built-in pictures are rectangular and solvable by line logic (few givens at most)', () => {
+    for (const p of PICTURES) {
+      const h = p.rows.length, w = p.rows[0].length;
+      expect(p.rows.every((r) => r.length === w)).toBe(true);
+      const sol = p.rows.join('').split('').map((ch) => (ch === '.' ? 0 : 1));
+      expect(p.rows.join('').split('').every((ch) => ch === '.' || p.colors[ch])).toBe(true);
+      const given = givensFor(sol, w, h, rng({ seed: 1 }).f), n = given.filter((g) => g >= 0).length;
+      const { rows, cols } = cluesFor(sol, w, h), res = lineSolve(w, h, rows, cols, given)!;
+      expect(res).toEqual(sol);
+      expect(n).toBeLessThanOrEqual(4);
+    }
+  });
+  test('generated pictures need no givens', () => {
+    for (const n of [5, 10, 15, 20]) for (let seed = 1; seed <= 4; seed++) {
+      const sol = randomPicture(n, n, rng({ seed }).f, 0.5), { rows, cols } = cluesFor(sol, n, n);
+      expect(lineSolve(n, n, rows, cols)).toEqual(sol);
+    }
+  });
+});
+
+import { makeKakuro, solveKakuro } from '../src/kits/kakuro';
+describe('kakuro', () => {
+  for (const [n, maxRun] of [[6, 4], [8, 5], [10, 6], [12, 7]]) for (const seed of SEEDS) {
+    test(`kakuro ${n}×${n} #${seed} has one answer`, () => {
+      const [p, ms] = timed(() => makeKakuro(n, maxRun, rng({ seed }).f));
+      for (const r of p.runs) {
+        expect(r.cells.length).toBeGreaterThanOrEqual(2);
+        expect(r.cells.length).toBeLessThanOrEqual(maxRun);
+        expect(new Set(r.cells.map((i) => p.sol[i])).size).toBe(r.cells.length);
+        expect(r.cells.reduce((a, i) => a + p.sol[i], 0)).toBe(r.sum);
+      }
+      const sols = solveKakuro(n, p.runs, p.given, 2, 5e6);
+      expect(sols.capped).toBeFalsy();
+      expect(sols.length).toBe(1);
+      expect(sols[0].filter((_, i) => p.white[i])).toEqual(p.sol.filter((_, i) => p.white[i]));
+      expect(ms).toBeLessThan(4000);
+    });
+  }
+});

@@ -507,6 +507,33 @@ function motif(s: IconSpec) {
         </>
       );
     }
+    case 'nono': {
+      const pic = ['..x..', '.xxx.', 'xxxxx', '.x.x.', '.x.x.'];
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="5" fill="#161b22" />
+          {['1', '3', '5', '1 1', '1 1'].map((t2, r) => <text key={'r' + r} x="23" y={30.5 + r * 5.6} text-anchor="end" font-size="4.4" font-weight="700" font-family={FONT_MONO} fill="#8b949e">{t2}</text>)}
+          {['1', '4', '3', '4', '1'].map((t2, q) => <text key={'q' + q} x={27.8 + q * 5.6} y="24" text-anchor="middle" font-size="4.4" font-weight="700" font-family={FONT_MONO} fill="#8b949e">{t2}</text>)}
+          {pic.map((row, r) => row.split('').map((ch, q) => <rect key={r * 5 + q} x={25.2 + q * 5.6} y={26.6 + r * 5.6} width="5" height="5" rx=".8" fill={ch === 'x' ? c : '#0d1117'} stroke="#30363d" stroke-width=".4" />))}
+        </>
+      );
+    }
+    case 'kakuro': {
+      const blk = [0, 1, 2, 3, 4, 8, 12, 15];
+      const sums: Record<number, [string, string]> = { 1: ['', '11'], 2: ['', '18'], 3: ['', '9'], 4: ['6', ''], 8: ['18', ''], 12: ['14', ''] };
+      return (
+        <>
+          {[...Array(16).keys()].map((i) => { const x = 10 + (i % 4) * 11, y = 10 + Math.floor(i / 4) * 11, b = blk.includes(i), sm = sums[i]; return (
+            <g key={i}>
+              <rect x={x} y={y} width="10.4" height="10.4" rx="1" fill={b ? '#21262d' : '#0d1117'} stroke="#30363d" stroke-width=".6" />
+              {b && sm && <path d={`M${x + .6} ${y + .6}L${x + 9.8} ${y + 9.8}`} stroke="#545d68" stroke-width=".6" />}
+              {b && sm && sm[0] && <text x={x + 7.4} y={y + 4.6} text-anchor="middle" font-size="3.6" font-weight="700" font-family={FONT_MONO} fill={c}>{sm[0]}</text>}
+              {b && sm && sm[1] && <text x={x + 3.2} y={y + 9.4} text-anchor="middle" font-size="3.6" font-weight="700" font-family={FONT_MONO} fill={c}>{sm[1]}</text>}
+            </g>); })}
+          {[[5, '1'], [6, '3'], [9, '2'], [10, '9'], [13, '8']].map(([i, d]) => <text key={'d' + i} x={15.2 + (+i % 4) * 11} y={18.4 + Math.floor(+i / 4) * 11} text-anchor="middle" font-size="7" font-weight="800" font-family={FONT_MONO} fill={c2}>{d}</text>)}
+        </>
+      );
+    }
     case 'cages': {
       // Killer Sudoku / Calcudoku: dashed cages with corner labels
       const labs = t.split('|');

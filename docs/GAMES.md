@@ -118,8 +118,8 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Mines | mines | inspired by Minesweeper | ✅ |
 | Sudoku | sudoku | generated, Easy–Expert, daily puzzle, import packs | ✅ |
 | Killer Sudoku | killer-sudoku | generated, Easy–Expert, daily | ✅ |
-| Kakuro | kakuro | generated, Easy–Expert, daily | ⏳ |
-| Nonogram | nonogram | generated (unique solution) + pictures from packs | ⏳ |
+| Kakuro | kakuro | generated, Easy–Expert, daily | ✅ |
+| Nonogram | nonogram | generated (unique solution) + pictures from packs | ✅ |
 | Calcudoku | calcudoku | arithmetic cages, Easy–Expert, daily | ✅ |
 | Futoshiki | futoshiki | inequality Latin squares, Easy–Expert, daily | ✅ |
 | Magic Square | magic-square | 3×3 to 6×6 | ✅ |
