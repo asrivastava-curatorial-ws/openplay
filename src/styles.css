@@ -540,3 +540,15 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .fs-kits { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .fs-kit { background: none; border: 2px solid transparent; border-radius: 8px; padding: 2px; cursor: pointer; } .fs-kit.on { border-color: #ffe066; }
 .fs-panel { min-width: min(380px, 92vw); } .fs-final { font-size: 20px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; } .fs-final b { font-size: 28px; color: #ffe066; }
+
+/* Shuttle Smash */
+.ss2-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 14px; font-size: 14px; }
+.ss2-score { font-size: 22px; } .ss2-score b { color: #ffe066; }
+.ss2-name { display: inline-flex; align-items: center; gap: 6px; }
+.ss2-serve { width: 8px; height: 8px; border-radius: 50%; background: #7ee787; display: inline-block; }
+.ss2-stage { position: relative; padding: 0 !important; overflow: hidden; }
+.ss2-canvas { width: 100%; height: 100%; }
+.ss2-pad { justify-content: space-between; align-items: center; }
+.ss2-group { display: flex; gap: 8px; }
+.ss2-pad .btn { min-width: 60px; min-height: 54px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) { .ss2-pad { display: none; } }

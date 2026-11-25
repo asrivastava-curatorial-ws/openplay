@@ -668,6 +668,16 @@ function motif(s: IconSpec) {
           <circle cx="29" cy="37" r="4.2" fill="#fff" /><circle cx="29" cy="37" r="1.5" fill="#1f2328" />
         </>
       );
+    case 'badminton':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#1b2338" />
+          <rect x="7" y="44" width="50" height="13" fill="#2f7d4a" /><rect x="31" y="30" width="2" height="14" fill="#e6edf3" />
+          <path d="M31 30h2" stroke="#fff" stroke-width="2" />
+          <g transform="translate(40 18) rotate(35)"><path d="M0 -3 L-9 -6 L-9 6 L0 3Z" fill="#fff" stroke="#8b949e" stroke-width=".8" /><circle cx="1" cy="0" r="3.2" fill="#f5f0e6" stroke="#b09060" stroke-width=".8" /></g>
+          <g transform="translate(19 30) rotate(-30)"><rect x="-1" y="0" width="2" height="12" fill="#30363d" /><ellipse cx="0" cy="-6" rx="5" ry="7" fill="rgba(255,255,255,.15)" stroke="#e3b341" stroke-width="1.6" /></g>
+        </>
+      );
     case 'business':
       return (
         <>

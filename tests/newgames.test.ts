@@ -305,3 +305,32 @@ describe('five-a-side', () => {
     expect(speed(90)).toBeGreaterThan(speed(2) + 100);
   });
 });
+
+import { HALF as BD_HALF, NET as BD_NET, fly as bdFly, newGame as bdNew, step as bdStep } from '../src/games/shuttle-smash/engine';
+describe('shuttle smash', () => {
+  const idle = { left: false, right: false, jump: false, power: false, touch: false };
+  it('the shuttle has strong drag: a hard hit slows to its falling speed', () => {
+    const r = bdFly(0, 2, 30, 0, (_x, _y, t) => t > 1.2);
+    expect(Math.hypot(r.vx, r.vy)).toBeLessThan(9);
+    expect(r.x).toBeLessThan(12);
+  });
+  it('two computer players finish a game to 11 with rallies and the right winner', () => {
+    const g = bdNew([false, false], 11, 1, 1, 5);
+    let points = 0;
+    while (g.phase !== 'over' && g.t < 900) { bdStep(g, 1 / 120, [idle, idle]); points += g.events.filter((e) => e === 'point').length; g.events.length = 0; }
+    expect(g.phase).toBe('over');
+    expect(g.games[g.winner]).toBe(1);
+    expect(points).toBeGreaterThanOrEqual(11);
+    expect(Math.abs(g.s.x)).toBeLessThan(BD_HALF + 3);
+    void BD_NET;
+  });
+  it('you serve and a rally starts; a swing at nothing misses', () => {
+    const g = bdNew([true, false], 21, 1, 1, 3);
+    bdStep(g, 1 / 120, [{ ...idle, power: true }, idle]);
+    expect(g.phase).toBe('rally');
+    expect(g.s.vx).toBeGreaterThan(0);
+    const rally = g.rally;
+    bdStep(g, 1 / 120, [idle, idle]); bdStep(g, 1 / 120, [{ ...idle, touch: true }, idle]);
+    expect(g.rally).toBe(rally); // the shuttle is already on its way across
+  });
+});
