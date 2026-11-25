@@ -444,3 +444,81 @@ describe('rapid run', () => {
     expect(straight.u).toBeGreaterThan(1);
   });
 });
+
+describe('updraft', () => {
+  it('builds three sites with a launch facing into the wind and a flat landing field', async () => {
+    const { SITES, terrain, height, slopeAt, N, CELL } = await import('../src/games/updraft/terrain');
+    for (const s of SITES) {
+      const T = terrain(s);
+      const up = (s.windFrom * Math.PI) / 180, ux = Math.sin(up), uy = -Math.cos(up);
+      expect(Math.cos(T.launch.hd) * ux + Math.sin(T.launch.hd) * uy).toBeGreaterThan(0.99);
+      expect(T.launch.z - height(T, T.launch.x + ux * 200, T.launch.y + uy * 200)).toBeGreaterThan(35);
+      expect(slopeAt(T, T.lz.x, T.lz.y)).toBeLessThan(0.05);
+      // the physics surface passes exactly through the mesh's corners
+      for (const [i, j] of [[10, 20], [200, 133], [384, 384]]) expect(height(T, i * CELL, j * CELL)).toBeCloseTo(T.h[j * N + i], 3);
+      for (const [x, y, r] of s.tasks.flatMap((t) => t.tps)) { expect(x).toBeGreaterThan(r); expect(y).toBeGreaterThan(r); expect(x).toBeLessThan(16000 - r); expect(y).toBeLessThan(16000 - r); }
+    }
+  });
+  it('glides about 8 to 1 in still air, faster and steeper on the bar', async () => {
+    const { newGame, step } = await import('../src/games/updraft/engine');
+    const run = (bar: number) => {
+      const g = newGame(2, 'xc', 0, 1, 3), me = g.pilots[0];
+      g.thermals = []; g.wind = { x: 0, y: 0, speed: 0, from: 0 }; g.phase = 'fly';
+      Object.assign(me, { state: 'fly', x: 8000, y: 12000, z: 4400, hd: 0, V: 10.4 });
+      for (let k = 0; k < 120 * 5; k++) step(g, 1 / 120, { turn: 0, brake: 0, bar, ears: false });
+      const x0 = me.x, z0 = me.z;
+      for (let k = 0; k < 120 * 20; k++) step(g, 1 / 120, { turn: 0, brake: 0, bar, ears: false });
+      return (me.x - x0) / (z0 - me.z - 0.26 * (g.clock * 0) );
+    };
+    const trim = run(0), fast = run(1);
+    expect(trim).toBeGreaterThan(6); expect(trim).toBeLessThan(9);
+    expect(fast).toBeLessThan(trim);
+  });
+  it('a flare softens the touchdown and holding the brakes too long stalls the wing', async () => {
+    const { newGame, step } = await import('../src/games/updraft/engine');
+    const land = (flare: number) => {
+      const g = newGame(1, 'spot', 0, 1, 5), me = g.pilots[0];
+      g.thermals = []; g.wind = { x: 0, y: 0, speed: 0, from: 0 };
+      for (let k = 0; k < 120 * 200 && me.state === 'fly'; k++) {
+        const agl = me.z - (g.T.h[0] * 0 + require_h(g, me));
+        step(g, 1 / 120, { turn: 0, brake: flare && agl < flare ? 1 : 0, bar: 0, ears: false });
+      }
+      return me.land!;
+    };
+    const require_h = (g: any, me: any) => { const { height } = terrainMod; return height(g.T, me.x, me.y); };
+    const terrainMod = await import('../src/games/updraft/terrain');
+    // no flare: you run in at full speed; a flare in the last couple of metres sets you down; flaring far
+    // too high stalls the wing and drops you in
+    const plain = land(0), timed = [0.5, 1, 1.5, 2].map(land), early = land(5);
+    expect(plain.hard).toBe(true);
+    for (const t of timed) { expect(t.hard).toBe(false); expect(t.gs).toBeLessThan(plain.gs - 2); }
+    expect(early.hard).toBe(true);
+    const g = newGame(2, 'xc', 0, 1, 3), me = g.pilots[0];
+    g.thermals = []; g.phase = 'fly'; Object.assign(me, { state: 'fly', x: 8000, y: 12000, z: 4000, hd: 0, V: 10.4 });
+    let stalled = false;
+    for (let k = 0; k < 120 * 4; k++) { step(g, 1 / 120, { turn: 0, brake: 1, bar: 0, ears: false }); if (me.stalled > 0) stalled = true; }
+    expect(stalled).toBe(true);
+  });
+  it('circling in a thermal climbs, and the AI field flies the task', async () => {
+    const { newGame, step, finish, ranking, core } = await import('../src/games/updraft/engine');
+    const g = newGame(2, 'xc', 0, 1, 9), me = g.pilots[0];
+    g.phase = 'fly';
+    const th = [...g.thermals].sort((a, b) => b.S - a.S)[0];
+    th.t0 = g.clock - th.grow - 20; th.life = 900; th.S = 5;
+    for (const p of g.pilots.slice(1)) p.state = 'landed';
+    step(g, 1 / 120, { turn: 0, brake: 0, bar: 0, ears: false });
+    const c = core(th, th.h0 + 600);
+    Object.assign(me, { state: 'fly', x: c.x + th.R * 0.35, y: c.y, z: th.h0 + 600, hd: Math.PI / 2, V: 10 });
+    const z0 = me.z;
+    for (let k = 0; k < 120 * 12; k++) step(g, 1 / 120, { turn: 0.55, brake: 0.2, bar: 0, ears: false });
+    expect(me.z - z0).toBeGreaterThan(100);
+    // an all-computer race on Bir's short task gets someone to goal
+    const r = newGame(2, 'race', 0, 2, 11);
+    r.pilots[0].ai = true; r.pilots[0].launchAt = 0; r.pilots[0].skill = 0.9; r.pilots[0].mc = 1.8;
+    for (let k = 0; k < 60 * 900 && r.pilots[0].state !== 'landed' && !r.pilots[0].goal; k++) { step(r, 1 / 60, { turn: 0, brake: 0, bar: 0, ears: false }); r.events.length = 0; }
+    finish(r);
+    const rank = ranking(r);
+    expect(rank[0].goal).toBeGreaterThan(0);
+    expect(r.pilots.every((p) => p.state === 'landed' || p.goal)).toBe(true);
+  });
+});

@@ -563,3 +563,31 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .hr-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 12px; }
 .hr-team { font-weight: 900; } .hr-score { font-size: 24px; font-weight: 900; color: #ffe066; } .hr-score i { font-style: normal; margin: 0 4px; color: var(--mut); }
 .hr-clock { color: var(--mut); } .hr-shot { min-width: 28px; text-align: center; background: #000; color: #ff7b72; border-radius: 4px; padding: 0 4px; font-weight: 900; } .hr-shot.low { animation: tt-blink .5s steps(2) infinite; }
+
+/* ---------- Updraft (paragliding) ---------- */
+.ud-hud { flex-wrap: wrap; row-gap: 2px; }
+.ud-hud i { font-style: normal; opacity: .6; margin-left: 2px; font-size: .85em; }
+.ud-vz { font-weight: 800; font-size: 1.2em; min-width: 5.4em; text-align: center; }
+.ud-stage { position: relative; padding: 0 !important; overflow: hidden; background: #0d1117; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ud-gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.ud-fog { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(244,247,250,.82), rgba(226,233,240,.97)); opacity: 0; pointer-events: none; z-index: 2; transition: opacity .2s; }
+.ud-tags { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.ud-tag { position: absolute; left: 0; top: 0; margin: -20px 0 0 -26px; padding: 1px 6px; font: 600 11px 'JetBrains Mono', monospace; border-left: 3px solid #fff; background: rgba(13,17,23,.6); color: #e6edf3; border-radius: 3px; white-space: nowrap; }
+.ud-load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(circle, #1b2a3f, #0d1117); color: #e6edf3; z-index: 6; font-family: 'JetBrains Mono', monospace; }
+.ud-load b { font-size: 26px; letter-spacing: 2px; } .ud-load span { color: #8b949e; }
+.ud-bar { width: min(320px, 70%); height: 8px; border-radius: 4px; background: #21262d; overflow: hidden; } .ud-bar i { display: block; height: 100%; background: linear-gradient(90deg, #1f6feb, #79c0ff); }
+.ud-wind { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 4; font: 600 11px 'JetBrains Mono', monospace; color: #c9d1d9; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.ud-nav { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(13,17,23,.55); padding: 3px 12px 3px 3px; border-radius: 30px; border: 1px solid #30363d; z-index: 4; pointer-events: none; }
+.ud-nav div { display: flex; flex-direction: column; font: 500 11px 'JetBrains Mono', monospace; color: #c9d1d9; line-height: 1.35; text-align: left; }
+.ud-nav b { color: #ffd33d; font-size: 13px; }
+.ud-vario { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 190px; background: rgba(13,17,23,.55); border: 1px solid #30363d; border-radius: 7px; z-index: 4; pointer-events: none; }
+.ud-vario i { position: absolute; left: 2px; right: 2px; border-radius: 4px; transition: height .1s; }
+.ud-vario em { position: absolute; right: 18px; top: 0; font: 500 10px 'JetBrains Mono', monospace; font-style: normal; color: #8b949e; }
+.ud-vario em:nth-of-type(3) { top: auto; }
+.ud-base { position: absolute; right: 10px; bottom: 10px; font: 600 11px 'JetBrains Mono', monospace; color: #c9d1d9; background: rgba(13,17,23,.55); padding: 2px 8px; border-radius: 4px; z-index: 4; pointer-events: none; }
+.ud-warn { position: absolute; top: 32%; left: 50%; transform: translateX(-50%); color: #ff7b72; font: 900 clamp(18px, 4vw, 28px) 'JetBrains Mono', monospace; text-shadow: 0 2px 0 #000; animation: tt-blink .5s steps(2) infinite; z-index: 5; pointer-events: none; }
+.ud-msg { top: 76px; font-size: clamp(16px, 3.4vw, 26px); z-index: 5; text-align: center; }
+.ud-tip { position: absolute; bottom: 16%; left: 50%; transform: translateX(-50%); background: rgba(13,17,23,.72); color: #e6edf3; padding: 8px 14px; border-radius: 6px; font: 500 14px 'JetBrains Mono', monospace; z-index: 5; pointer-events: none; white-space: nowrap; }
+.ud-map { position: absolute; left: 10px; bottom: 10px; width: 170px; height: 170px; border: 1px solid #30363d; border-radius: 6px; opacity: .92; z-index: 4; cursor: pointer; }
+@media (max-width: 640px) { .ud-map { width: 120px; height: 120px; } .ud-vario { height: 140px; } }
+.ud-pad .tt-group .btn.ghost { min-width: 48px; font-size: 12px; }

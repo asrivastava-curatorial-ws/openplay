@@ -107,6 +107,16 @@ export const sfx: Sfx = {
   },
 };
 
+/** a short beep at any pitch (the paragliding vario uses it) */
+export function beep(freq: number, dur = 0.08, vol = 0.12) {
+  const st = settings.get();
+  if (!st.sound) return;
+  const c = ac();
+  if (!c || !master) return;
+  master.gain.value = st.volume;
+  tone(c, freq, dur, 'sine', vol);
+}
+
 /** a continuous engine note for racing games; set(rate) with rate 0..1.3 follows the speed */
 export interface LoopSound { set(rate: number, vol?: number): void; stop(): void }
 export function engineLoop(): LoopSound {

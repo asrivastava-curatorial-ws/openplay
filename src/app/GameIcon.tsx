@@ -717,6 +717,17 @@ function motif(s: IconSpec) {
           <g transform="translate(31 34) rotate(18)"><path d="M0 -10 Q3 0 0 10 Q-3 0 0 -10Z" fill="#e5534b" /><path d="M-9 -2 L9 2" stroke="#30363d" stroke-width="1.4" /><ellipse cx="-9" cy="-2" rx="1.4" ry="2.6" fill="#e3b341" /><ellipse cx="9" cy="2" rx="1.4" ry="2.6" fill="#e3b341" /><circle cx="0" cy="0" r="2" fill="#ffd33d" /></g>
         </>
       );
+    case 'para':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#3d7cc9" />
+          <path d="M7 46 L18 33 L26 39 L38 24 L48 34 L57 28 V57 H7Z" fill="#2f5a3a" /><path d="M38 24 L42 29 L35 29Z" fill="#f0f6fc" />
+          <ellipse cx="44" cy="15" rx="8" ry="3.4" fill="#fff" opacity=".9" /><ellipse cx="38" cy="16" rx="5" ry="2.6" fill="#fff" opacity=".9" />
+          <path d="M15 22 Q27 12 39 22 L37 24 Q27 16 17 24Z" fill="#f0883e" /><path d="M21 17.5 Q27 15 33 17.5" stroke="#fff" stroke-width="1.2" fill="none" />
+          <path d="M17 24 L27 35 M37 24 L27 35 M22 20 L27 35 M32 20 L27 35" stroke="#0d1117" stroke-width=".6" opacity=".7" />
+          <circle cx="27" cy="36" r="1.8" fill="#0d1117" />
+        </>
+      );
     case 'business':
       return (
         <>
