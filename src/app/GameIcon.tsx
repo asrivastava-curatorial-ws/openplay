@@ -809,6 +809,18 @@ function motif(s: IconSpec) {
           <circle cx="18" cy="46" r="3.4" fill="#c68a5e" /><path d="M14.6 45.6 Q18 40.6 21.4 45.6 Z" fill="#f08a24" />
         </>
       );
+    case 'traffic':
+      return (
+        <>
+          <rect x="6" y="6" width="52" height="52" rx="7" fill="#c9b99a" />
+          <rect x="10" y="10" width="44" height="44" rx="4" fill="#3b3f45" />
+          <rect x="50" y="25" width="8" height="14" fill="#3b3f45" />
+          <rect x="12" y="12" width="7" height="20" rx="3" fill="#2e86de" /><rect x="21" y="12" width="21" height="7" rx="3" fill="#d7263d" />
+          <rect x="43" y="12" width="7" height="27" rx="3" fill="#e67e22" /><rect x="12" y="41" width="21" height="7" rx="3" fill="#1b998b" />
+          <rect x="35" y="41" width="7" height="12" rx="3" fill="#8e44ad" />
+          <path d="M21 27.5 Q20 32 21 36.5 L35 36.5 Q40 32 35 27.5 Z" fill="#f5c518" stroke="#2b2b2b" stroke-width="1" /><rect x="22" y="28.5" width="7" height="7" rx="2" fill="#232323" />
+        </>
+      );
     case 'godown':
       return (
         <>

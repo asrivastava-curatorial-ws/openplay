@@ -1072,3 +1072,30 @@ describe('senapati', () => {
     }
   });
 });
+
+describe('traffic jam', () => {
+  it('every car park can be cleared in exactly its recorded fewest moves', async () => {
+    const { LEVELS } = await import('../src/games/traffic-jam/levels');
+    const { parse, solve, occupancy, range } = await import('../src/games/traffic-jam/engine');
+    expect(LEVELS.length).toBe(40);
+    for (const [i, L] of LEVELS.entries()) {
+      const cars = parse(L.board);
+      expect(cars[0].id).toBe('A'); expect(cars[0].h).toBe(true); expect(cars[0].y).toBe(2);
+      expect([...occupancy(cars)].filter((c) => c >= 0).length).toBe([...L.board].filter((c) => c !== 'o').length);
+      expect(solve(cars)?.moves, `level ${i + 1}`).toBe(L.moves);
+      if (i > 0) expect(L.moves).toBeGreaterThanOrEqual(LEVELS[i - 1].moves);
+    }
+    // a car only slides as far as the next car in its lane
+    const cars = parse('BBoooo' + 'oooooo' + 'AAoCoo' + 'oooCoo' + 'oooooo' + 'oooooo');
+    expect(range(cars, 0)).toEqual([0, 1]);
+  });
+  it('following the hints gets out in the fewest moves', async () => {
+    const { LEVELS } = await import('../src/games/traffic-jam/levels');
+    const { parse, solve, solved, moveCar } = await import('../src/games/traffic-jam/engine');
+    for (const i of [0, 12, 25]) {
+      let cars = parse(LEVELS[i].board), n = 0;
+      while (!solved(cars) && n < 100) { const r = solve(cars)!; cars = moveCar(cars, r.first![0], r.first![1]); n++; }
+      expect(n).toBe(LEVELS[i].moves);
+    }
+  });
+});
