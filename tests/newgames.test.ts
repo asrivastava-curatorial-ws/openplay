@@ -1166,3 +1166,17 @@ describe('gulal', () => {
     for (const n of [10, 14]) { const bd = make(n, 6, 3), p = par(bd); expect(p).toBeGreaterThan(5); expect(p).toBeLessThan(n * 3); }
   });
 });
+
+describe('dot link', () => {
+  it('cuts a path through every square into pairs whose answer fills the board', async () => {
+    const { make, check, near } = await import('../src/games/dot-link/engine');
+    for (const n of [5, 7, 9, 11]) for (const seed of [1, 2]) {
+      const p = make(n, seed);
+      const cells = p.answer.flat();
+      expect(new Set(cells).size).toBe(n * n);
+      for (const l of p.answer) { expect(l.length).toBeGreaterThanOrEqual(3); for (let i = 1; i < l.length; i++) expect(near(n, l[i - 1], l[i])).toBe(true); expect(near(n, l[0], l[l.length - 1])).toBe(false); }
+      expect(check(p, new Map(p.answer.map((l, c) => [c, l]))).solved).toBe(true);
+      expect(check(p, new Map(p.answer.slice(1).map((l, c) => [c + 1, l]))).solved).toBe(false);
+    }
+  });
+});

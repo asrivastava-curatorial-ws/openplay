@@ -861,6 +861,16 @@ function motif(s: IconSpec) {
         </>
       );
     }
+    case 'dotlink':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#0d1117" stroke="#30363d" />
+          <path d="M15 15 V31 H31" fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M49 15 H39 V40 H49 V49" fill="none" stroke="#4c8dff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M15 40 V49 H31" fill="none" stroke="#3fb950" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          {[[15, 15, '#e5534b'], [31, 31, '#e5534b'], [49, 15, '#4c8dff'], [49, 49, '#4c8dff'], [15, 40, '#3fb950'], [31, 49, '#3fb950'], [23, 23, '#f5c518']].map(([x, y, c], i) => i < 6 ? <circle key={i} cx={x as number} cy={y as number} r="5" fill={c as string} /> : null)}
+        </>
+      );
     case 'godown':
       return (
         <>
