@@ -424,3 +424,12 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .mm-result { max-width: 420px; }
 .mm-stars { font-size: 44px; letter-spacing: 6px; color: #484f58; }
 .mm-stars .on { color: #ffd54f; text-shadow: 0 0 12px #ffd54f88; }
+
+/* WiFi status */
+.net-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 10px; font-size: 12px; border-bottom: 1px solid var(--bd); background: var(--bg2); }
+.net-strip span.on i, .net-strip span.off i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.net-strip span.on i { background: #3fb950; box-shadow: 0 0 6px #3fb95088; }
+.net-strip span.off { color: #ff7b72; }
+.net-strip span.off i { background: #f85149; animation: net-blink 1s infinite; }
+@keyframes net-blink { 50% { opacity: .3; } }
+.net-banner { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 20; background: rgba(13,17,23,.92); border: 1px solid #d29922; color: #e3b341; border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 14px; }

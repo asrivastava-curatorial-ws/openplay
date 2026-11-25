@@ -128,6 +128,12 @@ export class LanHost {
     return `http://${addr}:${this.port}/#/remote?room=${this.room}`;
   }
 
+  /** the WiFi players and whether each is connected right now (for the host's game screen) */
+  wifiSeats() {
+    return this.seats.map((s, seat) => ({ seat, name: s.name, remote: s.kind === 'remote' })).filter((x) => x.remote)
+      .map((x) => ({ ...x, online: [...this.peers.values()].some((p) => p.seat === x.seat && p.online) }));
+  }
+
   openSeats() { return this.seats.filter((s) => s.kind === 'remote' && s.client == null).length; }
 
   private send(client: number, m: any) {
@@ -162,7 +168,7 @@ export class LanHost {
         p.online = false;
         if (!this.session && p.seat >= 0) { this.seats[p.seat].client = undefined; this.seats[p.seat].name = 'WiFi player'; p.seat = -1; this.peers.delete(e.client); }
       }
-      this.pushLobby();
+      this.pushLobby(); this.emit();
       return;
     }
     let m: any;
@@ -186,7 +192,7 @@ export class LanHost {
           this.seats[p.seat].client = id;
           this.send(id, { t: 'welcome', token: p.token, seat: p.seat });
           if (this.session) { this.session.seats[p.seat].client = id; this.sendStart(id); this.sendState(id); }
-          this.pushLobby();
+          this.pushLobby(); this.emit();
           return;
         }
       }
@@ -217,7 +223,7 @@ export class LanHost {
     this.seats = seats;
     const s = new Session({ meta: this.meta, game: this.game, players: this.players, seed: newSeed(), options: this.options, seats });
     this.session = s;
-    s.net = { changed: () => this.broadcastState(), stop: () => this.stop() } as any;
+    s.net = { changed: () => this.broadcastState(), stop: () => this.stop(), host: this };
     for (const [cid, p] of this.peers) if (p.online && p.seat >= 0) this.sendStart(cid);
     this.emit();
     return s;

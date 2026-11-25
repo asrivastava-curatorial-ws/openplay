@@ -17,6 +17,8 @@ export interface NetHook {
   /** called after every state change so the host can push fresh views to WiFi players */
   changed(s: Session): void;
   stop?(): void;
+  /** the WiFi host, when this game is being hosted */
+  host?: unknown;
 }
 
 /** Runs one turn-based game: validates actions, drives computer seats, keeps undo history. */

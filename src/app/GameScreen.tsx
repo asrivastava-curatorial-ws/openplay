@@ -12,6 +12,21 @@ import { GameIcon } from './GameIcon';
 import { Modal, RulesText } from './Rules';
 import { go } from './nav';
 import { HostLobby } from '../net/HostLobby';
+import { LanHost } from '../net/lan';
+
+/** for a game hosted over WiFi: who is connected right now */
+function WifiStrip({ host }: { host: LanHost }) {
+  const [, bump] = useState(0);
+  useEffect(() => host.onChange(() => bump((n) => n + 1)), [host]);
+  const seats = host.wifiSeats();
+  if (!seats.length) return null;
+  return (
+    <div class="net-strip" aria-label="WiFi players">
+      <span class="muted">WiFi</span>
+      {seats.map((x) => <span key={x.seat} class={x.online ? 'on' : 'off'} title={x.online ? 'Connected' : 'Disconnected — their seat is kept while they reconnect'}><i />{x.name}{x.online ? '' : ' · reconnecting'}</span>)}
+    </div>
+  );
+}
 
 export const BOT_NAMES = ['Asha', 'Ravi', 'Meera', 'Kabir', 'Zoya', 'Arjun', 'Isha', 'Dev'];
 const LEVELS = ['', 'Easy', 'Medium', 'Hard'];
@@ -291,6 +306,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
         {!sess.hasRemote() && <button class="btn hide-sm" onClick={() => startLocal({ players: sess.players, seats: sess.seats, options: sess.options })}>New</button>}
         <button class="btn icon" onClick={() => setRules(true)} aria-label="How to play">?</button>
       </div>
+      {sess.net?.host instanceof LanHost && <WifiStrip host={sess.net.host} />}
       <div class="stage" ref={stageRef}>
         {scene && <SceneView scene={scene} legal={legal} interactive={!curtain && legal.length > 0} onAction={(a) => sess.act(viewer, a)} hint={hint} />}
         {sceneErr && <div class="empty">Display error: {sceneErr}</div>}

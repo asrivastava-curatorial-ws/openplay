@@ -10,7 +10,7 @@ import { isTauri } from '../core/util';
 import { PCOL } from '../core/scene';
 import { Modal, RulesText } from '../app/Rules';
 
-type Phase = 'form' | 'connecting' | 'lobby' | 'game' | 'error' | 'ended';
+type Phase = 'form' | 'connecting' | 'lobby' | 'game' | 'reconnecting' | 'error' | 'ended';
 
 export function RemoteClient() {
   const st = useStore(settings);
@@ -30,6 +30,7 @@ export function RemoteClient() {
   const client = useRef<ClientTransport | null>(null);
   const phaseRef = useRef<Phase>('form');
   const lastSeq = useRef(-1);
+  const tries = useRef(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const setP = (p: Phase) => { phaseRef.current = p; setPhase(p); };
 
@@ -77,23 +78,37 @@ export function RemoteClient() {
     }
   };
 
-  const connect = async () => {
+  /** a dropped connection during a game is retried for about half a minute; the host keeps the seat */
+  const retry = () => {
+    if (tries.current >= 12) { setMsg('Connection to the host was lost.'); setP('error'); return; }
+    tries.current++;
+    if (phaseRef.current !== 'reconnecting') setP('reconnecting');
+    setMsg(`Connection lost — reconnecting (${tries.current})…`);
+    setTimeout(() => { if (phaseRef.current === 'reconnecting') connect(true); }, 2500);
+  };
+  const connect = async (again = false) => {
     if (!/^\d{4}$/.test(room) || !name.trim()) return;
     try { localStorage.setItem('openplay:remote-name', name.trim()); } catch { /* ignore */ }
-    client.current?.close();
+    const old = client.current;
     const c = makeClient();
     client.current = c;
+    old?.close();
     c.on((e) => {
-      if (e.kind === 'msg') { try { handle(JSON.parse(e.data!)); } catch { /* ignore */ } }
-      if (e.kind === 'close' && phaseRef.current !== 'ended' && phaseRef.current !== 'error') { setMsg('Connection to the host was lost.'); setP('error'); }
+      if (client.current !== c) return;
+      if (e.kind === 'msg') { tries.current = 0; try { handle(JSON.parse(e.data!)); } catch { /* ignore */ } }
+      if (e.kind === 'close' && phaseRef.current !== 'ended' && phaseRef.current !== 'error') {
+        if (['game', 'lobby', 'reconnecting'].includes(phaseRef.current)) retry();
+        else { setMsg('Connection to the host was lost.'); setP('error'); }
+      }
     });
-    setP('connecting');
+    if (!again) setP('connecting');
     try {
       await c.connect(url);
       let token = '';
       try { token = sessionStorage.getItem(tokenKey()) || ''; } catch { /* ignore */ }
       c.send({ t: 'hello', room, name: name.trim(), token });
     } catch (e: any) {
+      if (again && client.current === c) { retry(); return; }
       setMsg(e?.message || 'Could not reach the host.');
       setP('error');
     }
@@ -115,7 +130,7 @@ export function RemoteClient() {
 
   const leave = () => { client.current?.close(); setP('ended'); if (isTauri()) go('/'); };
 
-  if (phase === 'game' && game && state) {
+  if ((phase === 'game' || phase === 'reconnecting') && game && state) {
     let scene, err = '';
     try {
       scene = game.scene(state.view, { seat: state.seat, legal: state.legal, names: state.names, portrait, players: state.players, local: state.local, settings: st, acting: state.acting });
@@ -132,7 +147,8 @@ export function RemoteClient() {
           <button class="btn icon" onClick={() => setRules(true)} aria-label="How to play">?</button>
         </div>
         <div class="stage" ref={stageRef}>
-          {scene && <SceneView scene={scene} legal={state.legal} interactive={mine && !r} onAction={(a) => client.current?.send({ t: 'act', seat: state.seat, a })} />}
+          {phase === 'reconnecting' && <div class="net-banner">{msg}</div>}
+          {scene && <SceneView scene={scene} legal={state.legal} interactive={mine && !r && phase === 'game'} onAction={(a) => client.current?.send({ t: 'act', seat: state.seat, a })} />}
           {err && <div class="empty">{err}</div>}
           {r && (
             <div class="overlay" style={{ pointerEvents: 'none' }}>
@@ -163,7 +179,7 @@ export function RemoteClient() {
         <div class="box">
           <div class="field"><label>Your name</label><input type="text" maxLength={14} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} /></div>
           <div class="field"><label>Room code</label><input type="text" inputMode="numeric" maxLength={4} value={room} onInput={(e) => setRoom((e.target as HTMLInputElement).value.replace(/\D/g, ''))} style={{ width: '110px', letterSpacing: '.2em' }} /></div>
-          <button class="btn primary big" disabled={!name.trim() || room.length !== 4} onClick={connect}>Join game</button>
+          <button class="btn primary big" disabled={!name.trim() || room.length !== 4} onClick={() => { tries.current = 0; connect(); }}>Join game</button>
         </div>
       )}
       {phase === 'connecting' && <div class="box">Connecting…</div>}
@@ -190,7 +206,7 @@ export function RemoteClient() {
         <div class="box">
           <p>{msg}</p>
           <div class="row">
-            <button class="btn primary" onClick={connect}>Rejoin</button>
+            <button class="btn primary" onClick={() => { tries.current = 0; connect(); }}>Rejoin</button>
             <button class="btn" onClick={() => setP('form')}>Change name or code</button>
           </div>
         </div>
