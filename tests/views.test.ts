@@ -121,4 +121,19 @@ describe('views draw cleanly', () => {
     }
     expect(bad.slice(0, 3)).toEqual([]);
   });
+  it('sun temple', async () => {
+    const { LEVELS, newGame, step, fire, swap, aimAt, at } = await import('../src/games/sun-temple/engine');
+    const { View } = await import('../src/games/sun-temple/view');
+    for (let i = 0; i < LEVELS.length; i++) for (const [w, h] of [[1280, 720], [430, 860]]) {
+      const g = newGame(i % 3, 3, i), v = new View();
+      for (let f = 0; f < 900; f++) {
+        if (g.phase === 'play' && f % 9 === 0 && g.balls.length) { const b = g.balls[(f * 7) % g.balls.length], [x, y] = at(g.track, b.s); aimAt(g, x, y); fire(g); }
+        if (f % 61 === 0) swap(g);
+        if (f === 300 && g.balls[2]) g.balls[2].power = (['slow', 'reverse', 'bomb'] as const)[i % 3];
+        step(g, 1 / 60); v.draw(shared, w, h, g, f / 60); g.events.length = 0;
+      }
+      g.phase = 'lose'; g.phaseT = 0; for (let f = 0; f < 60; f++) { step(g, 1 / 60); v.draw(shared, w, h, g, f / 60); }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
 });

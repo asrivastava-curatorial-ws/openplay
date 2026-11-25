@@ -784,6 +784,16 @@ function motif(s: IconSpec) {
           <circle cx="45.2" cy="25" r="3.2" fill="#16161a" /><circle cx="43.8" cy="24.2" r="0.8" fill="#fff" />
         </>
       );
+    case 'marbles':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#c28a55" />
+          <path d="M13 50 C13 20 51 20 51 36 C51 48 30 50 30 38" fill="none" stroke="#5c3d22" stroke-width="8" stroke-linecap="round" />
+          {[['#e5534b', 13, 46], ['#e5534b', 14, 36], ['#4c8dff', 18, 27], ['#3fb950', 26, 22], ['#3fb950', 35, 21], ['#f2c94c', 44, 25], ['#4c8dff', 50, 32]].map(([c, x, y], i) => <circle key={i} cx={x as number} cy={y as number} r="3.6" fill={c as string} />)}
+          <circle cx="32" cy="40" r="7" fill="#7d5a3a" /><circle cx="32" cy="40" r="5" fill="#5e4027" />
+          <path d="M32 33.5 V46.5 M25.5 40 H38.5 M27.4 35.4 L36.6 44.6 M36.6 35.4 L27.4 44.6" stroke="#b88c5c" stroke-width="1" /><circle cx="32" cy="40" r="1.6" fill="#c99a66" />
+        </>
+      );
     case 'business':
       return (
         <>

@@ -849,3 +849,41 @@ describe('gulel', () => {
     expect(g.phase).toBe('lost');
   });
 });
+
+describe('sun temple', () => {
+  it('lays every track out without it crossing itself, and ends it in sight', async () => {
+    const { TRACKS, at, D, W, H } = await import('../src/games/sun-temple/engine');
+    for (const T of TRACKS) {
+      const step = D / 3, n = Math.floor(T.total / step), pts = Array.from({ length: n }, (_, i) => at(T, i * step));
+      for (let i = 0; i < n; i++) for (let j = i + Math.ceil((3 * D) / step); j < n; j++) expect(Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]), `${T.name} at ${i}/${j}`).toBeGreaterThan(D + 2);
+      const e = at(T, T.total);
+      expect(e[0] > 0 && e[0] < W && e[1] > 0 && e[1] < H, T.name).toBe(true);
+      // the wheel is clear of the channel
+      for (const p of pts) expect(Math.hypot(p[0] - T.shooter[0], p[1] - T.shooter[1]), T.name).toBeGreaterThan(44 + D / 2);
+    }
+  });
+  it('removes three of a colour, and closes a matching gap for a combo', async () => {
+    const { newGame, step, D } = await import('../src/games/sun-temple/engine');
+    const g = newGame(1, 3, 0);
+    g.phase = 'play'; g.spawned = g.quota; g.rush = 0;
+    // red red | gap | blue blue blue? no: a combo set up by hand — front: R R, then B B, then R
+    const mk = (s: number, c: number) => ({ id: s, s, c, power: null, shown: s, born: 0, fly: 1, fx: 0, fy: 0 });
+    g.balls = [mk(900, 0), mk(900 - D, 0), mk(900 - 2 * D, 1), mk(900 - 3 * D, 1), mk(900 - 4 * D, 0)];
+    // a blue shot into the blue pair makes three and opens the gap between the reds, which then pulls shut
+    const [hx, hy, ang] = (await import('../src/games/sun-temple/engine')).at(g.track, 900 - 3 * D), nx = -Math.sin(ang), ny = Math.cos(ang);
+    g.shots.push({ x: hx + nx * 60, y: hy + ny * 60, vx: -nx * 400, vy: -ny * 400, c: 1, power: null });
+    const score0 = g.score;
+    for (let k = 0; k < 240 && g.balls.length; k++) step(g, 1 / 120);
+    expect(g.score).toBeGreaterThan(score0);
+    expect(g.balls.length).toBe(0); // the three reds met and went as a combo
+  });
+  it('loses a wheel when the chain reaches the sanctum', async () => {
+    const { newGame, step } = await import('../src/games/sun-temple/engine');
+    const g = newGame(1, 4, 0), lives = g.lives;
+    let lost = false;
+    for (let k = 0; k < 120 * 200 && !lost; k++) { step(g, 1 / 120); if (g.events.includes('lose')) lost = true; g.events.length = 0; }
+    expect(lost).toBe(true);
+    for (let k = 0; k < 120 * 3; k++) step(g, 1 / 120);
+    expect(g.lives).toBe(lives - 1);
+  });
+});

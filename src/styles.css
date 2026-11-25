@@ -726,3 +726,16 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .gl-lv.locked { opacity: .35; cursor: default; }
 .gl-ammo-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
 .gl-ammo-list > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; } .gl-ammo-list span { color: var(--mut); text-align: center; }
+
+/* Sun Temple */
+.stp-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
+.stp-hud .stp-lv { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1; }
+@media (max-width: 600px) { .stp-hud { gap: 6px; } .stp-hud .stp-lv { font-size: 12px; } .stp-bar { width: 52px !important; } .stp-score i { display: none; } .stp-lives { font-size: 12px; letter-spacing: 0; } }
+.stp-lv { font-weight: 800; }
+.stp-bar { width: 110px; height: 9px; border-radius: 5px; background: #30363d; overflow: hidden; display: inline-block; } .stp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d4a017, #ffd43b); }
+.stp-lives { color: #c99a66; letter-spacing: 2px; font-size: 15px; }
+.stp-score { font-weight: 900; color: #ffd43b; font-size: 16px; } .stp-score i { font-style: normal; color: var(--mut); font-size: 12px; font-weight: 500; }
+.stp-stage { position: relative; padding: 0 !important; overflow: hidden; background: #2b1a0e; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.stp-canvas { width: 100%; height: 100%; display: block; }
+.stp-title { color: #d4a017; } .stp-title span { color: #fff; }
+.stp-track canvas { width: 100%; height: auto; border-radius: 8px; }
