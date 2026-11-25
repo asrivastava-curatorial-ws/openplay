@@ -274,6 +274,51 @@ function motif(s: IconSpec) {
           <circle cx="32" cy="33" r="7" fill={c} opacity=".75" />
         </>
       );
+    case 'morris': {
+      const sq = (k: number) => <rect key={k} x={12 + k * 7} y={12 + k * 7} width={40 - k * 14} height={40 - k * 14} fill="none" stroke="#e8c99a" stroke-width="2" />;
+      const rings = t === '3' ? 0 : t === '6' ? 2 : 3;
+      if (!rings) return (
+        <>
+          <path d="M14 14H50V50H14ZM32 14V50M14 32H50M14 14L50 50M50 14L14 50" stroke="#e8c99a" stroke-width="2" fill="none" />
+          <circle cx="14" cy="14" r="5" fill="#111" stroke="#888" /><circle cx="32" cy="32" r="5" fill="#f2f2ee" /><circle cx="50" cy="50" r="5" fill="#111" stroke="#888" /><circle cx="50" cy="14" r="5" fill="#f2f2ee" />
+        </>
+      );
+      return (
+        <>
+          {Array.from({ length: rings }, (_, k) => sq(k))}
+          <path d={`M32 12V${12 + (rings - 1) * 7}M32 52V${52 - (rings - 1) * 7}M12 32H${12 + (rings - 1) * 7}M52 32H${52 - (rings - 1) * 7}`} stroke="#e8c99a" stroke-width="2" />
+          {t === '12' && <path d="M12 12L26 26M52 12L38 26M12 52L26 38M52 52L38 38" stroke="#e8c99a" stroke-width="2" />}
+          <circle cx="12" cy="12" r="5" fill="#111" stroke="#888" /><circle cx="32" cy="12" r="5" fill="#111" stroke="#888" /><circle cx="52" cy="32" r="5" fill="#f2f2ee" /><circle cx="19" cy="45" r="5" fill="#f2f2ee" />
+        </>
+      );
+    }
+    case 'twist':
+      return (
+        <>
+          {[[11, 11], [33, 11], [11, 33], [33, 33]].map(([x, y], i) => <rect key={i} x={x} y={y} width="20" height="20" rx="4" fill="#8e2a25" />)}
+          {[[17, 17, '#111'], [27, 17, '#eee'], [39, 27, '#111'], [17, 39, '#eee'], [27, 49, '#111'], [49, 39, '#eee']].map(([x, y, f], i) => <circle key={i} cx={x as number} cy={y as number} r="3.6" fill={f as string} />)}
+          <path d="M44 6a10 10 0 0 1 12 12" stroke="#e6edf3" stroke-width="2" fill="none" /><path d="M56 18l1-6-6 2" fill="#e6edf3" />
+        </>
+      );
+    case 'dots':
+      return (
+        <>
+          {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((q) => <circle key={r * 4 + q} cx={14 + q * 12} cy={14 + r * 12} r="2.6" fill="#e6edf3" />))}
+          <rect x="14" y="14" width="12" height="12" fill="#e5534b" opacity=".6" /><rect x="38" y="26" width="12" height="12" fill="#4493f8" opacity=".6" />
+          <path d="M14 14H26V26H14ZM38 26H50V38H38ZM26 38H38" stroke="#e6edf3" stroke-width="2" fill="none" />
+        </>
+      );
+    case 'hexboard':
+      return (
+        <>
+          {[0, 1, 2].map((r) => [0, 1, 2].map((q) => {
+            const x = 18 + q * 11 + r * 5.5, y = 20 + r * 9.5;
+            const f = (r === 1 && q === 1) || (r === 0 && q === 1) ? '#e5534b' : (r === 2 && q === 0) || (r === 1 && q === 2) ? '#4493f8' : '#e9dcc0';
+            return <polygon key={r * 3 + q} points={Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 3 * k + Math.PI / 6; return `${x + Math.cos(a) * 6},${y + Math.sin(a) * 6}`; }).join(' ')} fill={f} stroke="#0d1117" stroke-width="1" />;
+          }))}
+          <path d="M12 10H50" stroke="#e5534b" stroke-width="3" /><path d="M10 14L22 46" stroke="#4493f8" stroke-width="3" />
+        </>
+      );
     case 'chip':
       return (
         <>

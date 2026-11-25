@@ -135,6 +135,11 @@ function shape(it: Item, nx0: boolean, sl: boolean, hn: boolean) {
         <>
           <polygon points={pts} fill={it.fill ?? 'none'} stroke={it.stroke} stroke-width={it.sw ?? (it.stroke ? 2 : 0)} stroke-linejoin="round" />
           {on && <polygon points={pts} fill={ring} fill-opacity={0.3} stroke={ring} stroke-width={4} stroke-linejoin="round" />}
+          {nx && hlMode === 'dot' && !sl && (() => {
+            const xs = it.pts.filter((_, i) => i % 2 === 0), ys = it.pts.filter((_, i) => i % 2 === 1);
+            const cx = xs.reduce((a, b) => a + b, 0) / xs.length, cy = ys.reduce((a, b) => a + b, 0) / ys.length;
+            return dotMark(cx, cy, Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), !!it.occ, C.accent);
+          })()}
         </>
       );
     }

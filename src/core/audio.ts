@@ -3,7 +3,7 @@ import { settings } from './store';
 /** All sounds are synthesised with WebAudio — no audio files are shipped. */
 export type SfxName =
   | 'click' | 'move' | 'card' | 'deal' | 'flip' | 'win' | 'lose' | 'error'
-  | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn';
+  | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn' | 'place';
 
 export interface Sfx {
   play(n: SfxName, vol?: number): void;
@@ -92,6 +92,7 @@ export const sfx: Sfx = {
       case 'boom': noise(c, 0.35, 0.6, 0, 120); tone(c, 90, 0.4, 'sine', 0.4, 0, 0.4); break;
       case 'whoosh': noise(c, 0.25, 0.2, 0, 600); break;
       case 'thud': tone(c, 120, 0.12, 'sine', 0.5, 0, 0.5); break;
+      case 'place': noise(c, 0.025, 0.45, 0, 4200); tone(c, 210, 0.07, 'sine', 0.3, 0, 0.7); break;
     }
   },
 };

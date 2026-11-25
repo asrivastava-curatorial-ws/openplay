@@ -1,0 +1,162 @@
+# OpenPlay game catalogue
+
+Every game is an original implementation. Games inspired by commercial titles carry new names; only the gameplay is similar.
+Legend: **AI** computer opponents · **WiFi** play with other devices on the same network · ✅ done · ⏳ planned for v1.0
+
+## Solitaire
+| Game | id | Players | Notes | Status |
+|---|---|---|---|---|
+| Klondike Solitaire | klondike | 1 | draw 1/3, Vegas scoring | ✅ |
+| Spider Solitaire | spider | 1 | 1/2/4 suits | ✅ |
+| FreeCell | freecell | 1 | numbered deals | ✅ |
+| Pyramid Solitaire | pyramid | 1 | | ✅ |
+| Golf Solitaire | golf | 1 | | ✅ |
+| TriPeaks Solitaire | tripeaks | 1 | | ✅ |
+| Mahjong Solitaire | mahjong-solitaire | 1 | six layouts incl. the "Titans" style ones | ✅ |
+| Domino Zen | domino-zen | 1 | domino-tile matching solitaire (inspired by Zen Bones) | ✅ |
+
+## Cards
+| Game | id | Players | Notes | Status |
+|---|---|---|---|---|
+| Hearts | hearts | 4 | AI · WiFi | ✅ |
+| Spades | spades | 4 | AI · WiFi | ✅ |
+| Euchre | euchre | 4 | AI · WiFi | ✅ |
+| Whist | whist | 4 | AI · WiFi | ✅ |
+| Contract Bridge | bridge | 4 | Chicago scoring · AI · WiFi | ✅ |
+| Pinochle | pinochle | 4 | AI · WiFi | ✅ |
+| Pitch | pitch | 2–4 | AI · WiFi | ✅ |
+| Crazy Eights | crazy-eights | 2–6 | AI · WiFi | ✅ |
+| Old Maid | old-maid | 2–6 | AI · WiFi | ✅ |
+| Go Fish | go-fish | 2–6 | AI · WiFi | ✅ |
+| Rummy | rummy | 2–6 | Indian 13-card and Western · AI · WiFi | ✅ |
+| Gin Rummy | gin-rummy | 2 | AI · WiFi | ✅ |
+| Canasta | canasta | 4 | AI · WiFi | ✅ |
+| Cribbage | cribbage | 2 | AI · WiFi | ✅ |
+| War | war | 2 | AI · WiFi | ✅ |
+| Expeditions | expeditions | 2 | inspired by Lost Cities · AI · WiFi | ⏳ |
+
+## Casino (play chips only)
+| Game | id | Players | Notes | Status |
+|---|---|---|---|---|
+| Texas Hold'em | holdem | 2–8 | no-limit · AI · WiFi | ✅ |
+| Omaha | omaha | 2–8 | pot-limit · AI · WiFi | ✅ |
+| Five Card Draw | five-card-draw | 2–6 | AI · WiFi | ✅ |
+| Seven Card Stud | seven-card-stud | 2–7 | fixed-limit · AI · WiFi | ✅ |
+| Blackjack | blackjack | 1–4 | vs dealer · WiFi | ✅ |
+| Baccarat | baccarat | 1–4 | Punto Banco · WiFi | ✅ |
+| Video Poker | video-poker | 1 | Jacks or Better, Deuces Wild | ✅ |
+| Pai Gow Poker | pai-gow | 1 | vs dealer | ✅ |
+
+## Board — classic and international
+| Game | id | Players | Notes | Status |
+|---|---|---|---|---|
+| Chess | chess | 2 | Stockfish · 2D and 3D views · AI · WiFi | ✅ (3D view ⏳) |
+| Shogi | shogi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ⏳ |
+| Xiangqi (Chinese Chess) | xiangqi | 2 | Fairy-Stockfish / built-in engine · AI · WiFi | ⏳ |
+| Checkers | checkers | 2 | English and International draughts · AI · WiFi | ✅ |
+| Backgammon | backgammon | 2 | doubling cube · AI · WiFi | ⏳ |
+| Reversi | reversi | 2 | AI · WiFi | ✅ |
+| Four in a Row | four-in-a-row | 2 | AI · WiFi | ✅ |
+| Go | go | 2 | 9×9, 13×13, 19×19 · AI · WiFi | ⏳ |
+| Gomoku | gomoku | 2 | AI · WiFi | ✅ |
+| Ninuki | ninuki | 2 | five in a row with captures (inspired by Pente) · AI · WiFi | ✅ |
+| Twist Five | twist-five | 2 | rotating quadrants (inspired by Pentago) · AI · WiFi | ✅ |
+| Hex | hex | 2 | AI · WiFi | ✅ |
+| Dots and Boxes | dots-and-boxes | 2–4 | AI · WiFi | ✅ |
+| Chinese Checkers | chinese-checkers | 2–6 | AI · WiFi | ⏳ |
+| Three Men's Morris | three-mens-morris | 2 | AI · WiFi | ✅ |
+| Four Men's Morris | four-mens-morris | 2 | Achi rules: 3×3 with diagonals, 4 pieces each · AI · WiFi | ✅ |
+| Five Men's Morris | five-mens-morris | 2 | six men's board, 5 pieces each · AI · WiFi | ✅ |
+| Six Men's Morris | six-mens-morris | 2 | AI · WiFi | ✅ |
+| Nine Men's Morris | nine-mens-morris | 2 | Navakankari · AI · WiFi | ✅ |
+| Twelve Men's Morris | twelve-mens-morris | 2 | AI · WiFi | ✅ |
+| Mancala | mancala | 2 | Kalah and Oware · AI · WiFi | ⏳ |
+| Dominoes | dominoes | 2–4 | Draw, Block, All Fives · AI · WiFi | ⏳ |
+| Mahjong | mahjong | 4 | Hong Kong style · AI · WiFi | ⏳ |
+
+## Traditional Indian
+| Game | id | Players | Notes | Status |
+|---|---|---|---|---|
+| Ludo | ludo | 2–4 | AI · WiFi | ⏳ |
+| Snakes & Ladders | snakes-ladders | 2–4 | Moksha Patam · AI · WiFi | ⏳ |
+| Pachisi | pachisi | 2–4 | cowrie shells or Chaupar long dice · AI · WiFi | ⏳ |
+| Ashta Chamma | ashta-chamma | 2–4 | Chowka Bara · AI · WiFi | ⏳ |
+| Pallanguzhi | pallanguzhi | 2 | South Indian mancala · AI · WiFi | ⏳ |
+| Bagh-Chal | bagh-chal | 2 | tigers and goats; Aadu Puli Attam board · AI · WiFi | ⏳ |
+| Carrom | carrom | 1–4 | physics · AI · pass-and-play | ⏳ |
+| Tambola | tambola | 1–8 | Housie tickets and calls · WiFi | ⏳ |
+
+## Strategy (modern)
+| Game | id | Players | Notes | Status |
+|---|---|---|---|---|
+| Tile Rummy | tile-rummy | 2–4 | inspired by Rummy Squares · AI · WiFi | ✅ |
+| Sea Battle | sea-battle | 2 | inspired by Battleship · AI · WiFi | ⏳ |
+| Wall Race | wall-race | 2, 4 | inspired by Quoridor · AI · WiFi | ⏳ |
+| Corner Claim | corner-claim | 2–4 | inspired by Blokus · AI · WiFi | ⏳ |
+| Shape & Hue | shape-hue | 2–4 | inspired by Qwirkle · AI · WiFi | ⏳ |
+| Rangoli Tiles | rangoli-tiles | 2–4 | inspired by Azul · AI · WiFi | ⏳ |
+| Rail Routes | rail-routes | 2–5 | India map, inspired by Ticket to Ride · AI · WiFi | ⏳ |
+| Hexlands | hexlands | 3–4 | inspired by Catan · AI · WiFi | ⏳ |
+| Conquest | conquest | 2–6 | inspired by Risk · AI · WiFi | ⏳ |
+| Hidden Ranks | hidden-ranks | 2 | inspired by Stratego · AI · WiFi | ⏳ |
+| Swarm | swarm | 2 | inspired by Hive · AI · WiFi | ⏳ |
+| Skyward | skyward | 2 | inspired by Santorini · AI · WiFi | ⏳ |
+| Kingdom Tiles | kingdom-tiles | 2–5 | inspired by Carcassonne · AI · WiFi | ⏳ |
+| Codebreaker | codebreaker | 1–2 | inspired by Mastermind · WiFi | ⏳ |
+
+## Dice and party
+| Game | id | Players | Notes | Status |
+|---|---|---|---|---|
+| Yacht | yacht | 1–6 | inspired by Yahtzee · AI · WiFi | ⏳ |
+| Farkle | farkle | 1–6 | AI · WiFi | ⏳ |
+| Liar's Dice | liars-dice | 2–6 | AI · WiFi | ⏳ |
+| Bingo | bingo | 1–8 | 75-ball · WiFi | ⏳ |
+
+## Puzzle
+| Game | id | Notes | Status |
+|---|---|---|---|
+| Mines | mines | inspired by Minesweeper | ✅ |
+| Sudoku | sudoku | generated, Easy–Expert, daily puzzle, import packs | ⏳ |
+| Killer Sudoku | killer-sudoku | generated, Easy–Expert, daily | ⏳ |
+| Kakuro | kakuro | generated, Easy–Expert, daily | ⏳ |
+| Nonogram | nonogram | generated (unique solution) + pictures from packs | ⏳ |
+| Calcudoku | calcudoku | arithmetic cages, Easy–Expert, daily | ⏳ |
+| Futoshiki | futoshiki | inequality Latin squares, Easy–Expert, daily | ⏳ |
+| Magic Square | magic-square | 3×3 to 6×6 | ⏳ |
+| Sliding Puzzle | sliding-puzzle | 3×3 to 6×6, numbers or pictures | ⏳ |
+| Switch Off | switch-off | lights-out style toggling puzzle | ⏳ |
+| Peg Solitaire | peg-solitaire | English and European boards | ⏳ |
+| Tower of Hanoi | tower-of-hanoi | 3–10 discs | ⏳ |
+| 2048 | 2048 | 4×4 to 6×6 | ⏳ |
+| Jigsaw | jigsaw | generated pictures and your own photos | ⏳ |
+| Magic Cube | magic-cube | 2×2 to 5×5, 3D (inspired by Rubik's Cube) | ⏳ |
+
+## Word
+| Game | id | Notes | Status |
+|---|---|---|---|
+| Crossword | crossword | generated grids, clue bank > 10,000, daily, import packs | ⏳ |
+| Hindi Crossword (शब्द पहेली) | hindi-crossword | one akshara per cell, ~500 hand-written words | ⏳ |
+| Word Guess | word-guess | inspired by Wordle; daily word | ⏳ |
+| Word Tiles | word-tiles | inspired by Scrabble · AI · WiFi | ⏳ |
+| Letter Knots | letter-knots | inspired by Jumble | ⏳ |
+| Word Search | word-search | themes + import packs | ⏳ |
+| Hangman | hangman | | ⏳ |
+| Cryptogram | cryptogram | ~200 public-domain quotes + import packs | ⏳ |
+
+## Arcade
+| Game | id | Notes | Status |
+|---|---|---|---|
+| Blockfall | blockfall | inspired by Tetris | ✅ |
+| Brick Blitz | brick-blitz | inspired by DX-Ball | ⏳ |
+| Bubble Burst | bubble-burst | bubble shooter | ⏳ |
+| Mithai Match | mithai-match | match-3 with Indian sweets (inspired by Candy Crush) | ⏳ |
+| Snake Arena 3D | snake-arena-3d | inspired by AxySnake | ⏳ |
+| Zone Cutter 3D | zone-cutter-3d | inspired by AirXonix | ⏳ |
+| Highway Brawl | highway-brawl | inspired by Road Rash | ⏳ |
+| Bazaar Dash | bazaar-dash | endless runner (inspired by Temple Run / Subway Surfers) | ⏳ |
+| Gem Ruins | gem-ruins | puzzle-adventure (inspired by Diamond Rush) | ⏳ |
+| Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet | ⏳ |
+| Air Hockey | air-hockey | AI · two players on one screen | ⏳ |
+
+## Adding more puzzles
+**Settings → Puzzle packs → Import** reads `.json` or `.txt` packs (crossword words with clues in English or Hindi, word lists, quotes, Sudoku grids, pictures). Packs are stored on the device and work offline. Sample packs and the format are in [`packs/`](../packs).
