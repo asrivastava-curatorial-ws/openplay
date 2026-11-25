@@ -61,6 +61,7 @@ export const GAMES: GameMeta[] = [
   G('rail-routes', 'Rail Routes', 'strategy', 'Build railways across India to connect your destinations.', [2, 5], { m: 'rail' }, () => import('./rail-routes'), { lan: true, ai: true, def: 3, tags: ['ticket to ride', 'trains', 'india'] }),
   G('conquest', 'Conquest', 'strategy', 'Reinforce, attack and fortify to conquer the world.', [2, 6], { m: 'map' }, () => import('./conquest'), { lan: true, ai: true, def: 3, tags: ['risk', 'war', 'dice'] }),
   G('hexlands', 'Hexlands', 'strategy', 'Settle an island: roads, towns, cities and trade.', [2, 4], { m: 'hex' }, () => import('./hexlands'), { lan: true, ai: true, def: 3, tags: ['catan', 'settlers', 'resources'] }),
+  G('senapati', 'Senapati', 'strategy', 'Build up your village, train an army and raid bandit camps and rival villages — then hold your walls when the bandits raid you.', [1, 1], { m: 'senapati' }, () => import('./senapati'), { tags: ['clash of clans', 'base building', 'village', 'raid', 'army', 'troops', 'walls', '3d'] }),
   G('tile-rummy', 'Tile Rummy', 'strategy', 'Play runs and groups of numbered tiles.', [2, 4], { m: 'tiles', t: '789', c: '#cf222e', c2: '#fbf7ea' }, () => import('./tile-rummy'), { lan: true, ai: true, def: 4, tags: ['tiles', 'rummy squares'] }),
   // ---------- board ----------
   G('chess', 'Chess', 'board', 'The royal game, with a Stockfish opponent.', [2, 2], { m: 'piece', t: '♞', c: '#6e4a2a' }, () => import('./chess'), { lan: true, ai: true, tags: ['strategy', 'windows', 'titans'] }),

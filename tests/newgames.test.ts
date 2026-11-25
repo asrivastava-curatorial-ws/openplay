@@ -930,3 +930,145 @@ describe('godown', () => {
     }
   });
 });
+
+describe('senapati', () => {
+  const footprintsOk = async (list: { kind: any; x: number; y: number }[]) => {
+    const { B, MAP, EDGE } = await import('../src/games/senapati/data');
+    const occ = new Set<string>();
+    for (const b of list) {
+      const s = B[b.kind as keyof typeof B].size;
+      expect(b.x >= EDGE && b.y >= EDGE && b.x + s <= MAP - EDGE && b.y + s <= MAP - EDGE, `${b.kind} at ${b.x},${b.y}`).toBe(true);
+      for (let y = b.y; y < b.y + s; y++) for (let x = b.x; x < b.x + s; x++) { const k = `${x},${y}`; expect(occ.has(k), `overlap at ${k}`).toBe(false); occ.add(k); }
+    }
+  };
+  it('a new village is laid out cleanly, and building, upgrading, collecting and training run on the clock', async () => {
+    const V = await import('../src/games/senapati/village');
+    const t0 = 1_000_000;
+    const v = V.newVillage(7, t0);
+    await footprintsOk(v.bld);
+    expect(V.palaceLevel(v)).toBe(1);
+    expect(V.builders(v)).toBe(2);
+    // a second cannon needs a bigger palace; an archer tower needs palace 2
+    expect(V.canBuild(v, 'cannon')).toBe('palace');
+    expect(V.canBuild(v, 'archer')).toBe('palace');
+    // upgrading the palace takes a builder, costs gold and finishes when its time is up
+    v.gold = 2000;
+    const pal = v.bld.find((b) => b.kind === 'palace')!;
+    expect(V.upgrade(v, pal.id, t0)).toBe('');
+    expect(v.gold).toBe(1000);
+    expect(V.busy(v)).toBe(1);
+    expect(V.tick(v, t0 + 59_000)).toEqual([]);
+    expect(V.tick(v, t0 + 61_000)).toContain('built:palace:2');
+    expect(V.palaceLevel(v)).toBe(2);
+    // now the archer tower can go up, where there is room
+    v.gold = 2000;
+    const spot = V.freeSpot(v, 'archer', 20, 20)!;
+    expect(V.canPlace(v, 'archer', pal.x, pal.y)).toBe(false);
+    expect(V.place(v, 'archer', spot.x, spot.y, t0 + 62_000)).toBe('');
+    expect(v.bld.find((b) => b.kind === 'archer')!.lvl).toBe(0);
+    V.tick(v, t0 + 62_000 + 10_001);
+    expect(v.bld.find((b) => b.kind === 'archer')!.lvl).toBe(1);
+    // a mine fills at its rate, up to what it holds, and collecting moves it into the stores
+    const mine = v.bld.find((b) => b.kind === 'mine')!;
+    mine.since = t0; mine.stock = 0;
+    expect(Math.round(V.stockOf(mine, t0 + 100_000))).toBe(100);
+    expect(V.stockOf(mine, t0 + 10_000_000)).toBe(500);
+    v.gold = V.capOf(v, 'gold') - 30;
+    expect(V.collect(v, mine.id, t0 + 100_000)).toBe(30);
+    expect(Math.round(mine.stock!)).toBe(70);
+    // troops train one after another, and only as many as the camps hold
+    v.grain = 5000; v.army.lathait = 0;
+    for (let i = 0; i < 4; i++) expect(V.train(v, 'lathait', t0)).toBe('');
+    // archers wait for the barracks to reach level 2
+    expect(V.train(v, 'archer', t0)).toBe('locked');
+    V.tick(v, t0 + 4_100);
+    expect(v.army.lathait).toBe(1);
+    V.tick(v, t0 + 60_000);
+    expect(v.army.lathait).toBe(4);
+    for (let i = 0; i < 40; i++) V.train(v, 'lathait', t0 + 60_000);
+    expect(V.armySize(v) + V.queuedSize(v)).toBe(V.housing(v));
+    expect(V.canTrain(v, 'lathait')).toBe('space');
+  });
+  it('a battle plays out the same way every time, with stars and loot', async () => {
+    const { newBattle, deploy, step, result, pct } = await import('../src/games/senapati/battle');
+    const lay = [
+      { id: 1, kind: 'palace' as const, lvl: 1, x: 18, y: 18, loot: { gold: 400, grain: 400 } },
+      { id: 2, kind: 'treasury' as const, lvl: 1, x: 12, y: 18, loot: { gold: 600, grain: 0 } },
+      { id: 3, kind: 'mine' as const, lvl: 1, x: 24, y: 18, loot: { gold: 100, grain: 0 } },
+    ];
+    const run = () => {
+      const bt = newBattle({ layout: lay, army: { lathait: 15 }, seed: 4 });
+      for (let i = 0; i < 15; i++) expect(deploy(bt, 'lathait', 1, 15 + i * 0.5)).not.toBeNull();
+      expect(deploy(bt, 'lathait', 1, 20)).toBeNull();
+      // the red zone round a building is no place to land
+      const b2 = newBattle({ layout: lay, army: { lathait: 1 }, seed: 1 });
+      expect(deploy(b2, 'lathait', 19, 17.5)).toBeNull();
+      while (bt.phase !== 'over') step(bt);
+      return bt;
+    };
+    const a = run(), b = run();
+    expect(result(a)).toEqual(result(b));
+    expect(pct(a)).toBe(100);
+    expect(a.stars).toBe(3);
+    expect(result(a).gold).toBe(1100); expect(result(a).grain).toBe(400);
+  });
+  it('troops break through a closed wall, sappers blow it open, and carpets fly over it', async () => {
+    const { newBattle, deploy, step } = await import('../src/games/senapati/battle');
+    const lay: any[] = [{ id: 1, kind: 'palace', lvl: 1, x: 18, y: 18 }];
+    let id = 2;
+    for (let x = 16; x <= 23; x++) for (const y of [16, 23]) lay.push({ id: id++, kind: 'wall', lvl: 3, x, y });
+    for (let y = 17; y <= 22; y++) for (const x of [16, 23]) lay.push({ id: id++, kind: 'wall', lvl: 3, x, y });
+    const until = (army: any, land: (bt: any) => void) => {
+      const bt = newBattle({ layout: lay, army, seed: 2 });
+      land(bt);
+      let wallAt = -1;
+      while (bt.phase !== 'over') { step(bt); if (wallAt < 0 && bt.events.some((e: string) => e.startsWith('wall:'))) wallAt = bt.t; bt.events.length = 0; }
+      return { bt, wallAt };
+    };
+    const plain = until({ lathait: 20 }, (bt) => { for (let i = 0; i < 20; i++) deploy(bt, 'lathait', 2, 19 + (i % 4) * 0.4); });
+    expect(plain.bt.palaceDown).toBe(true);
+    expect(plain.wallAt).toBeGreaterThan(0);
+    const keg = until({ sapper: 2, lathait: 20 }, (bt) => { deploy(bt, 'sapper', 2, 19.5); deploy(bt, 'sapper', 2, 20); for (let i = 0; i < 20; i++) deploy(bt, 'lathait', 2, 19 + (i % 4) * 0.4); });
+    expect(keg.wallAt).toBeGreaterThan(0);
+    expect(keg.wallAt).toBeLessThan(plain.wallAt);
+    expect(keg.bt.t).toBeLessThan(plain.bt.t);
+    const air = until({ carpet: 2 }, (bt) => { deploy(bt, 'carpet', 2, 19); deploy(bt, 'carpet', 2, 21); });
+    expect(air.bt.palaceDown).toBe(true);
+    expect(air.wallAt).toBeLessThan(0);
+  });
+  it('defences fight back: cannons shoot troops, traps go off, and only some defences can hit the air', async () => {
+    const { newBattle, deploy, step } = await import('../src/games/senapati/battle');
+    const lay: any[] = [{ id: 1, kind: 'cannon', lvl: 6, x: 18, y: 18 }, { id: 2, kind: 'bomb', lvl: 4, x: 14, y: 19 }];
+    const bt = newBattle({ layout: lay, army: { lathait: 6, carpet: 1 }, seed: 1 });
+    for (let i = 0; i < 6; i++) deploy(bt, 'lathait', 10, 19 + i * 0.2);
+    deploy(bt, 'carpet', 10, 22);
+    const seen: string[] = [];
+    while (bt.phase !== 'over') { step(bt); seen.push(...bt.events); bt.events.length = 0; }
+    expect(seen).toContain('trap:bomb');
+    expect(seen.filter((e) => e === 'die:lathait').length).toBeGreaterThan(0);
+    // the cannon can't touch the carpet, which brings it down
+    expect(bt.u.find((u) => u.kind === 'carpet')!.dead).toBe(false);
+    expect(bt.b[0].dead).toBe(true);
+  });
+  it('every bandit camp is laid out cleanly, within what its palace allows, and the bandits land all their troops', async () => {
+    const { CAMPS, campLayout, raidVillage, banditArmy, banditPlan, runPlan, housingOf } = await import('../src/games/senapati/layouts');
+    const { B } = await import('../src/games/senapati/data');
+    const { newBattle, step, troopsLeft } = await import('../src/games/senapati/battle');
+    expect(CAMPS.length).toBe(25);
+    for (let i = 0; i < CAMPS.length; i++) {
+      const lay = campLayout(i);
+      await footprintsOk(lay);
+      expect(lay.filter((b) => b.kind === 'palace').length).toBe(1);
+      for (const k of ['cannon', 'archer', 'mortar', 'skybow', 'fire', 'wall', 'bomb', 'spikes'] as const) expect(lay.filter((b) => b.kind === k).length, `${k} in camp ${i + 1}`).toBeLessThanOrEqual(B[k].count[CAMPS[i].p - 1]);
+      for (const b of lay) expect(b.lvl, `${b.kind} level`).toBeLessThanOrEqual(B[b.kind].hp.length);
+    }
+    for (let p = 1; p <= 6; p++) {
+      const r = raidVillage(p, 11 + p);
+      await footprintsOk(r.layout);
+      const army = banditArmy(p, 3), bt = newBattle({ layout: r.layout, army, seed: 5 }), plan = banditPlan(bt, 8), done = { k: 0 };
+      expect(housingOf(army)).toBeGreaterThan(0);
+      for (let k = 0; k < 30 * 40; k++) { runPlan(bt, plan, done); step(bt); bt.events.length = 0; }
+      expect(troopsLeft(bt)).toBe(0);
+    }
+  });
+});

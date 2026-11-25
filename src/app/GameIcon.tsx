@@ -794,6 +794,21 @@ function motif(s: IconSpec) {
           <path d="M32 33.5 V46.5 M25.5 40 H38.5 M27.4 35.4 L36.6 44.6 M36.6 35.4 L27.4 44.6" stroke="#b88c5c" stroke-width="1" /><circle cx="32" cy="40" r="1.6" fill="#c99a66" />
         </>
       );
+    case 'senapati':
+      return (
+        <>
+          <rect x="6" y="6" width="52" height="52" rx="8" fill="#6aa84f" />
+          <path d="M32 12 L54 24 L32 36 L10 24 Z" fill="#7cbc5c" />
+          <path d="M14 30 L14 40 L32 50 L50 40 L50 30" fill="none" stroke="#a6503a" stroke-width="3.2" stroke-linejoin="round" />
+          <rect x="24" y="18" width="16" height="13" fill="#d4a46a" />
+          <path d="M24 18 h16 v2.4 h-16 z" fill="#a7633a" />
+          <path d="M26.5 18 Q26.5 9.5 32 7.5 Q37.5 9.5 37.5 18 Z" fill="#f4efe4" stroke="#c9b99a" stroke-width=".6" />
+          <path d="M32 7.5 V4.5" stroke="#e3b341" stroke-width="1.2" /><circle cx="32" cy="4.3" r="1.1" fill="#e3b341" />
+          <rect x="30" y="24" width="4" height="7" rx="2" fill="#3b2a1e" />
+          <path d="M42 46 L48 33 M45.5 34.5 L50.5 36.5" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" />
+          <circle cx="18" cy="46" r="3.4" fill="#c68a5e" /><path d="M14.6 45.6 Q18 40.6 21.4 45.6 Z" fill="#f08a24" />
+        </>
+      );
     case 'godown':
       return (
         <>
