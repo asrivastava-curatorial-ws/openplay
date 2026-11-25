@@ -739,6 +739,17 @@ function motif(s: IconSpec) {
           <path d="M44 44 L40 47 L40 41Z" fill="#ff6a00" />
         </>
       );
+    case 'cricket':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#2f7d32" />
+          <path d="M7 7 H57 V20 Q32 12 7 20Z" fill="#14315e" /><circle cx="15" cy="12" r="1.6" fill="#fffbe6" /><circle cx="49" cy="12" r="1.6" fill="#fffbe6" />
+          <path d="M27 20 H37 L42 57 H22Z" fill="#c9b27c" /><path d="M24.6 40 H39.4 M25.6 31 H38.4" stroke="#fff" stroke-width="1" />
+          <path d="M29.5 24 V31 M32 24 V31 M34.5 24 V31" stroke="#f2e7c9" stroke-width="1.3" /><path d="M29 23.6 H35" stroke="#e8d9b0" stroke-width="1" />
+          <g transform="translate(40 30) rotate(38)"><rect x="-2.6" y="-3" width="5.2" height="17" rx="1.4" fill="#e8d3a0" stroke="#8a6d3b" stroke-width=".6" /><rect x="-.9" y="-10" width="1.8" height="7.5" fill="#222" /></g>
+          <circle cx="22" cy="30" r="3" fill="#ffffff" /><path d="M20 28.2 Q22 30 20 31.8" stroke="#da3633" stroke-width=".7" fill="none" />
+        </>
+      );
     case 'business':
       return (
         <>

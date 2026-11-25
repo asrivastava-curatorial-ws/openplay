@@ -568,3 +568,82 @@ describe('waymark', () => {
     expect(fastestRival).toBeGreaterThan(x.par * 0.95); expect(fastestRival).toBeLessThan(x.par * 1.6);
   });
 });
+
+describe('cover drive', () => {
+  const STEP = 1 / 120;
+  it('plays whole matches whose scorecards add up and follow the laws', async () => {
+    const { newMatch, startMatch, step, resume, NO_CTL, winner } = await import('../src/games/cover-drive/engine');
+    const how = new Set<string>();
+    for (let seed = 1; seed <= 6; seed++) {
+      const overs = seed % 2 ? 5 : 2, m = newMatch(seed % 8, (seed + 3) % 8, overs, 1, seed * 31);
+      m.human = -1; startMatch(m, seed % 2);
+      const marks: string[][] = [[], []];
+      let t = 0, seen = 0, inn = 0;
+      while (!m.result && t < 3600) {
+        step(m, STEP, NO_CTL); t += STEP; m.events.length = 0;
+        if (m.cur !== inn) { inn = m.cur; seen = 0; }
+        const I = m.inn[m.cur];
+        if (I.over.length < seen) seen = 0;
+        while (seen < I.over.length) marks[m.cur].push(I.over[seen++]);
+        if (m.phase === 'break') resume(m);
+      }
+      expect(m.result).toBeTruthy();
+      const max = Math.ceil(overs / 5);
+      m.inn.forEach((I, i) => {
+        const legal = marks[i].filter((x) => x !== 'wd').length;
+        expect(I.balls).toBe(legal);
+        expect(I.balls).toBeLessThanOrEqual(overs * 6);
+        expect(I.extras).toBe(marks[i].filter((x) => x === 'wd').length);
+        expect(I.bat.reduce((a, b) => a + b.runs, 0) + I.extras).toBe(I.runs);
+        expect(I.bowl.reduce((a, b) => a + b.runs, 0)).toBe(I.runs);
+        expect(I.bowl.reduce((a, b) => a + b.balls, 0)).toBe(I.balls);
+        const runOuts = I.bat.filter((b) => b.out === 'run out').length;
+        expect(I.bowl.reduce((a, b) => a + b.wkts, 0) + runOuts).toBe(I.wkts);
+        expect(I.bat.filter((b) => b.out).length).toBe(I.wkts);
+        for (const b of I.bowl) expect(b.balls).toBeLessThanOrEqual(max * 6);
+        for (const b of I.bat) if (b.out) how.add(b.out.startsWith('c ') ? 'caught' : b.out.startsWith('b ') ? 'bowled' : b.out.startsWith('lbw') ? 'lbw' : b.out);
+      });
+      const A = m.inn[0], B = m.inn[1], w = winner(m);
+      expect(m.target).toBe(A.runs + 1);
+      if (B.runs >= m.target) expect(w).toBe(B.team); else if (B.runs === A.runs) expect(w).toBe(-2); else expect(w).toBe(A.team);
+    }
+    expect(how.has('caught')).toBe(true);
+  });
+  it('judges the timing of a shot and keeps ground shots down', async () => {
+    const { newMatch, startMatch, step, judge, NO_CTL, HALF, SWING } = await import('../src/games/cover-drive/engine');
+    const m = newMatch(0, 1, 5, 1, 77);
+    startMatch(m, 0); // you bat
+    let perfect = 0, early = 0;
+    for (let ball = 0; ball < 6; ball++) {
+      let guard = 0;
+      while (m.phase !== 'flight' && guard++ < 2000) step(m, STEP, NO_CTL);
+      const d = m.del!, c = d.samples.find((s) => s.z <= -HALF + 1.75)!;
+      const ground = judge(m, d, 'straight', false, c.t, 0.9), loft = judge(m, d, 'straight', true, c.t, 0.9);
+      if (ground.ok && !ground.edge) expect(Math.atan2(ground.vy, Math.hypot(ground.vx, ground.vz))).toBeLessThan(0.09);
+      if (loft.ok && !loft.edge) expect(Math.atan2(loft.vy, Math.hypot(loft.vx, loft.vz))).toBeGreaterThan(0.3);
+      if (judge(m, d, 'block', false, c.t - 0.3, 0.9).note === 'Too early') early++;
+      // play it for real, starting the swing so the bat arrives right on time
+      while (m.phaseT + STEP < c.t - SWING) step(m, STEP, NO_CTL);
+      step(m, STEP, { ...NO_CTL, press: true, dir: 'block' });
+      if (m.timing === 'Perfect') perfect++;
+      guard = 0;
+      while (m.phase !== 'setup' && !m.result && guard++ < 4000) step(m, STEP, NO_CTL);
+      m.events.length = 0;
+    }
+    expect(perfect).toBeGreaterThanOrEqual(4);
+    expect(early).toBe(6);
+  });
+  it('lets the captain change the bowler only before an over starts', async () => {
+    const { newMatch, startMatch, step, pickBowler, bowlerChoices, NO_CTL } = await import('../src/games/cover-drive/engine');
+    const m = newMatch(2, 5, 5, 1, 9);
+    startMatch(m, 1); // they bat, you bowl
+    const I = m.inn[0], cur = I.bowler, other = bowlerChoices(m).find((c) => c.ok && c.k !== cur)!;
+    expect(pickBowler(m, 0)).toBe(false); // an opening batter is no bowler
+    expect(pickBowler(m, other.k)).toBe(true);
+    expect(I.bowler).toBe(other.k);
+    expect(m.fielders.find((f) => f.role === 'bowler')!.who).toBe(other.k);
+    let guard = 0;
+    while (I.over.length === 0 && guard++ < 4000) step(m, STEP, { ...NO_CTL, bowl: m.phase === 'setup' && m.phaseT > 0.3 });
+    expect(pickBowler(m, cur)).toBe(false);
+  });
+});

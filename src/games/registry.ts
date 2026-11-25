@@ -148,5 +148,6 @@ export const GAMES: GameMeta[] = [
   G('rapid-run', 'Rapid Run', 'arcade', 'Whitewater kayaking: read the current, run the slalom gates or race to the bottom.', [1, 1], { m: 'kayak' }, () => import('./rapid-run'), { tags: ['kayak', 'canoe', 'slalom', 'whitewater', 'sports'] }),
   G('updraft', 'Updraft', 'arcade', 'Paragliding in 3D over Bir Billing, Kamshet and Nandi Hills: core thermals, race the task, fly cross-country, land on the spot.', [1, 1], { m: 'para' }, () => import('./updraft'), { tags: ['paragliding', 'gliding', 'thermals', 'flight', 'sports', '3d'] }),
   G('waymark', 'Waymark', 'arcade', 'Orienteering in a 3D forest: read the map, pick your route and punch the controls in order.', [1, 1], { m: 'orient' }, () => import('./waymark'), { tags: ['orienteering', 'map', 'compass', 'running', 'sports', '3d'] }),
+  G('cover-drive', 'Cover Drive', 'arcade', 'Limited-overs cricket in a 3D stadium: call the toss, time your drives, bowl yorkers and chase the target.', [1, 1], { m: 'cricket' }, () => import('./cover-drive'), { tags: ['cricket', 'ipl', 't20', 'batting', 'bowling', 'sports', '3d'] }),
   G('mithai-match', 'Mithai Match', 'arcade', 'Swap laddoos, jalebis and barfis through 24 levels of jelly, icing, chocolate and dry fruit.', [1, 1], { m: 'mithai' }, () => import('./mithai-match'), { tags: ['match 3', 'candy', 'sweets'] }),
 ];
