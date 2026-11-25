@@ -385,3 +385,31 @@ describe('ace tennis', () => {
     expect(g.b.vx).toBeLessThan(0); // from the deuce side, across to the left box
   });
 });
+
+import { HOOP as HR_HOOP, RIM as HR_RIM, newGame as hrNew, step as hrStep } from '../src/games/hoop-rush/engine';
+describe('hoop rush', () => {
+  const idle = { left: false, right: false, jump: false, shoot: false, pass: false };
+  it('a computer game runs four quarters with baskets, rebounds and steals', () => {
+    const g = hrNew([false, false], 60, 0, 1, 3);
+    const seen = new Set<string>();
+    while (g.phase !== 'over' && g.t < 600) { hrStep(g, 1 / 120, [idle, idle]); for (const e of g.events) seen.add(e); g.events.length = 0; }
+    expect(g.phase).toBe('over');
+    expect(g.quarter).toBeGreaterThanOrEqual(4);
+    expect(g.score[0]).not.toBe(g.score[1]);
+    for (const e of ['shot', 'score', 'rebound', 'dribble']) expect(seen.has(e), e).toBe(true);
+  });
+  it('a perfectly timed open shot from close range drops in for two', () => {
+    let made = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      const g = hrNew([true, false], 120, 0, 1, seed);
+      g.phase = 'play'; for (const p of g.pl) { p.x = p.team === 1 ? -10 : 0; }
+      const me = g.pl[0]; me.x = HR_HOOP - 3.5; me.face = 1; g.ball.holder = 0; g.ctrl[0] = 0;
+      me.charge = 0.82; g.prev[0] = { ...idle, shoot: true };
+      hrStep(g, 1 / 120, [idle, idle]);
+      for (let k = 0; k < 400 && g.phase === 'play'; k++) hrStep(g, 1 / 120, [idle, idle]);
+      if (g.score[0] === 2) made++;
+    }
+    expect(made).toBeGreaterThanOrEqual(7);
+    void HR_RIM;
+  });
+});

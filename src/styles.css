@@ -558,3 +558,8 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .at-board { border-collapse: collapse; font-size: 12px; background: #0b3d2e; color: #fff; border-radius: 6px; overflow: hidden; }
 .at-board td { padding: 1px 6px; } .at-board td.nm { min-width: 72px; } .at-board td.gm { background: #fff; color: #0b3d2e; font-weight: 800; text-align: center; }
 .at-pts { font-size: 15px; font-weight: 800; color: #ffe066; }
+
+/* Hoop Rush */
+.hr-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 12px; }
+.hr-team { font-weight: 900; } .hr-score { font-size: 24px; font-weight: 900; color: #ffe066; } .hr-score i { font-style: normal; margin: 0 4px; color: var(--mut); }
+.hr-clock { color: var(--mut); } .hr-shot { min-width: 28px; text-align: center; background: #000; color: #ff7b72; border-radius: 4px; padding: 0 4px; font-weight: 900; } .hr-shot.low { animation: tt-blink .5s steps(2) infinite; }

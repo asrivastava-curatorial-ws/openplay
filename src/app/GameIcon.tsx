@@ -697,6 +697,16 @@ function motif(s: IconSpec) {
           <circle cx="40" cy="22" r="3.6" fill="#d4e157" stroke="#9fb51c" stroke-width=".8" />
         </>
       );
+    case 'hoops':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#1a2030" />
+          <rect x="7" y="46" width="50" height="11" fill="#c8935a" />
+          <rect x="42" y="12" width="3" height="20" fill="#e6edf3" /><path d="M30 22 H42" stroke="#f0883e" stroke-width="2.4" />
+          <path d="M31 22 L33 30 M36 22 V30 M41 22 L39 30 M32 26 H40" stroke="#fff" stroke-width="1" />
+          <circle cx="22" cy="20" r="6.5" fill="#e07b2a" /><path d="M15.5 20 H28.5 M22 13.5 V26.5" stroke="#3b1a05" stroke-width="1" /><path d="M17 15 Q22 20 17 25 M27 15 Q22 20 27 25" stroke="#3b1a05" stroke-width="1" fill="none" />
+        </>
+      );
     case 'business':
       return (
         <>
