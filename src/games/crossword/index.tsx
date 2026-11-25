@@ -5,6 +5,7 @@ import { generate } from '../../kits/crossword';
 import { CrosswordView } from '../../kits/CrosswordView';
 import { dailySeed, todayKey } from '../../kits/puzzle';
 import { clueBank, type Clue } from '../../kits/words';
+import { hasPacks, itemsOf } from '../../core/packs';
 
 let BANK: Clue[] = [];
 export const ready = clueBank().then((b) => { BANK = b; });
@@ -19,10 +20,12 @@ const LEVEL: Record<string, { size: number; target: number; tier: number; len: [
 function Crossword(p: GameProps) {
   const L = LEVEL[p.options.level] || LEVEL.medium, daily = !!p.options.daily;
   const grid = useMemo(() => {
-    const entries = BANK.filter(([w, t, c]) => t <= L.tier && w.length >= L.len[0] && w.length <= L.len[1] && (L.phrases || !/\(\d+(,\d+)+\)$/.test(c)))
+    const mine = itemsOf<[string, string]>('crossword').map(([w, c]) => ({ units: w.split(''), clue: `${c[0].toUpperCase() + c.slice(1)} (${w.length})` }));
+    const built = p.options.words === 'mine' && mine.length ? [] : BANK.filter(([w, t, c]) => t <= L.tier && w.length >= L.len[0] && w.length <= L.len[1] && (L.phrases || !/\(\d+(,\d+)+\)$/.test(c)))
       .map(([w, , c]) => ({ units: w.split(''), clue: /\(\d+(,\d+)+\)$/.test(c) ? c[0].toUpperCase() + c.slice(1) : `${c[0].toUpperCase() + c.slice(1)} (${w.length})` }));
+    const entries = p.options.words === 'builtin' ? built : [...mine.filter((e) => e.units.length <= L.size), ...built];
     return generate(entries, L.size, L.target, rng({ seed: daily ? dailySeed('crossword-' + p.options.level) : p.seed }).f);
-  }, [p.seed, p.options.level, daily]);
+  }, [p.seed, p.options.level, daily, p.options.words]);
   return <CrosswordView grid={grid} sfx={p.sfx} onEnd={p.onEnd} title={daily ? `Daily crossword ${todayKey()}` : 'Crossword'} />;
 }
 
@@ -32,6 +35,7 @@ const game: ComponentGame = {
   options: [
     { key: 'level', label: 'Difficulty', type: 'select', default: 'medium', choices: [{ value: 'easy', label: 'Easy' }, { value: 'medium', label: 'Medium' }, { value: 'hard', label: 'Hard' }, { value: 'expert', label: 'Expert' }] },
     { key: 'daily', label: "Today's daily crossword", type: 'toggle', default: false },
+    { key: 'words', label: 'Words', type: 'select', default: 'both', choices: [{ value: 'both', label: 'Built-in and mine' }, { value: 'builtin', label: 'Built-in only' }, { value: 'mine', label: 'My packs only' }], when: () => hasPacks('crossword') },
   ],
   rules: `## Goal
 Fill the grid with the answers to the clues. Each clue gives the number of letters; phrases show the length of each word, such as (3,5).

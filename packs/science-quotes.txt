@@ -1,0 +1,15 @@
+# name: Words of Science
+# kind: quotes
+# Each line: quotation — who said it. Use quotations that are free to share.
+If I have seen further it is by standing on the shoulders of giants. — Isaac Newton
+Nothing in life is to be feared, it is only to be understood. — Marie Curie
+Give me a place to stand and I will move the earth. — Archimedes
+The book of nature is written in the language of mathematics. — Galileo Galilei
+Nature is pleased with simplicity. — Isaac Newton
+Arise, awake, and stop not till the goal is reached. — Swami Vivekananda
+Let noble thoughts come to us from every side. — Rig Veda
+Where the mind is without fear and the head is held high. — Rabindranath Tagore
+Knowledge is power. — Francis Bacon
+I am among those who think that science has great beauty. — Marie Curie
+Science is organized knowledge. — Herbert Spencer
+In questions of science, the authority of a thousand is not worth the humble reasoning of a single individual. — Galileo Galilei

@@ -2,6 +2,7 @@ import type { TurnGame, Action } from '../../core/types';
 import { rng } from '../../core/rng';
 import { makeSudoku, PEERS } from '../../kits/sudoku';
 import { dailyOption, entryActions, fmtMs, gridScene, levelOption, pickSeed, todayKey } from '../../kits/puzzle';
+import { hasPacks, itemsOf, type SudokuItem } from '../../core/packs';
 
 export interface SudokuState { given: number[]; sol: number[]; vals: number[]; notes: number[][]; notesOn: boolean; mistakes: number; start: number; end: number; level: string; daily: string; seed: number; showErr: boolean }
 
@@ -18,10 +19,10 @@ export function sudokuEngine(make: (level: string, f: () => number) => { given: 
   };
   return {
     setup: (o: { seed: number; options: Record<string, any> }) => {
-      const seed = pickSeed(o, id), level = o.options.level || 'medium';
+      const pack = o.options.source === 'pack', seed = pack ? o.seed : pickSeed(o, id), level = pack ? 'pack' : o.options.level || 'medium';
       const r = rng({ seed });
       const p = make(level, r.f);
-      return { ...p, vals: Array(81).fill(0), notes: Array.from({ length: 81 }, () => []), notesOn: false, mistakes: 0, start: Date.now(), end: 0, level, daily: o.options.daily ? todayKey() : '', seed, showErr: o.options.errors !== false } as SudokuState;
+      return { ...p, vals: Array(81).fill(0), notes: Array.from({ length: 81 }, () => []), notesOn: false, mistakes: 0, start: Date.now(), end: 0, level, daily: o.options.daily && !pack ? todayKey() : '', seed, showErr: o.options.errors !== false } as SudokuState;
     },
     toAct: (s: SudokuState) => (solved(s) ? [] : [0]),
     legal: (s: SudokuState) => (solved(s) ? [] : entryActions(9, s.given.map((g, i) => (g ? -1 : i)).filter((i) => i >= 0), s.notesOn)),
@@ -58,7 +59,7 @@ export function sudokuEngine(make: (level: string, f: () => number) => { given: 
   };
 }
 
-const E = sudokuEngine((level, f) => makeSudoku(level, f), 'sudoku');
+const E = sudokuEngine((level, f) => { const mine = itemsOf<SudokuItem>('sudoku'); return level === 'pack' && mine.length ? mine[Math.floor(f() * mine.length)] : makeSudoku(level === 'pack' ? 'medium' : level, f); }, 'sudoku');
 const game: TurnGame<SudokuState> = {
   kind: 'turn',
   rules: `## Goal
@@ -69,7 +70,12 @@ Fill the grid so that every row, every column and every 3×3 box contains the di
 - Turn **Notes** on to pencil in candidates instead; placing a digit removes it from the notes around it.
 - Squares that clash with another digit (or, with the option on, that are wrong) turn red.
 - Puzzles are generated on your device in four difficulties. The **daily puzzle** is the same for everyone on the same day. Use **Hint** when stuck.`,
-  options: [levelOption('medium'), dailyOption, { key: 'errors', label: 'Show mistakes', type: 'toggle', default: true }],
+  options: [
+    { key: 'source', label: 'Puzzles', type: 'select', default: 'generated', choices: [{ value: 'generated', label: 'Generated' }, { value: 'pack', label: 'From my packs' }], when: () => hasPacks('sudoku') },
+    { ...levelOption('medium'), when: (o) => o.source !== 'pack' },
+    { ...dailyOption, when: (o) => o.source !== 'pack' },
+    { key: 'errors', label: 'Show mistakes', type: 'toggle', default: true },
+  ],
   engine: { setup: E.setup, toAct: E.toAct, legal: E.legal, apply: E.apply, result: E.result, status: E.status, bot: E.bot },
   sound: (a) => (a.k === 'set' ? 'tick' : 'click'),
   scene: (s, ctx) => gridScene({

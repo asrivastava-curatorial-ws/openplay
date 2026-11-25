@@ -6,6 +6,7 @@ import { layout, note } from '../../kits/board';
 import { dailyOption, fmtMs, levelOption, pickSeed, todayKey } from '../../kits/puzzle';
 import { clueOf, cluesFor, givensFor, lineSolve, randomPicture, solveLine } from '../../kits/nonogram';
 import { PICTURES } from './pictures';
+import { hasPacks, itemsOf, type NonoItem } from '../../core/packs';
 
 interface S {
   w: number; h: number; sol: number[]; marks: number[]; given: number[]; mode: 'fill' | 'cross';
@@ -59,18 +60,18 @@ Find the hidden picture. The numbers beside each row and above each column give 
 
 Every puzzle can be solved by logic alone, one line at a time. **Hint** fills (or crosses) a square that some line already decides. Choose *Pictures* for hand-drawn images that appear in colour when solved.`,
   options: [
-    { key: 'source', label: 'Puzzle', type: 'select', default: 'generated', choices: [{ value: 'generated', label: 'Generated' }, { value: 'pictures', label: 'Pictures' }] },
-    { ...levelOption('medium', { easy: 'Easy (5×5)', medium: 'Medium (10×10)', hard: 'Hard (15×15)', expert: 'Expert (20×20)' }), when: (o) => o.source !== 'pictures' },
-    { ...dailyOption, when: (o) => o.source !== 'pictures' },
+    { key: 'source', label: 'Puzzle', type: 'select', default: 'generated', get choices() { return [{ value: 'generated', label: 'Generated' }, { value: 'pictures', label: 'Pictures' }, ...(hasPacks('nonogram') ? [{ value: 'mine', label: 'My pictures' }] : [])]; } },
+    { ...levelOption('medium', { easy: 'Easy (5×5)', medium: 'Medium (10×10)', hard: 'Hard (15×15)', expert: 'Expert (20×20)' }), when: (o) => !o.source || o.source === 'generated' },
+    { ...dailyOption, when: (o) => !o.source || o.source === 'generated' },
     { key: 'errors', label: 'Show mistakes', type: 'toggle', default: false },
   ],
   engine: {
     setup: (o) => {
-      const pics = o.options.source === 'pictures';
+      const mine = o.options.source === 'mine' ? itemsOf<NonoItem>('nonogram') : [], pics = o.options.source === 'pictures' || mine.length > 0;
       const seed = pics ? o.seed : pickSeed(o, 'nonogram'), f = rng({ seed }).f;
       let w: number, h: number, sol: number[], name: string, colors: string[] | null = null;
       if (pics) {
-        const p = PICTURES[Math.floor(f() * PICTURES.length)];
+        const list = mine.length ? mine : PICTURES, p = list[Math.floor(f() * list.length)];
         h = p.rows.length; w = p.rows[0].length; name = p.name;
         sol = p.rows.join('').split('').map((ch) => (ch === '.' ? 0 : 1));
         colors = p.rows.join('').split('').map((ch) => p.colors[ch] || '');

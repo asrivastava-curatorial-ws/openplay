@@ -1,0 +1,44 @@
+# name: Little Animals
+# kind: nonogram
+# Pictures are blocks of rows separated by a blank line. "name: …" names the picture;
+# "x = #rrggbb" sets the colour of letter x. "." is empty, "#" is a filled square in a default colour.
+name: Fish
+o = #f0883e
+w = #ffffff
+..........
+...ooo....
+..ooooo..o
+.ooowooooo
+oooooooooo
+oooooooooo
+.ooooooooo
+..ooooo..o
+...ooo....
+..........
+
+name: Cat
+g = #8b949e
+p = #db61a2
+g........g
+gg......gg
+gggggggggg
+g.gg..gg.g
+gggggggggg
+gggppggggg
+.gggggggg.
+..gggggg..
+..g....g..
+..g....g..
+
+name: Elephant
+e = #9aa4b2
+..eeeeee..
+.eeeeeeee.
+eee.eeeeee
+eeeeeeeeee
+eeeeeeeeee
+.e.eeeeeee
+.e.eeeeeee
+.e..eeeeee
+....ee..ee
+....ee..ee

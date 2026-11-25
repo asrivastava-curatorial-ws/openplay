@@ -4,6 +4,7 @@ import { rng } from '../../core/rng';
 import { fmtTime } from '../../core/util';
 import { useKeys } from '../../kits/arcade';
 import { QUOTES } from './quotes';
+import { hasPacks, itemsOf } from '../../core/packs';
 
 const LEVEL: Record<string, { reveal: number; max: number }> = { easy: { reveal: 4, max: 70 }, medium: { reveal: 2, max: 100 }, hard: { reveal: 1, max: 200 }, expert: { reveal: 0, max: 200 } };
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -11,7 +12,8 @@ const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function Cryptogram({ options, seed, sfx, onEnd }: GameProps) {
   const L = LEVEL[options.level] || LEVEL.medium;
   const { text, source, key, start } = useMemo(() => {
-    const f = rng({ seed }).f, pool = QUOTES.filter(([q]) => q.length <= L.max && q.replace(/[^a-z]/gi, '').length >= 12);
+    const mine = itemsOf<[string, string]>('quotes'), all = options.quotes === 'mine' && mine.length ? mine : options.quotes === 'builtin' ? QUOTES : [...QUOTES, ...mine];
+    const f = rng({ seed }).f, fits = all.filter(([q]) => q.length <= L.max && q.replace(/[^a-z]/gi, '').length >= 12), pool = fits.length ? fits : all;
     const [q, src] = pool[Math.floor(f() * pool.length)];
     // a derangement: no letter stands for itself
     let perm: string[];
@@ -22,7 +24,7 @@ function Cryptogram({ options, seed, sfx, onEnd }: GameProps) {
     const start: Record<string, string> = {}; // cipher → guess
     for (const ch of letters.slice(0, L.reveal)) start[key[ch]] = ch;
     return { text: q.toUpperCase(), source: src, key, start };
-  }, [seed, options.level]);
+  }, [seed, options.quotes, options.level]);
   const plainOf = useMemo(() => { const m: Record<string, string> = {}; for (const [p, c] of Object.entries(key)) m[c] = p; return m; }, [key]);
   const [guess, setGuess] = useState<Record<string, string>>(start);
   const [sel, setSel] = useState<string>('');
@@ -100,7 +102,7 @@ function Cryptogram({ options, seed, sfx, onEnd }: GameProps) {
 const game: ComponentGame = {
   kind: 'component',
   Component: Cryptogram,
-  options: [{ key: 'level', label: 'Difficulty', type: 'select', default: 'medium', choices: [{ value: 'easy', label: 'Easy' }, { value: 'medium', label: 'Medium' }, { value: 'hard', label: 'Hard' }, { value: 'expert', label: 'Expert' }] }],
+  options: [{ key: 'level', label: 'Difficulty', type: 'select', default: 'medium', choices: [{ value: 'easy', label: 'Easy' }, { value: 'medium', label: 'Medium' }, { value: 'hard', label: 'Hard' }, { value: 'expert', label: 'Expert' }] }, { key: 'quotes', label: 'Quotations', type: 'select', default: 'both', choices: [{ value: 'both', label: 'Built-in and mine' }, { value: 'builtin', label: 'Built-in only' }, { value: 'mine', label: 'My packs only' }], when: () => hasPacks('quotes') }],
   rules: `## Goal
 Decode a famous quotation. Every letter has been swapped for another letter — the same one each time it appears — and no letter stands for itself.
 

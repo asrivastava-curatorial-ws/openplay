@@ -3,6 +3,49 @@ import { sfx } from '../core/audio';
 import { GAMES } from '../games/registry';
 import { back } from './nav';
 import { ensureCardDefs } from '../kits/cards';
+import { useRef, useState } from 'preact/hooks';
+import { KINDS, addPack, packs, parsePack, removePack } from '../core/packs';
+
+/** Settings → Puzzle packs: import, list and remove packs */
+function PacksBox() {
+  const list = useStore(packs);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string }[]>([]);
+  const input = useRef<HTMLInputElement>(null);
+  const onFiles = async (e: Event) => {
+    const el = e.target as HTMLInputElement, out: { ok: boolean; text: string }[] = [];
+    for (const f of Array.from(el.files || [])) {
+      try {
+        if (f.size > 4_000_000) throw new Error('That file is too big for a pack (4 MB at most).');
+        const p = parsePack(await f.text(), f.name), k = KINDS[p.kind];
+        addPack(p);
+        out.push({ ok: true, text: `Added “${p.name}”: ${p.items.length} ${k.unit}${p.items.length === 1 ? '' : 's'} for ${k.game}${p.skipped ? ` (${p.skipped} line${p.skipped === 1 ? '' : 's'} could not be used)` : ''}.` });
+        sfx.play('chime');
+      } catch (err) { out.push({ ok: false, text: `${f.name}: ${(err as Error).message}` }); sfx.play('error'); }
+    }
+    el.value = ''; setMsg(out);
+  };
+  return (
+    <div class="box">
+      <h3>Puzzle packs</h3>
+      <p class="muted" style={{ marginTop: 0 }}>Add your own crossword words and clues (English or Hindi), Word Search themes, Cryptogram quotations, Sudoku grids and Nonogram pictures from a <b>.json</b> or <b>.txt</b> file. Packs are checked as they are added and stay on this device. The format and sample packs are in the <code>packs/</code> folder of the source.</p>
+      {list.length > 0 && (
+        <div class="list">
+          {list.map((p) => (
+            <div key={p.id} class="row" style={{ justifyContent: 'space-between', gap: '8px', padding: '4px 0', borderBottom: '1px dashed var(--bd)' }}>
+              <span><b>{p.name}</b> <span class="muted">· {KINDS[p.kind].game} · {p.items.length} {KINDS[p.kind].unit}{p.items.length === 1 ? '' : 's'}</span></span>
+              <button class="btn ghost" onClick={() => removePack(p.id)} aria-label={`Remove ${p.name}`}>Remove</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div class="row" style={{ marginTop: '8px' }}>
+        <button class="btn" onClick={() => input.current?.click()}>Import pack…</button>
+        <input ref={input} type="file" accept=".json,.txt,application/json,text/plain" multiple style={{ display: 'none' }} onChange={onFiles} />
+      </div>
+      {msg.map((m, i) => <p key={i} style={{ color: m.ok ? 'var(--ok)' : '#ff7b72', margin: '6px 0 0' }}>{m.text}</p>)}
+    </div>
+  );
+}
 
 function Seg<T extends string | number | boolean>({ v, opts, on }: { v: T; opts: [T, string][]; on(v: T): void }) {
   return (
@@ -52,6 +95,7 @@ export function SettingsPage() {
         <div class="field"><label>Computer speed</label><Seg v={s.botSpeed} opts={[[950, 'Relaxed'], [550, 'Normal'], [180, 'Quick']]} on={(v) => set({ botSpeed: v })} /></div>
         <div class="field"><label>Hint button</label><input type="checkbox" checked={s.hints} onChange={(e) => set({ hints: (e.target as HTMLInputElement).checked })} /></div>
       </div>
+      <PacksBox />
       <div class="box">
         <h3>Statistics</h3>
         <p>{played} games played · {won} won</p>

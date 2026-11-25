@@ -2,7 +2,11 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { rng } from '../../core/rng';
 import { fmtTime } from '../../core/util';
-import { THEMES } from './themes';
+import { THEMES as BUILTIN } from './themes';
+import { packs } from '../../core/packs';
+
+/** built-in themes plus any Word Search packs the player has imported */
+const themes = (): Record<string, string[]> => ({ ...BUILTIN, ...Object.fromEntries(packs.get().filter((p) => p.kind === 'words').map((p) => [p.name, p.items as string[]])) });
 
 const LEVEL: Record<string, { n: number; words: number; dirs: number[][] }> = {
   easy: { n: 8, words: 6, dirs: [[0, 1], [1, 0]] },
@@ -38,6 +42,7 @@ function build(n: number, words: string[], dirs: number[][], f: () => number) {
 
 function WordSearch({ options, seed, sfx, onEnd }: GameProps) {
   const L = LEVEL[options.level] || LEVEL.medium, n = L.n;
+  const THEMES = themes();
   const themeName = options.theme && THEMES[options.theme] ? options.theme : Object.keys(THEMES)[Math.abs(seed) % Object.keys(THEMES).length];
   const { g, placed } = useMemo(() => {
     const f = rng({ seed }).f, pool = THEMES[themeName].filter((w) => w.length <= n).sort(() => f() - 0.5);
@@ -104,7 +109,7 @@ const game: ComponentGame = {
   Component: WordSearch,
   options: [
     { key: 'level', label: 'Difficulty', type: 'select', default: 'medium', choices: [{ value: 'easy', label: 'Easy 8×8' }, { value: 'medium', label: 'Medium 10×10' }, { value: 'hard', label: 'Hard 12×12' }, { value: 'expert', label: 'Expert 15×15' }] },
-    { key: 'theme', label: 'Theme', type: 'select', default: 'any', choices: [{ value: 'any', label: 'Surprise me' }, ...Object.keys(THEMES).map((t) => ({ value: t, label: t }))] },
+    { key: 'theme', label: 'Theme', type: 'select', default: 'any', get choices() { return [{ value: 'any', label: 'Surprise me' }, ...Object.keys(themes()).map((t) => ({ value: t, label: t }))]; } },
   ],
   rules: `## Goal
 Find every word in the list hidden in the grid.
