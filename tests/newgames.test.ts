@@ -1099,3 +1099,26 @@ describe('traffic jam', () => {
     }
   });
 });
+
+describe('pipe link', () => {
+  it('makes a spanning tree, hands it out turned, and knows when the water reaches everywhere', async () => {
+    const { make, solvedOf, wet, leaks, rot, turnsNeeded } = await import('../src/games/pipe-link/engine');
+    for (const [n, seed] of [[5, 1], [7, 2], [9, 3], [11, 4]]) {
+      const p = make(n, seed);
+      // the answer joins every square to the tank with no open ends, using n²−1 joins
+      expect(solvedOf(n, p.src, p.solution)).toBe(true);
+      const arms = p.solution.reduce((a, m) => a + [1, 2, 4, 8].filter((b) => m & b).length, 0);
+      expect(arms).toBe(2 * (n * n - 1));
+      expect(solvedOf(n, p.src, p.tiles)).toBe(false);
+      // every piece is the answer's piece turned
+      p.tiles.forEach((m, i) => expect([0, 1, 2, 3].some((k) => rot(m, k) === p.solution[i])).toBe(true));
+      expect(turnsNeeded(p)).toBeGreaterThan(0);
+      // turning each piece the fewest times solves it
+      const t = p.tiles.map((m, i) => { for (let k = 0; k < 4; k++) if (rot(m, k) === p.solution[i]) return rot(m, k); return m; });
+      expect(solvedOf(n, p.src, t)).toBe(true);
+      expect(leaks(n, t)).toEqual([]);
+      expect([...wet(n, p.src, t)].every((d) => d >= 0)).toBe(true);
+    }
+    expect(rot(1, 1)).toBe(2); expect(rot(8, 1)).toBe(1); expect(rot(5, 1)).toBe(10); expect(rot(3, -1)).toBe(9);
+  });
+});

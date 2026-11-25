@@ -821,6 +821,18 @@ function motif(s: IconSpec) {
           <path d="M21 27.5 Q20 32 21 36.5 L35 36.5 Q40 32 35 27.5 Z" fill="#f5c518" stroke="#2b2b2b" stroke-width="1" /><rect x="22" y="28.5" width="7" height="7" rx="2" fill="#232323" />
         </>
       );
+    case 'pipes':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#2a221b" />
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => <rect key={k} x={9 + (k % 3) * 15.6} y={9 + Math.floor(k / 3) * 15.6} width="14.6" height="14.6" rx="2.5" fill="#4a3f35" />)}
+          <path d="M16.3 16.3 H32 V47.5 M32 32 H47.7 V16.3 M16.3 47.5 H32" fill="none" stroke="#1f2328" stroke-width="7" />
+          <path d="M16.3 16.3 H32 V47.5 M32 32 H47.7 V16.3 M16.3 47.5 H32" fill="none" stroke="#8c959f" stroke-width="5" />
+          <path d="M16.3 16.3 H32 V47.5 M32 32 H47.7" fill="none" stroke="#3fa9f5" stroke-width="2.4" />
+          <circle cx="32" cy="32" r="6.5" fill="#1b1f24" /><circle cx="32" cy="32" r="2.6" fill="#3fa9f5" />
+          <path d="M43 13 L47.7 9.5 L52.4 13 Z" fill="#c0392b" />
+        </>
+      );
     case 'godown':
       return (
         <>

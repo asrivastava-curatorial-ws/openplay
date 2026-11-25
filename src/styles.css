@@ -860,3 +860,15 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .tj-title { color: #f5c518; } .tj-title span { color: #e6edf3; }
 .tj-mini { width: 100%; height: 58px; }
 @media (max-width: 640px) { .tj-hud { gap: 8px; font-size: 12px; } .tj-hud .btn { padding: 3px 8px; font-size: 12px; } .tj-hud i, .tj-hud .tj-wide { display: none; } }
+
+/* Pipe Link */
+.pl-hud { font-family: 'JetBrains Mono', monospace; align-items: center; gap: 12px; }
+.pl-hud i { font-style: normal; color: var(--mu); font-weight: 500; } .pl-hud > span { white-space: nowrap; } .pl-hud .pl-gap { flex: 1; }
+.pl-stage { position: relative; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pl-board { width: 100%; height: 100%; display: block; }
+.pl-cell { cursor: pointer; }
+.pl-turn { transition: transform .14s ease-out; }
+.pl-water { transition: stroke .25s, fill .25s; }
+.pl-done { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(13,17,23,.9); border: 1px solid #3fa9f5; color: #a8dcff; border-radius: 10px; padding: 8px 16px; font-weight: 800; pointer-events: none; }
+.pl-help { text-align: center; margin: 0 0 6px; }
+@media (max-width: 640px) { .pl-hud { gap: 8px; font-size: 12px; } .pl-hud .btn { padding: 3px 8px; font-size: 12px; } .pl-hud i, .pl-hud .pl-wide { display: none; } }
