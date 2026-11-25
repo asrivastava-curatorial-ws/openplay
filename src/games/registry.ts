@@ -145,5 +145,6 @@ export const GAMES: GameMeta[] = [
   G('beach-volley', 'Beach Volley', 'arcade', 'Two-a-side beach volleyball: dig, set, spike and block.', [1, 2], { m: 'volley' }, () => import('./beach-volley'), { tags: ['volleyball', 'beach', 'sports', 'two players'] }),
   G('ace-tennis', 'Ace Tennis', 'arcade', 'Singles tennis on hard courts, clay or grass — topspin, slice, lobs and tie-breaks.', [1, 1], { m: 'tennis' }, () => import('./ace-tennis'), { tags: ['tennis', 'sports', 'racket'] }),
   G('hoop-rush', 'Hoop Rush', 'arcade', 'Two-on-two basketball: shoot from deep, dunk, block and steal.', [1, 2], { m: 'hoops' }, () => import('./hoop-rush'), { tags: ['basketball', 'sports', 'dunk', 'two players'] }),
+  G('rapid-run', 'Rapid Run', 'arcade', 'Whitewater kayaking: read the current, run the slalom gates or race to the bottom.', [1, 1], { m: 'kayak' }, () => import('./rapid-run'), { tags: ['kayak', 'canoe', 'slalom', 'whitewater', 'sports'] }),
   G('mithai-match', 'Mithai Match', 'arcade', 'Swap laddoos, jalebis and barfis through 24 levels of jelly, icing, chocolate and dry fruit.', [1, 1], { m: 'mithai' }, () => import('./mithai-match'), { tags: ['match 3', 'candy', 'sweets'] }),
 ];

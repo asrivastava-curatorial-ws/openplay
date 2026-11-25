@@ -413,3 +413,34 @@ describe('hoop rush', () => {
     void HR_RIM;
   });
 });
+
+import { RIVERS as RR_RIVERS, centre as rrCentre, flow as rrFlow, half as rrHalf, newRace as rrRace, step as rrStep } from '../src/games/rapid-run/engine';
+describe('rapid run', () => {
+  const idle = { left: false, right: false, fwd: false, back: false };
+  it('four kayakers race to the bottom of every river', () => {
+    for (let i = 0; i < RR_RIVERS.length; i++) {
+      const rc = rrRace(i, 'race', 1, 3); rc.boats[0].ai = true;
+      while (rc.phase !== 'done' && rc.t < 400) { rrStep(rc, 1 / 60, idle); rc.events.length = 0; rc.fx.length = 0; }
+      expect(rc.phase, RR_RIVERS[i].name).toBe('done');
+      expect(rc.boats.filter((b) => b.done).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('gates sit in the water and the red ones in slack water below a rock', () => {
+    for (let i = 0; i < RR_RIVERS.length; i++) {
+      const rc = rrRace(i, 'slalom', 1, 1), d = rc.river.def;
+      for (const g of rc.river.gates) {
+        const c = rrCentre(d, g.y), h = rrHalf(d, g.y);
+        expect(g.x1 > c - h && g.x2 < c + h, `${d.name} gate ${g.n}`).toBe(true);
+        if (g.up) expect(rrFlow(rc.river, (g.x1 + g.x2) / 2, g.y)[1]).toBeLessThan(d.flow * 0.8);
+      }
+    }
+  });
+  it('alternate strokes drive the boat straight on; one side turns it', () => {
+    const go = (seq: (k: number) => typeof idle) => { const rc = rrRace(0, 'slalom', 1, 1); rc.phase = 'go'; const b = rc.boats[0]; b.x = rrCentre(rc.river.def, 8); for (let k = 0; k < 120; k++) rrStep(rc, 1 / 60, seq(k)); return b; };
+    const straight = go((k) => ({ ...idle, left: Math.floor(k / 25) % 2 === 0, right: Math.floor(k / 25) % 2 === 1 }));
+    const turn = go(() => ({ ...idle, right: true }));
+    expect(Math.abs(straight.a)).toBeLessThan(0.6);
+    expect(turn.a).toBeGreaterThan(0.6);
+    expect(straight.u).toBeGreaterThan(1);
+  });
+});

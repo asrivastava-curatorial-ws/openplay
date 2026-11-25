@@ -1,0 +1,81 @@
+/** Draw every frame of a few seconds of play into a canvas that checks its arguments: a negative
+ *  radius or a NaN anywhere would stop a real canvas (and the game loop) dead. */
+import { describe, expect, it } from 'vitest';
+
+function fakeCtx() {
+  const grad = { addColorStop() {} };
+  const bad: string[] = [];
+  const ctx: any = new Proxy({}, {
+    get(_t, k: string) {
+      if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => grad;
+      if (k === 'createPattern') return () => ({});
+      if (k === 'createImageData') return (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
+      if (k === 'measureText') return () => ({ width: 10 });
+      if (k === 'canvas') return { width: 800, height: 600 };
+      return (...a: any[]) => {
+        if ((k === 'arc' && a[2] < 0) || (k === 'ellipse' && (a[2] < 0 || a[3] < 0))) bad.push(`${k} negative ${JSON.stringify(a)}`);
+        for (const v of a) if (typeof v === 'number' && !isFinite(v)) bad.push(`${k} not finite ${JSON.stringify(a)}`);
+      };
+    },
+    set() { return true; },
+  });
+  return { ctx, bad };
+}
+const { ctx: shared, bad } = fakeCtx();
+(HTMLCanvasElement.prototype as any).getContext = function () { return shared; };
+if (!(globalThis as any).Path2D) (globalThis as any).Path2D = class { moveTo() {} lineTo() {} closePath() {} };
+
+describe('views draw cleanly', () => {
+  it('mutant city', async () => {
+    const { newGame, step } = await import('../src/games/mutant-city/engine');
+    const { Renderer } = await import('../src/games/mutant-city/view');
+    for (const lv of [0, 2, 4, 6, -1]) {
+      const g = newGame(lv), r = new Renderer(g.def.theme);
+      for (let f = 0; f < 300; f++) { step(g, 1 / 60, { left: false, right: f > 30, jump: f % 50 === 0, fire: f % 7 === 0, bomb: f % 90 === 0 }); r.draw(shared, 1280, 720, g, f / 60, 1 / 60); g.events.length = 0; }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
+  it('swarm strike', async () => {
+    const { newGame, step, autopilot } = await import('../src/games/swarm-strike/engine');
+    const { Renderer } = await import('../src/games/swarm-strike/view');
+    const { STAGES } = await import('../src/games/swarm-strike/stages');
+    for (let st = 0; st < 5; st++) {
+      const g = newGame(st, 1, 3), r = new Renderer(STAGES[st].theme);
+      g.clock = STAGES[st].length - 3; g.next = STAGES[st].waves.length; g.ship.sub = (['S', 'L', 'M', 'L', 'S'] as const)[st]; g.ship.subLv = 3; g.ship.power = 5;
+      for (let f = 0; f < 600; f++) { step(g, 1 / 60, autopilot(g)); r.draw(shared, 1280, 720, g, f / 60, 1 / 60); g.events.length = 0; }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
+  it('turbo tracks', async () => {
+    const { newRace, step } = await import('../src/games/turbo-tracks/engine');
+    const { View } = await import('../src/games/turbo-tracks/view');
+    for (let i = 0; i < 6; i++) {
+      const rc = newRace(i, 1, 1, 1, true), v = new View(rc.track, shared);
+      for (let f = 0; f < 500; f++) { step(rc, 1 / 60, { up: false, down: false, left: false, right: false, nitro: false }); v.draw(shared, 1280, 720, rc, rc.cars[0], f / 60, 1 / 60); rc.events.length = 0; }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
+  it('five-a-side, shuttle smash, beach volley, ace tennis, hoop rush, rapid run', async () => {
+    const fs = await import('../src/games/five-a-side/engine'), fsv = await import('../src/games/five-a-side/view');
+    const m = fs.newMatch(30, [false, false], 1, 2), v1 = new fsv.View();
+    for (let f = 0; f < 900; f++) { fs.step(m, 1 / 60, [{ mx: 0, my: 0, pass: false, shoot: false }, { mx: 0, my: 0, pass: false, shoot: false }]); v1.draw(shared, f % 2 ? 1280 : 420, f % 2 ? 720 : 860, m, [fsv.KITS[0], fsv.KITS[1]], f / 60, 1 / 60); if (m.events.includes('goal')) v1.goal(m.lastGoal, [fsv.KITS[0], fsv.KITS[1]]); m.events.length = 0; }
+    const bd = await import('../src/games/shuttle-smash/engine'), bdv = await import('../src/games/shuttle-smash/view');
+    const b = bd.newGame([false, false], 11, 1, 1, 2), v2 = new bdv.View(), np = { left: false, right: false, jump: false, power: false, touch: false };
+    for (let f = 0; f < 900; f++) { bd.step(b, 1 / 60, [np, np]); v2.draw(shared, 1280, 720, b, f / 60, 1 / 60); if (b.events.includes('point')) v2.call(b.call, b.s.x); b.events.length = 0; }
+    const bv = await import('../src/games/beach-volley/engine'), bvv = await import('../src/games/beach-volley/view');
+    const c = bv.newGame([false, false], 11, 1, 1, 2), v3 = new bvv.View(), vp = { left: false, right: false, jump: false, hit: false };
+    for (let f = 0; f < 900; f++) { bv.step(c, 1 / 60, [vp, vp]); v3.draw(shared, 1280, 720, c, f / 60, 1 / 60); if (c.events.includes('sand')) v3.splash(c.ball.x); c.events.length = 0; }
+    const at = await import('../src/games/ace-tennis/engine'), atv = await import('../src/games/ace-tennis/view');
+    const d = at.newGame([false, false], 'grass', 4, 1, 1, 2), v4 = new atv.View(), tp = { mx: 0, my: 0, top: false, slice: false };
+    for (let f = 0; f < 900; f++) { at.step(d, 1 / 60, [tp, tp]); v4.draw(shared, f % 2 ? 1280 : 420, f % 2 ? 720 : 860, d, f / 60, 1 / 60); d.events.length = 0; }
+    const hr = await import('../src/games/hoop-rush/engine'), hrv = await import('../src/games/hoop-rush/view');
+    const e = hr.newGame([false, false], 60, 0, 1, 2), v5 = new hrv.View(), hp = { left: false, right: false, jump: false, shoot: false, pass: false };
+    for (let f = 0; f < 900; f++) { hr.step(e, 1 / 60, [hp, hp]); v5.draw(shared, f % 2 ? 1280 : 420, f % 2 ? 720 : 860, e, f / 60, 1 / 60); e.events.length = 0; }
+    const rr = await import('../src/games/rapid-run/engine'), rrv = await import('../src/games/rapid-run/view');
+    for (const mode of ['slalom', 'race'] as const) for (let i = 0; i < 3; i++) {
+      const k = rr.newRace(i, mode, 1, 2), v6 = new rrv.View(); k.boats[0].ai = true;
+      for (let f = 0; f < 600; f++) { rr.step(k, 1 / 60, { left: false, right: false, fwd: false, back: false }); v6.draw(shared, f % 2 ? 1280 : 420, f % 2 ? 720 : 860, k, f / 60, 1 / 60); k.events.length = 0; }
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
+});

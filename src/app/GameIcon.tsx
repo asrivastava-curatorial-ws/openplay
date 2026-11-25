@@ -707,6 +707,16 @@ function motif(s: IconSpec) {
           <circle cx="22" cy="20" r="6.5" fill="#e07b2a" /><path d="M15.5 20 H28.5 M22 13.5 V26.5" stroke="#3b1a05" stroke-width="1" /><path d="M17 15 Q22 20 17 25 M27 15 Q22 20 27 25" stroke="#3b1a05" stroke-width="1" fill="none" />
         </>
       );
+    case 'kayak':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#3f7d3a" />
+          <path d="M22 7 C14 22 30 32 22 57 H42 C50 32 34 22 42 7Z" fill="#1d5f73" />
+          <path d="M26 16 l3 5 M36 26 l2 6 M28 40 l3 5" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-linecap="round" />
+          <circle cx="38" cy="18" r="1.8" fill="#2da44e" /><circle cx="44" cy="18" r="1.8" fill="#2da44e" /><path d="M36 18 H46" stroke="#111" stroke-width=".8" />
+          <g transform="translate(31 34) rotate(18)"><path d="M0 -10 Q3 0 0 10 Q-3 0 0 -10Z" fill="#e5534b" /><path d="M-9 -2 L9 2" stroke="#30363d" stroke-width="1.4" /><ellipse cx="-9" cy="-2" rx="1.4" ry="2.6" fill="#e3b341" /><ellipse cx="9" cy="2" rx="1.4" ry="2.6" fill="#e3b341" /><circle cx="0" cy="0" r="2" fill="#ffd33d" /></g>
+        </>
+      );
     case 'business':
       return (
         <>
