@@ -440,3 +440,30 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .c3-gl canvas { width: 100%; height: 100%; }
 .c3-tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 5; }
 .c3-tools .btn { background: rgba(13,17,23,.75); font-size: 12px; padding: 6px 10px; }
+
+/* Mutant City */
+.mc-hud { font-size: 13px; gap: 12px; align-items: center; font-family: 'JetBrains Mono', monospace; background: #000; color: #aaa; border-bottom: 2px solid #0000aa; }
+.mc-hud b { color: #ffff55 !important; }
+.mc-lv { color: #55ffff; }
+.mc-hp { display: inline-flex; gap: 2px; }
+.mc-hp i { width: 6px; height: 12px; background: #333; display: inline-block; }
+.mc-hp i.on { background: #55ff55; } .mc-hp i.mid { background: #ffff55; } .mc-hp i.lo { background: #ff5555; }
+.mc-rapid { color: #ffff55; } .mc-plasma { color: #55ffff; } .mc-power { color: #ff55ff; }
+.mc-stage { position: relative; padding: 0 !important; background: #000; }
+.mc-canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+.mc-msg { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: min(560px, 92%); background: #000; border: 2px solid #5555ff; color: #ffff55; padding: 5px 12px; font: 700 13px 'JetBrains Mono', monospace; text-align: center; pointer-events: none; }
+.mc-dialog { max-width: 440px; border: 2px solid #5555ff; background: #000; font-family: 'JetBrains Mono', monospace; }
+.mc-dialog p { margin: 8px 0; }
+.mc-pad { justify-content: space-between; align-items: center; }
+.mc-pad .mc-dir, .mc-pad .mc-act { display: flex; gap: 8px; }
+.mc-pad .btn { min-width: 58px; min-height: 54px; font-size: 14px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) { .mc-pad { display: none; } }
+.mc-title { width: min(680px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; padding: 8px; }
+.mc-title h1 { font: 800 clamp(30px, 7vw, 54px) 'JetBrains Mono', monospace; letter-spacing: 4px; margin: 6px 0 0; color: #55ff55; text-shadow: 3px 3px 0 #aa00aa, 6px 6px 0 #000; }
+.mc-shot { width: 100%; max-width: 640px; aspect-ratio: 2 / 1; height: auto; image-rendering: pixelated; border: 2px solid #0000aa; background: #000; }
+.mc-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; width: 100%; }
+.mc-panel { min-width: min(380px, 92vw); font-family: 'JetBrains Mono', monospace; }
+.mc-tally { margin: 10px auto; border-collapse: collapse; }
+.mc-tally td, .mc-tally th { padding: 4px 10px; text-align: left; }
+.mc-tally td:last-child, .mc-tally th:last-child { text-align: right; color: #ffff55; }
+.mc-tally th { border-top: 1px solid var(--bd); }

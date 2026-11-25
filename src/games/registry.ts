@@ -137,5 +137,6 @@ export const GAMES: GameMeta[] = [
   G('bazaar-dash', 'Bazaar Dash', 'arcade', 'Run, jump and slide through a busy 3D bazaar.', [1, 1], { m: 'runner' }, () => import('./bazaar-dash'), { tags: ['endless runner', '3d', 'temple run', 'subway'] }),
   G('gem-ruins', 'Gem Ruins', 'arcade', 'Dig for gems in ancient ruins where rocks fall when you least expect.', [1, 1], { m: 'gem' }, () => import('./gem-ruins'), { tags: ['diamond rush', 'boulder', 'puzzle adventure'] }),
   G('pinball', 'Pinball: Nebula Patrol', 'arcade', 'Space-cadet pinball: take on missions and rise from Cadet to Fleet Admiral.', [1, 1], { m: 'pinball' }, () => import('./pinball'), { tags: ['pinball', 'space cadet', 'flippers', 'missions'] }),
+  G('mutant-city', 'Mutant City', 'arcade', 'Run and gun through mutant-infested streets, sewers and labs to free the hostages.', [1, 1], { m: 'mutant' }, () => import('./mutant-city'), { tags: ['bio menace', 'platformer', 'run and gun', 'shooter'] }),
   G('mithai-match', 'Mithai Match', 'arcade', 'Swap laddoos, jalebis and barfis through 24 levels of jelly, icing, chocolate and dry fruit.', [1, 1], { m: 'mithai' }, () => import('./mithai-match'), { tags: ['match 3', 'candy', 'sweets'] }),
 ];

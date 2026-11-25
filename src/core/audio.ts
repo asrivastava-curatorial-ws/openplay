@@ -3,7 +3,8 @@ import { settings } from './store';
 /** All sounds are synthesised with WebAudio — no audio files are shipped. */
 export type SfxName =
   | 'click' | 'move' | 'card' | 'deal' | 'flip' | 'win' | 'lose' | 'error'
-  | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn' | 'place' | 'siren';
+  | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn' | 'place' | 'siren'
+  | 'shoot' | 'zap' | 'jump' | 'hurt' | 'power';
 
 export interface Sfx {
   play(n: SfxName, vol?: number): void;
@@ -94,6 +95,11 @@ export const sfx: Sfx = {
       case 'thud': tone(c, 120, 0.12, 'sine', 0.5, 0, 0.5); break;
       case 'place': noise(c, 0.025, 0.45, 0, 4200); tone(c, 210, 0.07, 'sine', 0.3, 0, 0.7); break;
       case 'siren': for (let i = 0; i < 6; i++) tone(c, i % 2 ? 960 : 720, 0.2, 'square', 0.07, i * 0.2); break;
+      case 'shoot': tone(c, 760, 0.07, 'square', 0.07, 0, 0.35); noise(c, 0.04, 0.12, 0, 2600); break;
+      case 'zap': tone(c, 1400, 0.14, 'sawtooth', 0.06, 0, 0.22); tone(c, 700, 0.1, 'sine', 0.1, 0.02, 0.5); break;
+      case 'jump': tone(c, 260, 0.13, 'square', 0.06, 0, 2.4); break;
+      case 'hurt': tone(c, 240, 0.2, 'sawtooth', 0.14, 0, 0.45); break;
+      case 'power': [660, 880, 1100, 1320].forEach((f, i) => tone(c, f, 0.1, 'square', 0.07, i * 0.05)); break;
     }
   },
 };

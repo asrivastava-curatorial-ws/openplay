@@ -618,6 +618,36 @@ function motif(s: IconSpec) {
           <circle cx="42" cy="42" r="8" fill="#5a2410" /><ellipse cx="39.5" cy="39" rx="2.6" ry="1.3" fill="#fff" opacity=".5" />
         </>
       );
+    case 'mutant':
+      return (
+        <g shape-rendering="crispEdges">
+          <rect x="7" y="7" width="50" height="50" rx="5" fill="#0000aa" />
+          {[[8, 22, 9], [18, 16, 8], [27, 26, 7], [35, 12, 10], [46, 20, 10]].map(([x, y, w], i) => <rect key={i} x={x} y={y} width={w} height={46 - y} fill="#000" />)}
+          {[[10, 26], [20, 20], [21, 28], [37, 16], [40, 24], [48, 24], [51, 32], [29, 30]].map(([x, y], i) => <rect key={'w' + i} x={x} y={y} width="2" height="2" fill="#ffff55" />)}
+          <rect x="7" y="46" width="50" height="11" fill="#aa0000" /><rect x="7" y="46" width="50" height="2" fill="#aaaaaa" />
+          <rect x="15" y="31" width="5" height="2" fill="#aa0000" /><rect x="15" y="33" width="5" height="4" fill="#ffbb88" /><rect x="16" y="34" width="4" height="1" fill="#000" />
+          <rect x="14" y="37" width="6" height="5" fill="#0000aa" stroke="#5555ff" stroke-width=".6" /><rect x="15" y="42" width="2" height="4" fill="#555" /><rect x="18" y="42" width="2" height="4" fill="#555" />
+          <rect x="19" y="38" width="7" height="2" fill="#555" /><rect x="29" y="38.5" width="5" height="1.5" fill="#ffff55" />
+          <rect x="38" y="38" width="14" height="8" rx="3" fill="#aa00aa" /><rect x="40" y="36" width="9" height="3" rx="1.5" fill="#ff55ff" />
+          <rect x="39" y="31" width="1.5" height="6" fill="#aa00aa" /><rect x="42" y="30" width="1.5" height="7" fill="#aa00aa" />
+          <rect x="38" y="29.5" width="3" height="3" fill="#ffff55" /><rect x="41.5" y="28.5" width="3" height="3" fill="#ffff55" />
+        </g>
+      );
+    case 'business':
+      return (
+        <>
+          <rect x="8" y="8" width="48" height="48" rx="3" fill="#d8ecd8" stroke="#2d6a4f" stroke-width="1.5" />
+          {['#8b5a2b', '#58a6ff', '#db61a2', '#f0883e', '#e5534b', '#e3b341', '#3fb950', '#1f6feb'].map((col, i) => {
+            const side = Math.floor(i / 2), k = i % 2;
+            const pos = [[17 + k * 14, 9, 10, 5], [50, 17 + k * 14, 5, 10], [37 - k * 14, 50, 10, 5], [9, 37 - k * 14, 5, 10]][side];
+            return <rect key={i} x={pos[0]} y={pos[1]} width={pos[2]} height={pos[3]} fill={col} />;
+          })}
+          <rect x="17" y="17" width="30" height="30" fill="#eef7ee" stroke="#9fc5a8" />
+          <path d="M22 36 L28 30 L34 36 V42 H22Z" fill="#2da44e" /><rect x="26.5" y="37" width="3" height="5" fill="#eef7ee" />
+          <rect x="35" y="22" width="9" height="9" rx="2" fill="#fff" stroke="#57606a" /><circle cx="37.5" cy="24.5" r="1" fill="#24292f" /><circle cx="41.5" cy="28.5" r="1" fill="#24292f" /><circle cx="39.5" cy="26.5" r="1" fill="#24292f" />
+          <text x="38" y="44" text-anchor="middle" font-size="8" font-weight="800" font-family={FONT_MONO} fill="#2d6a4f">₹</text>
+        </>
+      );
     case 'zone':
       return (
         <>

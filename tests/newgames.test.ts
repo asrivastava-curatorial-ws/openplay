@@ -81,3 +81,92 @@ describe('business bharat', () => {
     }
   });
 });
+
+import { LEVELS as MC_LEVELS, SECRET as MC_SECRET, build as mcBuild, newGame as mcNew, step as mcStep, type LevelDef as MCLevel } from '../src/games/mutant-city/engine';
+/** can the agent get from the start to every place that matters? (stand cells, walks, falls, jumps up to 3 tiles and 5 across) */
+function mcReach(def: MCLevel, seed = 101) {
+  const { w, h, grid } = mcBuild(def, seed);
+  const shard = def.gate, gate = def.gate.toUpperCase();
+  const run = (open: boolean) => {
+    const block = (x: number, y: number) => x < 0 || x >= w || y >= h ? true : y < 0 ? false : grid[y][x] === '#' || (!open && grid[y][x] === gate);
+    const floor = (x: number, y: number) => block(x, y) || (y >= 0 && y < h && grid[y][x] === '=');
+    const bad = (x: number, y: number) => y >= 0 && y < h && (grid[y][x] === '~' || grid[y][x] === '^');
+    const stand = (x: number, y: number) => y >= 1 && y < h && !block(x, y) && !block(x, y - 1) && floor(x, y + 1) && !bad(x, y) && !bad(x, y + 1);
+    let sx = 0, sy = 0;
+    grid.forEach((row, y) => row.forEach((ch, x) => { if (ch === 'P') { sx = x; sy = y; } }));
+    const seen = new Set<number>([sy * w + sx]), q = [[sx, sy]];
+    while (q.length) {
+      const [x, y] = q.pop()!;
+      const go = (nx: number, ny: number) => { if (nx < 0 || nx >= w || ny < 0 || ny >= h || !stand(nx, ny) || seen.has(ny * w + nx)) return; seen.add(ny * w + nx); q.push([nx, ny]); };
+      for (const dx of [-1, 1]) { if (stand(x + dx, y)) go(x + dx, y); else if (!block(x + dx, y) && !block(x + dx, y - 1)) { let fy = y; while (fy < h && !stand(x + dx, fy)) fy++; go(x + dx, fy); } }
+      for (let dy = 0; dy <= 3; dy++) for (let dx = -5; dx <= 5; dx++) if (Math.abs(dx) <= (dy <= 1 ? 5 : dy === 2 ? 4 : 3) && !block(x, y - dy - 1)) go(x + dx, y - dy);
+      for (let dy = 1; dy <= 8; dy++) for (let dx = -6; dx <= 6; dx++) go(x + dx, y + dy);
+    }
+    const touch = (pred: (ch: string) => boolean) => { const out: boolean[] = []; grid.forEach((row, y) => row.forEach((ch, x) => { if (pred(ch)) { let ok = false; for (let dy = 0; dy <= 4 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) if (seen.has((y + dy) * w + x + dx)) ok = true; out.push(ok); } })); return out; };
+    return { touch };
+  };
+  const closed = run(false), open = run(true);
+  return {
+    shard: def.boss || def.secret ? [true] : closed.touch((ch) => ch === shard),
+    hostage: open.touch((ch) => ch === 'H'), exit: open.touch((ch) => ch === 'X' || ch === 'x'),
+    keys: open.touch((ch) => ch === 'K'), lockers: open.touch((ch) => ch === 'L'), secret: open.touch((ch) => ch === 'S'),
+  };
+}
+describe('mutant city', () => {
+  it('every level can be finished: shard before the gate, then hostage, keys, lockers and the exit', () => {
+    for (const [i, def] of [...MC_LEVELS, MC_SECRET].entries()) for (const seed of [101, 101 + i * 37, 977]) {
+      const r = mcReach(def, seed);
+      for (const [what, list] of Object.entries(r)) expect(list.every(Boolean), `${def.name}: ${what} ${JSON.stringify(list)}`).toBe(true);
+      if (!def.boss && !def.secret) expect(r.shard.length, def.name).toBe(1);
+    }
+  });
+  it('the agent runs, jumps, shoots and picks things up', () => {
+    const g = mcNew(0);
+    const x0 = g.hero.x;
+    for (let k = 0; k < 150; k++) mcStep(g, 1 / 60, { left: false, right: true, jump: false, fire: k % 10 === 0, bomb: false });
+    expect(g.hero.x).toBeGreaterThan(x0 + 60);
+    expect(g.score).toBeGreaterThan(0); // the gems on the start chunk
+    let rose = 0;
+    for (let k = 0; k < 30; k++) { mcStep(g, 1 / 60, { left: false, right: false, jump: true, fire: false, bomb: false }); rose = Math.min(rose, g.hero.vy); }
+    expect(rose).toBeLessThan(-200);
+  });
+  it('the Skull Tank can be destroyed with plasma, and its exit then opens', () => {
+    const g = mcNew(6);
+    const boss = g.ents.find((e) => e.k === 'boss')!;
+    expect(boss).toBeTruthy();
+    g.plasma = 999; g.hero.x = boss.x - 120; g.hero.y = 12 * 16 - 6; g.hero.power = 999;
+    for (let k = 0; k < 60 * 120 && !boss.dead; k++) { g.hero.face = Math.sign(boss.x - g.hero.x) || 1; mcStep(g, 1 / 120, { left: boss.x < g.hero.x, right: false, jump: false, fire: true, bomb: k % 240 === 0 }); g.dialog = ''; }
+    expect(boss.dead).toBe(true);
+    expect(g.grid.some((row) => row.includes('X'))).toBe(true);
+    // walk to the exit
+    const ex = g.grid.flatMap((row, y) => row.map((ch, x) => (ch === 'X' ? [x, y] : null))).find(Boolean)!;
+    g.hero.x = ex[0] * 16 + 3; g.hero.y = ex[1] * 16 - 6;
+    mcStep(g, 1 / 120, { left: false, right: false, jump: false, fire: false, bomb: false });
+    expect(g.done).toBe('exit');
+  });
+  it('the shard opens the gate, the hostage gives the keycard and the exit needs it', () => {
+    const g = mcNew(0);
+    const at = (ch: string) => g.grid.flatMap((row, y) => row.map((c, x) => (c === ch ? [x, y] : null))).find(Boolean) as number[] | undefined;
+    const go = (x: number, y: number, right = false) => { g.hero.x = x * 16 + 3; g.hero.y = y * 16 - 6; g.hero.vx = 0; g.hero.vy = 0; for (let k = 0; k < (right ? 40 : 4); k++) mcStep(g, 1 / 120, { left: false, right, jump: false, fire: false, bomb: false }); };
+    const gate = at('R')!;
+    go(gate[0] - 1, 12, true); expect(at('R')).toBeTruthy(); // no shard yet: still closed
+    const shard = g.items.find((i) => i.k === 'r')!;
+    go(Math.floor(shard.x / 16), Math.floor(shard.y / 16)); expect(g.shards).toContain('r');
+    go(gate[0] - 1, 12, true); expect(at('R')).toBeFalsy();
+    const ex = at('X')!;
+    go(ex[0], ex[1]); expect(g.done).toBe(''); // no keycard
+    const h = g.items.find((i) => i.k === 'H')!;
+    go(Math.floor(h.x / 16), Math.floor(h.y / 16)); expect(g.card).toBe(true); expect(g.dialog).toContain('keycard');
+    g.dialog = '';
+    go(ex[0], ex[1]); expect(g.done).toBe('exit');
+  });
+  it('the secret way out in the tunnels leads to the stash', () => {
+    const g = mcNew(3);
+    const s = g.grid.flatMap((row, y) => row.map((c, x) => (c === 'S' ? [x, y] : null))).find(Boolean)!;
+    g.hero.x = s[0] * 16 + 3; g.hero.y = s[1] * 16 - 6;
+    mcStep(g, 1 / 120, { left: false, right: false, jump: false, fire: false, bomb: false });
+    expect(g.done).toBe('secret');
+    const b = mcNew(-1, { lives: 2, score: 5000, grenades: 1, secretFrom: 3 });
+    expect(b.def.secret).toBe(true); expect(b.score).toBe(5000); expect(b.secretFrom).toBe(3);
+  });
+});
