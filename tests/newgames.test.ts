@@ -1122,3 +1122,11 @@ describe('pipe link', () => {
     expect(rot(1, 1)).toBe(2); expect(rot(8, 1)).toBe(1); expect(rot(5, 1)).toBe(10); expect(rot(3, -1)).toBe(9);
   });
 });
+
+describe('jodi', () => {
+  it('has eighteen different pictures, enough for the biggest table', async () => {
+    const { PICS } = await import('../src/games/jodi/pics');
+    expect(PICS.length).toBeGreaterThanOrEqual(18);
+    expect(new Set(PICS.map((p) => p.name)).size).toBe(PICS.length);
+  });
+});

@@ -833,6 +833,17 @@ function motif(s: IconSpec) {
           <path d="M43 13 L47.7 9.5 L52.4 13 Z" fill="#c0392b" />
         </>
       );
+    case 'jodi':
+      return (
+        <>
+          <rect x="9" y="13" width="20" height="26" rx="3" fill="#1d3b6e" stroke="#e3b341" stroke-width="1.2" transform="rotate(-10 19 26)" />
+          <rect x="22" y="10" width="20" height="26" rx="3" fill="#fbf7ea" stroke="#c9b99a" stroke-width="1.2" />
+          <path d="M32 15 C40 15 42 24 39 29 C36 34 28 34 26 29 C24 24 25 15 32 15 Z" fill="#f6a623" /><path d="M31 15.5 C30 12.5 27.5 11.5 25.5 12 C26.5 14.5 29 15.5 31 15.5 Z" fill="#3fa34d" />
+          <rect x="35" y="26" width="20" height="26" rx="3" fill="#fbf7ea" stroke="#c9b99a" stroke-width="1.2" transform="rotate(9 45 39)" />
+          <g transform="rotate(9 45 39)"><path d="M45 31 C53 31 55 40 52 45 C49 50 41 50 39 45 C37 40 38 31 45 31 Z" fill="#f6a623" /><path d="M44 31.5 C43 28.5 40.5 27.5 38.5 28 C39.5 30.5 42 31.5 44 31.5 Z" fill="#3fa34d" /></g>
+          <rect x="12" y="40" width="20" height="16" rx="3" fill="#1d3b6e" stroke="#e3b341" stroke-width="1.2" />
+        </>
+      );
     case 'godown':
       return (
         <>
