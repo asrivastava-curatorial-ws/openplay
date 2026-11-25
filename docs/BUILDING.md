@@ -26,7 +26,7 @@ package (`.deb`, `.rpm`, `.AppImage`), a Windows installer (`.exe`, `.msi`) and 
 git clone https://github.com/asrivastava-curatorial-ws/openplay.git
 cd openplay
 npm ci
-npm run dev            # the web app at http://localhost:5173 (no WiFi hosting in a browser)
+npm run dev            # the web app at http://localhost:1420 (no WiFi hosting in a browser)
 npx tauri dev          # the desktop app, with WiFi hosting
 npm test               # all tests
 npm run build          # type-check and build the web app into dist/
