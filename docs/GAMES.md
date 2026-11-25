@@ -147,7 +147,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Game | id | Notes | Status |
 |---|---|---|---|
 | Blockfall | blockfall | inspired by Tetris | ✅ |
-| Brick Blitz | brick-blitz | inspired by DX-Ball | ✅ |
+| Brick Blitz | brick-blitz | inspired by DX-Ball 2 · 24 boards · 20 capsules · special bricks | ✅ |
 | Bubble Burst | bubble-burst | bubble shooter | ✅ |
 | Mithai Match | mithai-match | match-3 with Indian sweets (inspired by Candy Crush) | ✅ |
 | Snake Arena 3D | snake-arena-3d | inspired by AxySnake | ✅ |
