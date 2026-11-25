@@ -32,6 +32,15 @@ export const GAMES: GameMeta[] = [
   G('canasta', 'Canasta', 'cards', 'Partners build canastas with two decks and jokers.', [4, 4], { m: 'cards', t: '♥' }, () => import('./canasta'), { lan: true, ai: true, tags: ['meld', 'partners'] }),
   G('cribbage', 'Cribbage', 'cards', 'Peg to 121 with fifteens, pairs and runs.', [2, 2], { m: 'card', t: '15', c: '#9a6700' }, () => import('./cribbage'), { lan: true, ai: true, tags: ['pegging'] }),
   G('war', 'War', 'cards', 'Flip cards — the higher card wins. Watch for war!', [2, 2], { m: 'cards', t: '♦' }, () => import('./war'), { lan: true, ai: true, tags: ['kids', 'luck'] }),
+  // ---------- casino ----------
+  G('holdem', "Texas Hold'em", 'casino', 'No-limit poker: two hole cards, five on the board.', [2, 8], { m: 'cards', t: '♠' }, () => import('./holdem'), { lan: true, ai: true, def: 6, tags: ['poker', 'chips'] }),
+  G('omaha', 'Omaha', 'casino', 'Pot-limit poker with four hole cards — use exactly two.', [2, 8], { m: 'card', t: 'PLO', c: '#8250df' }, () => import('./omaha'), { lan: true, ai: true, def: 6, tags: ['poker', 'chips'] }),
+  G('five-card-draw', 'Five Card Draw', 'casino', 'Bet, swap up to three cards, bet again.', [2, 6], { m: 'card', t: '5', c: '#1f2328' }, () => import('./five-card-draw'), { lan: true, ai: true, def: 4, tags: ['poker', 'chips'] }),
+  G('seven-card-stud', 'Seven Card Stud', 'casino', 'Fixed-limit stud: four cards up, three down.', [2, 7], { m: 'card', t: '7', c: '#cf222e' }, () => import('./seven-card-stud'), { lan: true, ai: true, def: 5, tags: ['poker', 'chips'] }),
+  G('blackjack', 'Blackjack', 'casino', 'Beat the dealer to 21 — split, double or stand.', [1, 4], { m: 'chip', t: '21', c: '#1a7f37' }, () => import('./blackjack'), { lan: true, ai: true, def: 1, tags: ['21', 'pontoon', 'chips'] }),
+  G('baccarat', 'Baccarat', 'casino', 'Back the Player, the Banker or a tie.', [1, 4], { m: 'chip', t: '9', c: '#cf222e' }, () => import('./baccarat'), { lan: true, ai: true, def: 1, tags: ['punto banco', 'chips'] }),
+  G('video-poker', 'Video Poker', 'casino', 'Jacks or Better and Deuces Wild machines.', [1, 1], { m: 'chip', t: 'JoB', c: '#0969da' }, () => import('./video-poker'), { tags: ['poker', 'machine'] }),
+  G('pai-gow', 'Pai Gow Poker', 'casino', 'Split seven cards into a high and a low hand.', [1, 1], { m: 'chip', t: '7·2', c: '#9a6700' }, () => import('./pai-gow'), { tags: ['poker', 'joker'] }),
   // ---------- strategy ----------
   G('tile-rummy', 'Tile Rummy', 'strategy', 'Play runs and groups of numbered tiles.', [2, 4], { m: 'tiles', t: '789', c: '#cf222e', c2: '#fbf7ea' }, () => import('./tile-rummy'), { lan: true, ai: true, def: 4, tags: ['tiles', 'rummy squares'] }),
   // ---------- board ----------

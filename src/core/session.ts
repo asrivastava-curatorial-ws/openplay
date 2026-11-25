@@ -122,9 +122,15 @@ export class Session {
   }
 
   private push() {
+    this.result = this.engine.result(this.state);
+    // only computer players left at the table (everyone else cashed out or went broke): stop here
+    const E = this.engine;
+    if (!this.result && E.active && E.finish && this.seats.some((x) => x.kind !== 'bot' && x.kind !== 'open')) {
+      const people = E.active(this.state).filter((i) => this.seats[i] && this.seats[i].kind !== 'bot' && this.seats[i].kind !== 'open');
+      if (!people.length) { this.state = E.finish(this.state); this.result = E.result(this.state); }
+    }
     this.history.push(this.state);
     if (this.history.length > 500) this.history.splice(0, this.history.length - 500);
-    this.result = this.engine.result(this.state);
     this.emit();
     this.schedule();
   }

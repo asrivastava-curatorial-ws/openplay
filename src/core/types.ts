@@ -59,6 +59,10 @@ export interface TurnEngine<S = any, A extends Action = Action, V = any> {
   advance?(s: S): S;
   pause?(s: S): number;
   status?(s: S, seat: number): string;
+  /** seats still taking part (casino tables: not cashed out or broke). When none of them is a
+   *  person any more, the session ends the game at once with finish(). */
+  active?(s: S): number[];
+  finish?(s: S): S;
 }
 
 export interface SceneCtx {

@@ -343,7 +343,9 @@ export function SceneView({ scene, legal, interactive, onAction, hint }: SceneVi
   for (const id of next) {
     if (!isBtn(id)) continue;
     const a = live.find((a) => consistent(a, sel) && P(a).includes(id));
-    buttons.push({ id, label: (a && a.label) || id.slice(1).replace(/[-_]/g, ' '), hint: hintIds.has(id) });
+    const isLast = a && P(a)[P(a).length - 1] === id;
+    const label = (a && a.btn && a.btn[id]) || (isLast && a && a.label) || id.slice(1).replace(/[-_]/g, ' ');
+    buttons.push({ id, label, hint: hintIds.has(id) });
   }
 
   const dragIds = drag?.ids;

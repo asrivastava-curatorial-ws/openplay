@@ -274,6 +274,15 @@ function motif(s: IconSpec) {
           <circle cx="32" cy="33" r="7" fill={c} opacity=".75" />
         </>
       );
+    case 'chip':
+      return (
+        <>
+          <circle cx="32" cy="32" r="23" fill={c} />
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#fbfbf8" stroke-width="6" stroke-dasharray="9 9.06" />
+          <circle cx="32" cy="32" r="15.5" fill="#0d1117" stroke="#fbfbf8" stroke-width="1.5" stroke-dasharray="3 2" />
+          <text x="32" y={t.length > 2 ? 36 : 38} text-anchor="middle" font-size={t.length > 2 ? 11 : 16} font-weight="800" font-family={FONT_MONO} fill="#fbfbf8">{t}</text>
+        </>
+      );
     default:
       return <text x="32" y="42" text-anchor="middle" font-size="26" font-weight="800" font-family={FONT_MONO} fill={c2}>{t || '?'}</text>;
   }

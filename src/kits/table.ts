@@ -66,7 +66,7 @@ export function table(ctx: SceneCtx, o: TableOpts) {
       // open hand: small face-up row
       const sc = 0.62;
       const xs = rowX(h.length, sp.x, Math.min(560, g.W * 0.46), CW * sc, 0.4);
-      h.forEach((c, i) => items.push({ k: 'card', id: 'c' + c, v: c, x: xs[i], y: sp.y - CH * sc / 2, s: sc, z: 5 + i }));
+      h.forEach((c, i) => items.push({ k: 'card', id: c < 0 ? `h${p}_${i}` : 'c' + c, v: c < 0 ? null : c, x: xs[i], y: sp.y - CH * sc / 2, s: sc, z: 5 + i }));
     } else {
       const cnt = h;
       const sc = 0.5;
