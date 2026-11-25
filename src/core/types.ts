@@ -1,0 +1,159 @@
+import type { FunctionComponent } from 'preact';
+import type { Scene } from './scene';
+import type { Settings } from './store';
+import type { Sfx, SfxName } from './audio';
+
+export type Category =
+  | 'cards' | 'solitaire' | 'casino' | 'board' | 'traditional'
+  | 'strategy' | 'dice' | 'puzzle' | 'word' | 'arcade';
+
+export type Level = 1 | 2 | 3;
+
+export interface Result {
+  winners: number[];
+  scores?: number[];
+  text?: string;
+  draw?: boolean;
+}
+
+export interface OptionDef {
+  key: string;
+  label: string;
+  type: 'select' | 'toggle' | 'number';
+  default: any;
+  choices?: { value: any; label: string }[];
+  min?: number;
+  max?: number;
+  /** only show when this predicate on current options is true */
+  when?: (o: Record<string, any>) => boolean;
+}
+
+export interface SetupOpts {
+  players: number;
+  seed: number;
+  options: Record<string, any>;
+}
+
+/** Every action is plain JSON. `path` is the sequence of scene ids the player clicks to perform it.
+ *  Ids beginning with "@" are buttons. When `set` is true the non-button ids may be chosen in any order. */
+export interface Action {
+  path?: string[];
+  label?: string;
+  set?: boolean;
+  [k: string]: any;
+}
+
+export interface TurnEngine<S = any, A extends Action = Action, V = any> {
+  /** true when players hold secret information (hands, racks) */
+  hidden?: boolean;
+  setup(o: SetupOpts): S;
+  /** seats that must act now; empty while an automatic step is pending or when the game is over */
+  toAct(s: S): number[];
+  legal(s: S, seat: number): A[];
+  apply(s: S, a: A, seat: number): S;
+  /** what `seat` is allowed to see; seat -1 = spectator */
+  view?(s: S, seat: number): V;
+  result(s: S): Result | null;
+  bot?(s: S, seat: number, level: Level): A | Promise<A>;
+  /** automatic step (collect trick, deal next round) when toAct() is empty and the game is not over */
+  advance?(s: S): S;
+  pause?(s: S): number;
+  status?(s: S, seat: number): string;
+}
+
+export interface SceneCtx {
+  seat: number;
+  legal: Action[];
+  names: string[];
+  portrait: boolean;
+  players: number;
+  local: boolean[];
+  settings: Settings;
+  acting: number[];
+}
+
+export type SceneFn<V = any> = (v: V, ctx: SceneCtx) => Scene;
+
+export interface TurnGame<S = any, A extends Action = Action, V = any> {
+  kind: 'turn';
+  engine: TurnEngine<S, A, V>;
+  scene: SceneFn<V>;
+  options?: OptionDef[];
+  rules: string;
+  /** run the computer player in a Web Worker (heavy searches) */
+  workerBot?: boolean;
+  /** sound for an action (default: card or move sound) */
+  sound?(a: Action): SfxName | null;
+}
+
+export interface EndInfo {
+  won?: boolean;
+  draw?: boolean;
+  score?: number;
+  /** lower is better when true (e.g. time, moves) */
+  lowIsBetter?: boolean;
+  time?: number;
+  text?: string;
+}
+
+export interface GameProps {
+  options: Record<string, any>;
+  seed: number;
+  settings: Settings;
+  sfx: Sfx;
+  players: number;
+  /** seats for local multiplayer component games: true = human, false = computer */
+  humans: boolean[];
+  level: Level;
+  onEnd(e: EndInfo): void;
+  /** register a handler for the toolbar's "New game" button */
+  newGame: number;
+}
+
+export interface ComponentGame {
+  kind: 'component';
+  Component: FunctionComponent<GameProps>;
+  options?: OptionDef[];
+  rules: string;
+  /** supports local multi-human seats (air hockey, carrom) */
+  localPlayers?: boolean;
+}
+
+export type GameImpl = TurnGame | ComponentGame;
+
+export interface IconSpec {
+  /** motif */
+  m: string;
+  /** main glyph / text */
+  t?: string;
+  /** accent colour */
+  c?: string;
+  /** second colour */
+  c2?: string;
+}
+
+export interface GameMeta {
+  id: string;
+  name: string;
+  cat: Category;
+  blurb: string;
+  players: [number, number];
+  /** playable over WiFi */
+  lan?: boolean;
+  /** has computer opponents */
+  ai?: boolean;
+  icon: IconSpec;
+  tags?: string[];
+  /** default number of players in setup */
+  defPlayers?: number;
+  load(): Promise<{ default: GameImpl }>;
+}
+
+export type SeatKind = 'human' | 'bot' | 'remote' | 'open';
+
+export interface SeatCfg {
+  kind: SeatKind;
+  name: string;
+  level?: Level;
+  client?: number;
+}

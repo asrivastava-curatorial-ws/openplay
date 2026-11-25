@@ -1,0 +1,301 @@
+import type { IconSpec } from '../core/types';
+import { SUIT_PATH } from '../kits/cards';
+
+const suitIdx: Record<string, number> = { '♣': 0, '♦': 1, '♥': 2, '♠': 3 };
+const FONT_SYM = "'OpenPlay Symbols','Noto Sans Symbols 2','DejaVu Sans',sans-serif";
+const FONT_CJK = "'OpenPlay CJK','Noto Serif CJK TC',serif";
+const FONT_MONO = "'JetBrains Mono',monospace";
+
+function suit(ch: string, x: number, y: number, sz: number, fill: string) {
+  const i = suitIdx[ch] ?? 3;
+  return <path d={SUIT_PATH[i]} fill={fill} transform={`translate(${x} ${y}) scale(${sz / 24}) translate(-12 -12)`} />;
+}
+
+function motif(s: IconSpec) {
+  const c = s.c || '#58a6ff';
+  const c2 = s.c2 || '#e6edf3';
+  const t = s.t || '';
+  switch (s.m) {
+    case 'cards': {
+      const red = t === '♥' || t === '♦';
+      return (
+        <>
+          <rect x="14" y="14" width="26" height="36" rx="4" fill="#fbfbf8" stroke="#9aa4ae" transform="rotate(-14 27 32)" />
+          <rect x="24" y="12" width="26" height="36" rx="4" fill="#fbfbf8" stroke="#9aa4ae" transform="rotate(10 37 30)" />
+          {suit(t || '♠', 37, 30, 16, red ? '#cf222e' : '#1f2328')}
+        </>
+      );
+    }
+    case 'card':
+      return (
+        <>
+          <rect x="18" y="10" width="28" height="42" rx="4" fill="#fbfbf8" stroke="#9aa4ae" />
+          <text x="32" y="38" text-anchor="middle" font-size={t.length > 2 ? 11 : 17} font-weight="800" font-family={FONT_MONO} fill={c}>{t}</text>
+        </>
+      );
+    case 'solitaire':
+      return (
+        <>
+          {[0, 1, 2, 3].map((i) => <rect key={i} x={8 + i * 12} y={12 + i * 5} width="16" height="22" rx="2.5" fill={i % 2 ? '#fbfbf8' : '#2f5aa8'} stroke="#9aa4ae" />)}
+          {suit(t || '♥', 50, 44, 12, '#cf222e')}
+        </>
+      );
+    case 'piece':
+      return <text x="32" y="47" text-anchor="middle" font-size="40" font-family={FONT_SYM} fill={c2} stroke="#000" stroke-width="1">{t}</text>;
+    case 'cjk':
+      return (
+        <>
+          <circle cx="32" cy="32" r="20" fill="#f3d9a4" stroke="#8a5a1f" stroke-width="2.5" />
+          <text x="32" y="41" text-anchor="middle" font-size="24" font-weight="800" font-family={FONT_CJK} fill={c}>{t}</text>
+        </>
+      );
+    case 'shogi':
+      return (
+        <>
+          <path d="M32 9L46 16L48 54H16L18 16Z" fill="#f3d9a4" stroke="#8a5a1f" stroke-width="2" />
+          <text x="32" y="44" text-anchor="middle" font-size="22" font-weight="800" font-family={FONT_CJK} fill="#222">{t}</text>
+        </>
+      );
+    case 'stones':
+      return (
+        <>
+          <path d="M12 20H52M12 32H52M12 44H52M20 12V52M32 12V52M44 12V52" stroke="#5a4520" stroke-width="1.5" />
+          <circle cx="20" cy="32" r="6" fill="#111" /><circle cx="32" cy="20" r="6" fill="#f2f2ee" stroke="#999" />
+          <circle cx="44" cy="44" r="6" fill="#111" /><circle cx="32" cy="44" r="6" fill="#f2f2ee" stroke="#999" />
+        </>
+      );
+    case 'board': {
+      const sq = [];
+      for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) if ((r + q) % 2) sq.push(<rect key={r * 4 + q} x={12 + q * 10} y={12 + r * 10} width="10" height="10" fill="#7a4f2a" />);
+      return (
+        <>
+          <rect x="12" y="12" width="40" height="40" fill="#e8c99a" />{sq}
+          <circle cx="27" cy="27" r="4" fill={c} stroke="#000" /><circle cx="37" cy="37" r="4" fill={c2} stroke="#000" />
+        </>
+      );
+    }
+    case 'discs':
+      return (
+        <>
+          <rect x="10" y="10" width="44" height="44" rx="4" fill={s.c2 || '#1d5c3a'} />
+          {[[24, 24, '#111'], [40, 24, '#eee'], [24, 40, '#eee'], [40, 40, '#111']].map(([x, y, f], i) => <circle key={i} cx={x as number} cy={y as number} r="7" fill={f as string} stroke="#000" stroke-width=".8" />)}
+        </>
+      );
+    case 'grid4':
+      return (
+        <>
+          <rect x="10" y="12" width="44" height="40" rx="4" fill="#1f6feb" />
+          {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((q) => <circle key={r * 4 + q} cx={16 + q * 10.5} cy={18 + r * 9.5} r="3.6" fill={(r * 4 + q) % 3 === 0 ? '#e5534b' : (r * 4 + q) % 5 === 0 ? '#e3b341' : '#0d1117'} />))}
+        </>
+      );
+    case 'grid': {
+      const cells = [];
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) cells.push(<rect key={r * 3 + q} x={12 + q * 13.3} y={12 + r * 13.3} width="13.3" height="13.3" fill="none" stroke={c2} stroke-width="1" />);
+      return (
+        <>
+          <rect x="12" y="12" width="40" height="40" fill="none" stroke={c2} stroke-width="2.5" />{cells}
+          {t.split('').slice(0, 9).map((ch, i) => <text key={i} x={18.6 + (i % 3) * 13.3} y={23 + Math.floor(i / 3) * 13.3} text-anchor="middle" font-size="10" font-weight="800" font-family={FONT_MONO} fill={c}>{ch === '.' ? '' : ch}</text>)}
+        </>
+      );
+    }
+    case 'dice':
+      return (
+        <>
+          <rect x="10" y="16" width="26" height="26" rx="5" fill="#fbfbf8" stroke="#57606a" transform="rotate(-12 23 29)" />
+          <rect x="30" y="24" width="26" height="26" rx="5" fill={c} stroke="#000" transform="rotate(10 43 37)" />
+          <circle cx="17" cy="23" r="2.4" fill="#1f2328" /><circle cx="23" cy="29" r="2.4" fill="#1f2328" /><circle cx="29" cy="35" r="2.4" fill="#1f2328" />
+          <circle cx="38" cy="31" r="2.4" fill="#fff" /><circle cx="48" cy="43" r="2.4" fill="#fff" />
+        </>
+      );
+    case 'tiles': {
+      const L = (t || 'ABC').slice(0, 4).split('');
+      const w = 44 / L.length;
+      return (
+        <>
+          {L.map((ch, i) => (
+            <g key={i}>
+              <rect x={10 + i * w + 1} y="22" width={w - 2} height={w - 2} rx="3" fill={s.c2 || '#f3d9a4'} stroke="#8a5a1f" />
+              <text x={10 + i * w + w / 2} y={22 + w * 0.68} text-anchor="middle" font-size={w * 0.62} font-weight="800" font-family={FONT_MONO} fill={c}>{ch}</text>
+            </g>
+          ))}
+        </>
+      );
+    }
+    case 'race':
+      return (
+        <>
+          <rect x="26" y="8" width="12" height="48" fill="#fbfbf8" stroke="#888" /><rect x="8" y="26" width="48" height="12" fill="#fbfbf8" stroke="#888" />
+          <rect x="8" y="8" width="16" height="16" fill="#e5534b" /><rect x="40" y="8" width="16" height="16" fill="#3fb950" />
+          <rect x="8" y="40" width="16" height="16" fill="#4493f8" /><rect x="40" y="40" width="16" height="16" fill="#e3b341" />
+          <polygon points="26,26 38,26 32,32" fill="#3fb950" /><polygon points="26,38 38,38 32,32" fill="#4493f8" />
+        </>
+      );
+    case 'text':
+      return <text x="32" y={t.length > 3 ? 39 : 43} text-anchor="middle" font-size={t.length > 4 ? 13 : t.length > 3 ? 17 : t.length > 2 ? 21 : 30} font-weight="800" font-family={FONT_MONO} fill={c2}>{t}</text>;
+    case 'deva':
+      return <text x="32" y="43" text-anchor="middle" font-size="28" font-weight="700" font-family="'Noto Sans Devanagari',sans-serif" fill={c2}>{t}</text>;
+    case 'blocks':
+      return (
+        <>
+          {[[16, 36, '#e5534b'], [26, 36, '#e5534b'], [26, 26, '#e5534b'], [36, 36, '#4493f8'], [46, 36, '#4493f8'], [46, 26, '#4493f8'], [46, 16, '#4493f8'], [16, 46, '#3fb950'], [26, 46, '#3fb950'], [36, 46, '#e3b341'], [46, 46, '#e3b341']].map(([x, y, f], i) => (
+            <rect key={i} x={(x as number) - 5} y={(y as number) - 5} width="10" height="10" rx="1.5" fill={f as string} stroke="#0d1117" />
+          ))}
+        </>
+      );
+    case 'bricks':
+      return (
+        <>
+          {[0, 1, 2].map((r) => [0, 1, 2, 3].map((q) => <rect key={r * 4 + q} x={10 + q * 11} y={12 + r * 7} width="10" height="6" rx="1" fill={['#e5534b', '#e3b341', '#3fb950'][r]} />))}
+          <circle cx="36" cy="40" r="3.5" fill="#fff" /><rect x="22" y="49" width="20" height="4" rx="2" fill={c} />
+        </>
+      );
+    case 'snake':
+      return (
+        <>
+          <path d="M14 46 Q14 34 26 34 H38 Q50 34 50 22 Q50 14 42 14" fill="none" stroke={c} stroke-width="7" stroke-linecap="round" />
+          <circle cx="42" cy="14" r="5" fill={c} /><circle cx="44" cy="12.5" r="1.4" fill="#000" /><circle cx="18" cy="52" r="3.5" fill="#e5534b" />
+        </>
+      );
+    case 'hex':
+      return (
+        <>
+          {[[32, 20], [21, 32], [43, 32], [32, 44]].map(([x, y], i) => (
+            <polygon key={i} points={Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 3 * k + Math.PI / 6; return `${x + Math.cos(a) * 9.5},${y + Math.sin(a) * 9.5}`; }).join(' ')} fill={[c, '#3fb950', '#e3b341', '#bc8cff'][i]} stroke="#0d1117" stroke-width="1.5" />
+          ))}
+        </>
+      );
+    case 'mahjong':
+      return (
+        <>
+          <rect x="16" y="10" width="32" height="44" rx="5" fill="#2f8f5b" /><rect x="14" y="8" width="32" height="44" rx="5" fill="#fbfbf3" stroke="#8a8a7a" />
+          <text x="30" y="40" text-anchor="middle" font-size="22" font-weight="800" font-family={FONT_CJK} fill={c}>{t}</text>
+        </>
+      );
+    case 'domino':
+      return (
+        <>
+          <rect x="20" y="8" width="24" height="48" rx="5" fill="#fbfbf8" stroke="#57606a" transform="rotate(20 32 32)" />
+          <g transform="rotate(20 32 32)">
+            <line x1="22" y1="32" x2="42" y2="32" stroke="#57606a" />
+            <circle cx="27" cy="16" r="2.4" fill="#1f2328" /><circle cx="37" cy="24" r="2.4" fill="#1f2328" /><circle cx="32" cy="20" r="2.4" fill="#1f2328" />
+            <circle cx="27" cy="40" r="2.4" fill="#1f2328" /><circle cx="37" cy="48" r="2.4" fill="#1f2328" />
+          </g>
+        </>
+      );
+    case 'bubbles':
+      return (
+        <>
+          {[[20, 18, '#e5534b'], [32, 18, '#4493f8'], [44, 18, '#3fb950'], [26, 28, '#e3b341'], [38, 28, '#e5534b']].map(([x, y, f], i) => <circle key={i} cx={x as number} cy={y as number} r="6" fill={f as string} />)}
+          <path d="M32 54 L32 40" stroke="#e6edf3" stroke-width="2.5" /><circle cx="32" cy="40" r="6" fill="#bc8cff" />
+        </>
+      );
+    case 'cube':
+      return (
+        <>
+          <polygon points="32,10 52,21 32,32 12,21" fill="#f2f2f2" stroke="#111" />
+          <polygon points="12,21 32,32 32,54 12,43" fill="#e5534b" stroke="#111" />
+          <polygon points="52,21 32,32 32,54 52,43" fill="#4493f8" stroke="#111" />
+          <path d="M18.7 24.7L38.7 13.7M25.3 28.3L45.3 17.3M12 28.3L32 39.3M12 35.7L32 46.7M52 28.3L32 39.3M52 35.7L32 46.7M18.7 24.7V46.7M25.3 28.3V50.3M45.3 24.7V46.7M38.7 28.3V50.3" stroke="#111" stroke-width="1" />
+        </>
+      );
+    case 'road':
+      return (
+        <>
+          <polygon points="28,12 36,12 56,54 8,54" fill="#3d444d" /><path d="M32 16V22M32 28V36M32 42V52" stroke="#fff" stroke-width="2" />
+          <circle cx="20" cy="46" r="4" fill={c} /><rect x="16" y="40" width="8" height="6" rx="2" fill={c} />
+        </>
+      );
+    case 'runner':
+      return (
+        <>
+          <polygon points="26,10 38,10 54,54 10,54" fill="#a0522d" /><path d="M22 30H42M17 42H47" stroke="#e3b341" stroke-width="2" />
+          <circle cx="32" cy="24" r="4" fill={c} /><path d="M32 28L30 38L26 44M30 38L36 44M31 31L37 34M31 31L25 33" stroke={c} stroke-width="2.5" stroke-linecap="round" />
+        </>
+      );
+    case 'pinball':
+      return (
+        <>
+          <rect x="14" y="8" width="36" height="48" rx="12" fill="#21262d" stroke={c} stroke-width="2" />
+          <circle cx="26" cy="22" r="5" fill="#e5534b" /><circle cx="38" cy="22" r="5" fill="#e3b341" /><circle cx="32" cy="32" r="5" fill="#3fb950" />
+          <path d="M20 48L29 51M44 48L35 51" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" /><circle cx="34" cy="42" r="2.6" fill="#fff" />
+        </>
+      );
+    case 'gem':
+      return (
+        <>
+          <polygon points="20,18 44,18 54,28 32,54 10,28" fill={c} stroke="#fff" stroke-width="1.2" />
+          <path d="M10 28H54M20 18L26 28L32 54L38 28L44 18M26 28L32 18L38 28" stroke="#fff" stroke-width="1" fill="none" opacity=".7" />
+        </>
+      );
+    case 'mine':
+      return (
+        <>
+          {[0, 45, 90, 135].map((a) => <line key={a} x1="32" y1="14" x2="32" y2="50" stroke="#e6edf3" stroke-width="3" transform={`rotate(${a} 32 32)`} />)}
+          <circle cx="32" cy="32" r="12" fill="#1f2328" stroke="#e6edf3" stroke-width="2" /><circle cx="28" cy="28" r="3" fill="#fff" />
+        </>
+      );
+    case 'jigsaw':
+      return <path d="M14 18H26A5 5 0 1 1 36 18H48V30A5 5 0 1 0 48 40V52H36A5 5 0 1 1 26 52H14V40A5 5 0 1 0 14 30Z" fill={c} stroke="#fff" stroke-width="1.5" />;
+    case 'rail':
+      return (
+        <>
+          <path d="M12 46 Q24 14 52 18" fill="none" stroke="#8b949e" stroke-width="9" />
+          <path d="M12 46 Q24 14 52 18" fill="none" stroke={c} stroke-width="6" stroke-dasharray="5 2" />
+          <circle cx="12" cy="46" r="5" fill="#e6edf3" /><circle cx="52" cy="18" r="5" fill="#e6edf3" />
+        </>
+      );
+    case 'map':
+      return (
+        <>
+          <path d="M10 22Q18 12 28 18T44 14Q54 18 52 30Q46 34 50 44Q38 54 30 46Q20 50 14 42Q8 34 10 22Z" fill={c} stroke="#e6edf3" stroke-width="1.5" />
+          <path d="M26 20L30 34L44 30M30 34L22 44" stroke="#0d1117" stroke-width="1.5" fill="none" />
+        </>
+      );
+    case 'hockey':
+      return (
+        <>
+          <rect x="14" y="8" width="36" height="48" rx="6" fill="#cfe8ff" stroke="#58a6ff" /><line x1="14" y1="32" x2="50" y2="32" stroke="#e5534b" stroke-width="1.5" />
+          <circle cx="32" cy="18" r="6" fill="#4493f8" /><circle cx="32" cy="46" r="6" fill="#e5534b" /><circle cx="38" cy="32" r="3" fill="#111" />
+        </>
+      );
+    case 'carrom':
+      return (
+        <>
+          <rect x="10" y="10" width="44" height="44" rx="3" fill="#e8c99a" stroke="#7a4f2a" stroke-width="3" />
+          {[[13, 13], [51, 13], [13, 51], [51, 51]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.5" fill="#222" />)}
+          <circle cx="32" cy="32" r="4.5" fill="#db61a2" /><circle cx="25" cy="27" r="3.6" fill="#f5f5f5" stroke="#999" /><circle cx="39" cy="37" r="3.6" fill="#333" /><circle cx="32" cy="46" r="4.8" fill="#58a6ff" />
+        </>
+      );
+    case 'bingo':
+      return (
+        <>
+          <rect x="10" y="10" width="44" height="44" rx="4" fill="#fbfbf8" />
+          {[0, 1, 2].map((r) => [0, 1, 2].map((q) => <text key={r * 3 + q} x={18 + q * 14} y={24 + r * 13} text-anchor="middle" font-size="9" font-weight="800" font-family={FONT_MONO} fill="#1f2328">{(r * 3 + q) * 7 + 3}</text>))}
+          <circle cx="32" cy="33" r="7" fill={c} opacity=".75" />
+        </>
+      );
+    default:
+      return <text x="32" y="42" text-anchor="middle" font-size="26" font-weight="800" font-family={FONT_MONO} fill={c2}>{t || '?'}</text>;
+  }
+}
+
+export function GameIcon({ icon, cls = 'ic' }: { icon: IconSpec; cls?: string }) {
+  const bg = icon.m === 'piece' || icon.m === 'text' || icon.m === 'deva' ? icon.c || '#1f6feb' : '#21262d';
+  return (
+    <svg class={cls} viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill={bg} />
+      <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2" />
+      {motif(icon)}
+    </svg>
+  );
+}
+
+export function Logo() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#161b22" stroke="#30363d" stroke-width="2" />
+      <path d="M24 16L50 32L24 48Z" fill="#3fb950" />
+      <circle cx="16" cy="18" r="4" fill="#58a6ff" /><circle cx="16" cy="32" r="4" fill="#e3b341" /><circle cx="16" cy="46" r="4" fill="#e5534b" />
+    </svg>
+  );
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "OpenPlay",
+  "mainBinaryName": "openplay",
+  "version": "1.0.0",
+  "identifier": "io.github.asrivastavacuratorialws.openplay",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "OpenPlay",
+        "width": 1200,
+        "height": 820,
+        "minWidth": 360,
+        "minHeight": 560,
+        "resizable": true,
+        "center": true,
+        "backgroundColor": "#0d1117",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": null,
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Abhisht Srivastava",
+    "homepage": "https://github.com/asrivastava-curatorial-ws/openplay",
+    "copyright": "Copyright © 2026 Abhisht Srivastava. GPL-3.0-or-later.",
+    "license": "GPL-3.0-or-later",
+    "licenseFile": "../LICENSE",
+    "category": "Game",
+    "shortDescription": "Free, offline collection of 114 card, board, puzzle, word and arcade games",
+    "longDescription": "OpenPlay is a free and open-source collection of 114 games: solitaires, card games, casino games, classic and traditional Indian board games, strategy games, dice games, puzzles, English and Hindi word games, and arcade games. Play against the computer, pass-and-play on one device, or connect players over WiFi from the app or any phone browser. No ads, no accounts, no tracking.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "section": "games",
+        "priority": "optional"
+      }
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    },
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}

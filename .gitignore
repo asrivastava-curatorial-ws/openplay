@@ -1,0 +1,13 @@
+node_modules/
+dist/
+public/engines/
+public/data/words-*.txt
+public/data/clues-en.json
+src-tauri/target/
+src-tauri/gen/schemas/
+*.log
+.DS_Store
+/tmp/
+*.keystore
+*.jks
+keystore.properties

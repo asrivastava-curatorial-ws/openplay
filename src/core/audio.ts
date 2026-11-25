@@ -1,0 +1,97 @@
+import { settings } from './store';
+
+/** All sounds are synthesised with WebAudio — no audio files are shipped. */
+export type SfxName =
+  | 'click' | 'move' | 'card' | 'deal' | 'flip' | 'win' | 'lose' | 'error'
+  | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn';
+
+export interface Sfx {
+  play(n: SfxName, vol?: number): void;
+}
+
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+
+function ac(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (!ctx) {
+    const C = (window as any).AudioContext || (window as any).webkitAudioContext;
+    if (!C) return null;
+    try {
+      ctx = new C();
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+    } catch {
+      return null;
+    }
+  }
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  return ctx;
+}
+
+function tone(c: AudioContext, freq: number, dur: number, type: OscillatorType, vol: number, at = 0, slide = 0) {
+  const o = c.createOscillator();
+  const g = c.createGain();
+  const t = c.currentTime + at;
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master!);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+
+function noise(c: AudioContext, dur: number, vol: number, at = 0, hp = 1000) {
+  const len = Math.max(1, Math.floor(c.sampleRate * dur));
+  const b = c.createBuffer(1, len, c.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = c.createBufferSource();
+  s.buffer = b;
+  const f = c.createBiquadFilter();
+  f.type = 'highpass';
+  f.frequency.value = hp;
+  const g = c.createGain();
+  g.gain.value = vol;
+  s.connect(f).connect(g).connect(master!);
+  s.start(c.currentTime + at);
+}
+
+let lastAt: Record<string, number> = {};
+
+export const sfx: Sfx = {
+  play(n, vol = 1) {
+    const st = settings.get();
+    if (!st.sound) return;
+    const now = performance.now();
+    if (lastAt[n] && now - lastAt[n] < 35) return; // de-duplicate bursts
+    lastAt[n] = now;
+    const c = ac();
+    if (!c || !master) return;
+    master.gain.value = st.volume * vol;
+    switch (n) {
+      case 'click': tone(c, 880, 0.05, 'square', 0.08); break;
+      case 'tick': tone(c, 1400, 0.03, 'square', 0.05); break;
+      case 'move': tone(c, 520, 0.08, 'triangle', 0.25); tone(c, 780, 0.06, 'triangle', 0.12, 0.03); break;
+      case 'turn': tone(c, 660, 0.09, 'sine', 0.18); break;
+      case 'card': noise(c, 0.06, 0.35, 0, 2500); break;
+      case 'deal': noise(c, 0.045, 0.3, 0, 3000); break;
+      case 'flip': noise(c, 0.05, 0.25, 0, 1800); tone(c, 300, 0.04, 'sine', 0.08); break;
+      case 'capture': tone(c, 300, 0.12, 'sawtooth', 0.14, 0, 0.5); noise(c, 0.08, 0.2, 0, 800); break;
+      case 'dice': for (let i = 0; i < 5; i++) noise(c, 0.03, 0.35, i * 0.045, 1500 + i * 300); break;
+      case 'pop': tone(c, 600, 0.09, 'sine', 0.3, 0, 2.2); break;
+      case 'coin': tone(c, 988, 0.08, 'square', 0.12); tone(c, 1319, 0.2, 'square', 0.12, 0.07); break;
+      case 'chime': [784, 988, 1175].forEach((f, i) => tone(c, f, 0.35, 'sine', 0.18, i * 0.06)); break;
+      case 'win': [523, 659, 784, 1047].forEach((f, i) => tone(c, f, 0.28, 'triangle', 0.22, i * 0.11)); break;
+      case 'lose': [392, 330, 262].forEach((f, i) => tone(c, f, 0.35, 'triangle', 0.2, i * 0.15)); break;
+      case 'error': tone(c, 180, 0.15, 'square', 0.12); break;
+      case 'bounce': tone(c, 420, 0.06, 'sine', 0.25, 0, 1.6); break;
+      case 'boom': noise(c, 0.35, 0.6, 0, 120); tone(c, 90, 0.4, 'sine', 0.4, 0, 0.4); break;
+      case 'whoosh': noise(c, 0.25, 0.2, 0, 600); break;
+      case 'thud': tone(c, 120, 0.12, 'sine', 0.5, 0, 0.5); break;
+    }
+  },
+};
