@@ -4,7 +4,7 @@ import { settings } from './store';
 export type SfxName =
   | 'click' | 'move' | 'card' | 'deal' | 'flip' | 'win' | 'lose' | 'error'
   | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn' | 'place' | 'siren'
-  | 'shoot' | 'zap' | 'jump' | 'hurt' | 'power' | 'whistle' | 'kick' | 'cheer';
+  | 'shoot' | 'zap' | 'jump' | 'hurt' | 'power' | 'whistle' | 'kick' | 'cheer' | 'gun' | 'reload' | 'glass';
 
 export interface Sfx {
   play(n: SfxName, vol?: number): void;
@@ -102,6 +102,9 @@ export const sfx: Sfx = {
       case 'power': [660, 880, 1100, 1320].forEach((f, i) => tone(c, f, 0.1, 'square', 0.07, i * 0.05)); break;
       case 'whistle': for (let i = 0; i < 9; i++) tone(c, i % 2 ? 2650 : 2850, 0.05, 'sine', 0.11, i * 0.045); break;
       case 'kick': noise(c, 0.05, 0.5, 0, 500); tone(c, 140, 0.08, 'sine', 0.35, 0, 0.6); break;
+      case 'gun': noise(c, 0.16, 0.75, 0, 380); noise(c, 0.04, 0.55, 0, 3200); tone(c, 150, 0.11, 'square', 0.16, 0, 0.35); break;
+      case 'reload': noise(c, 0.03, 0.45, 0, 2600); tone(c, 1200, 0.025, 'square', 0.05); noise(c, 0.045, 0.5, 0.12, 1700); tone(c, 700, 0.03, 'square', 0.06, 0.12); break;
+      case 'glass': noise(c, 0.3, 0.32, 0, 4200); for (let i = 0; i < 7; i++) tone(c, 2400 + ((i * 977) % 2600), 0.14, 'sine', 0.045, i * 0.028); break;
       case 'cheer': for (let i = 0; i < 14; i++) noise(c, 0.35, 0.12, i * 0.07, 900 + (i % 4) * 400); [523, 659, 784].forEach((f, i) => tone(c, f, 0.4, 'triangle', 0.1, 0.2 + i * 0.12)); break;
     }
   },

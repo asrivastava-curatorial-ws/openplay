@@ -871,6 +871,21 @@ function motif(s: IconSpec) {
           {[[15, 15, '#e5534b'], [31, 31, '#e5534b'], [49, 15, '#4c8dff'], [49, 49, '#4c8dff'], [15, 40, '#3fb950'], [31, 49, '#3fb950'], [23, 23, '#f5c518']].map(([x, y, c], i) => i < 6 ? <circle key={i} cx={x as number} cy={y as number} r="5" fill={c as string} /> : null)}
         </>
       );
+    case 'railgun':
+      return (
+        <>
+          <rect x="4" y="4" width="56" height="56" rx="7" fill="#3a2f2a" />
+          <rect x="4" y="38" width="56" height="22" rx="0" fill="#5a4a3e" />
+          <rect x="8" y="10" width="16" height="30" fill="#e8a87c" /><rect x="11" y="15" width="5" height="6" fill="#22313f" /><rect x="17" y="15" width="5" height="6" fill="#22313f" /><rect x="8" y="26" width="16" height="4" fill="#b71c1c" />
+          <rect x="44" y="12" width="14" height="28" fill="#a8d5ba" /><rect x="47" y="17" width="4" height="6" fill="#22313f" /><rect x="52" y="17" width="4" height="6" fill="#22313f" />
+          <circle cx="33" cy="23" r="4.4" fill="#c68642" /><path d="M28.8 21 Q33 15.5 37.2 21 Z" fill="#1b1209" /><rect x="29.4" y="22.4" width="7.2" height="1.6" fill="#111" />
+          <path d="M26.5 45 L27.5 30 Q33 27.5 38.5 30 L39.5 45 Z" fill="#8b1e1e" /><path d="M38 31 L45 27.5 L46 29.5 L39.5 33.5 Z" fill="#8b1e1e" /><rect x="44.5" y="25.5" width="6" height="2.6" rx="0.6" fill="#1c1c1c" />
+          <path d="M27 45 L28 56 H32 L33 46 L34 56 H38 L39 45 Z" fill="#1f2a44" />
+          <circle cx="33" cy="33" r="14" fill="none" stroke="#e3b341" stroke-width="3" />
+          <path d="M33 15 V21 M33 45 V51 M15 33 H21 M45 33 H51" stroke="#e3b341" stroke-width="3" stroke-linecap="round" />
+          <path d="M33 12.5 L29.5 8 H36.5 Z" fill="#f85149" />
+        </>
+      );
     case 'godown':
       return (
         <>

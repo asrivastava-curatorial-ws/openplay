@@ -4,42 +4,12 @@
  *  walls in six materials, traps, trees and boulders. Static parts are merged into one vertex-coloured
  *  mesh per building; the parts that turn or flicker are kept apart. */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Kit } from '../../kits/kit3d';
 import { B, type BKind } from './data';
 
+export { Kit };
+
 type V3 = [number, number, number];
-export class Kit {
-  parts: THREE.BufferGeometry[] = [];
-  add(g: THREE.BufferGeometry, col: string | THREE.Color, pos: V3, rot: V3 = [0, 0, 0], scale: V3 = [1, 1, 1]) {
-    const geo = g.index ? g.toNonIndexed() : g;
-    geo.scale(...scale); geo.rotateX(rot[0]); geo.rotateY(rot[1]); geo.rotateZ(rot[2]); geo.translate(...pos);
-    const c = col instanceof THREE.Color ? col : new THREE.Color(col), n = geo.getAttribute('position').count, arr = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; }
-    geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-    if (!geo.getAttribute('uv')) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
-    geo.deleteAttribute('normal'); geo.computeVertexNormals();
-    this.parts.push(geo);
-    if (geo !== g) g.dispose();
-  }
-  box(w: number, h: number, d: number, col: string, pos: V3, rot?: V3) { this.add(new THREE.BoxGeometry(w, h, d), col, pos, rot); }
-  cyl(rt: number, rb: number, h: number, col: string, pos: V3, seg = 10, rot?: V3) { this.add(new THREE.CylinderGeometry(rt, rb, h, seg), col, pos, rot); }
-  cone(r: number, h: number, col: string, pos: V3, seg = 8, rot?: V3) { this.add(new THREE.ConeGeometry(r, h, seg), col, pos, rot); }
-  ball(r: number, col: string, pos: V3, scale?: V3, seg = 8) { this.add(new THREE.SphereGeometry(r, seg, Math.max(4, seg - 2)), col, pos, [0, 0, 0], scale); }
-  rock(r: number, col: string, pos: V3, scale?: V3, rot?: V3) { this.add(new THREE.DodecahedronGeometry(r, 0), col, pos, rot, scale); }
-  ring(r: number, t: number, col: string, pos: V3, seg = 12) { this.add(new THREE.TorusGeometry(r, t, 4, seg), col, pos, [Math.PI / 2, 0, 0]); }
-  /** an onion dome: wide at the shoulder, drawn in to a point */
-  dome(r: number, h: number, col: string, pos: V3, seg = 12) {
-    const prof = [[1.0, 0], [1.08, 0.12], [1.12, 0.28], [1.05, 0.45], [0.85, 0.62], [0.55, 0.78], [0.28, 0.9], [0.1, 0.97], [0.01, 1.0]];
-    this.add(new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a * r * 0.92, b * h)), seg), col, pos);
-  }
-  /** a roof ridge: a triangular prism along x */
-  prism(w: number, h: number, d: number, col: string, pos: V3, rot?: V3) {
-    const s = new THREE.Shape(); s.moveTo(-d / 2, 0); s.lineTo(d / 2, 0); s.lineTo(0, h); s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }); g.translate(0, 0, -w / 2); g.rotateY(Math.PI / 2);
-    this.add(g, col, pos, rot);
-  }
-  build() { if (!this.parts.length) return new THREE.BufferGeometry(); const g = mergeGeometries(this.parts, false)!; this.parts.forEach((p) => p.dispose()); this.parts = []; g.computeBoundingSphere(); return g; }
-}
 export const vcMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 export const vcGlow = new THREE.MeshBasicMaterial({ vertexColors: true });
 
