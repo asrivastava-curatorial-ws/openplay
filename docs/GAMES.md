@@ -150,7 +150,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Brick Blitz | brick-blitz | inspired by DX-Ball 2 · 24 boards · 20 capsules · special bricks | ✅ |
 | Bubble Burst | bubble-burst | bubble shooter | ✅ |
 | Mithai Match | mithai-match | match-3 with Indian sweets (inspired by Candy Crush) | ✅ |
-| Snake Arena 3D | snake-arena-3d | inspired by AxySnake | ✅ |
+| Snake Arena 3D | snake-arena-3d | inspired by AxySnake · freeform 3D snake · key and gate · 12 gardens + endless · three snakes | ✅ |
 | Zone Cutter 3D | zone-cutter-3d | inspired by AirXonix | ✅ |
 | Highway Brawl | highway-brawl | inspired by Road Rash · city and ghat tracks · career, cops, weapons, cheat words | ✅ |
 | Bazaar Dash | bazaar-dash | 3D endless runner (inspired by Temple Run / Subway Surfers) | ✅ |

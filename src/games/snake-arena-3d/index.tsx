@@ -1,157 +1,152 @@
+/** Snake Arena 3D — a freely-turning 3D snake in the spirit of AxySnake. Choose one of three snakes,
+ *  grow long enough for a friend to bring the key, eat it and slip out through the garden gate. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import * as THREE from 'three';
 import type { ComponentGame, GameProps } from '../../core/types';
-import { rng } from '../../core/rng';
-import { swipe } from '../../kits/arcade';
+import type { SfxName } from '../../core/audio';
+import { disk } from '../../core/store';
+import { LEVELS, SNAKES, newGame, nextLevel, step, type Game, type Kind } from './engine';
+import { CAM_NAMES, SnakeView, type CamMode } from './view';
 
-const G = 22; // arena size in cells
-type V = [number, number];
-const DIRS: Record<string, V> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const SAVE = 'snake-arena-3d:progress';
+type Prog = { unlocked: number; endless: number; kind: Kind; cam: CamMode };
+const SOUND: Record<string, [SfxName, number]> = {
+  eat: ['pop', 0.5], stone: ['thud', 0.6], bite: ['error', 0.5], crash: ['boom', 0.55], monster: ['siren', 0.4], key: ['win', 0.6], bird: ['chime', 0.5], drop: ['chime', 0.4],
+  prize: ['coin', 0.6], prizeUp: ['tick', 0.4], steal: ['whoosh', 0.4], sting: ['error', 0.4], clear: ['win', 0.7], over: ['lose', 0.6],
+};
+type Hud = { level: string; len: number; need: number; key: boolean; keyOut: boolean; lives: number; time: number; score: number; msg: string; state: Game['state']; mode: Game['mode'] };
+const hudOf = (g: Game): Hud => ({ level: g.lv.name, len: g.len, need: g.lv.need, key: g.hasKey, keyOut: !!g.key || !!g.bird, lives: g.lives, time: g.time, score: g.score, msg: g.msgT > 0 ? g.msg : '', state: g.state, mode: g.mode });
 
-/** obstacle layouts per level (cells), drawn from simple shapes */
-function walls(level: number, f: () => number): Set<number> {
-  const w = new Set<number>(), put = (x: number, y: number) => { if (x > 0 && y > 0 && x < G - 1 && y < G - 1) w.add(y * G + x); };
-  for (let i = 0; i < G; i++) { w.add(i); w.add((G - 1) * G + i); w.add(i * G); w.add(i * G + G - 1); }
-  const k = (level - 1) % 6;
-  if (k === 1) for (let i = 5; i < G - 5; i++) { put(i, 7); put(i, G - 8); }
-  if (k === 2) for (let i = 4; i < G - 4; i++) if (i < 9 || i > 12) { put(i, G / 2); put(G / 2, i); }
-  if (k === 3) for (let y = 3; y < G - 3; y += 4) for (let x = 3; x < G - 3; x += 4) { put(x, y); put(x + 1, y); put(x, y + 1); put(x + 1, y + 1); }
-  if (k === 4) for (let i = 3; i < G - 3; i++) { if (i % 6 < 4) { put(5, i); put(G - 6, i); } if (i > 6 && i < G - 7) put(i, 4); }
-  if (k === 5) for (let n = 0; n < 26 + level; n++) { const x = 2 + Math.floor(f() * (G - 4)), y = 2 + Math.floor(f() * (G - 4)); if (Math.abs(x - G / 2) > 2 || Math.abs(y - G / 2) > 3) put(x, y); }
-  if (k === 0 && level > 1) for (let i = 6; i < G - 6; i++) { put(i, 6); put(i, G - 7); put(6, i); put(G - 7, i); }
-  return w;
-}
-
-function SnakeArena({ seed, sfx, onEnd }: GameProps) {
+function Play({ kind, mode, level, sfx, prog, save, onQuit, onDone }: { kind: Kind; mode: Game['mode']; level: number; sfx: GameProps['sfx']; prog: Prog; save(p: Partial<Prog>): void; onQuit(): void; onDone(g: Game): void }) {
   const mount = useRef<HTMLDivElement>(null);
-  const [hud, setHud] = useState({ score: 0, level: 1, lives: 3, need: 8, msg: 'Swipe or use the arrow keys' });
-  const ctl = useRef<{ turn(d: string): void; pause(): void } | null>(null);
+  const st = useRef({ g: newGame(kind, mode, level, Date.now() & 0xffff), view: null as SnakeView | null, keys: new Set<string>(), touch: 0, paused: false, done: false }).current;
+  const [hud, setHud] = useState<Hud>(() => hudOf(st.g));
+  const [paused, setPaused] = useState(false);
+  const [cam, setCam] = useState<CamMode>(prog.cam ?? 0);
+  const [noGL, setNoGL] = useState(false);
+  const pause = (p: boolean) => { st.paused = p; setPaused(p); };
+  const cycleCam = () => setCam((c) => { const n = ((c + 1) % 3) as CamMode; if (st.view) st.view.mode = n; save({ cam: n }); return n; });
   useEffect(() => {
-    const el = mount.current!;
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setHud((h) => ({ ...h, msg: 'This game needs 3D graphics (WebGL).' })); return; }
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setClearColor(0x0d1117);
-    el.appendChild(renderer.domElement);
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
-    scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x223322, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(-8, 20, 10); scene.add(sun);
-    const floorTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!; for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { g.fillStyle = (x + y) % 2 ? '#1d3b2a' : '#21452f'; g.fillRect((x * 512) / G, (y * 512) / G, 512 / G + 1, 512 / G + 1); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(G, G), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(G / 2 - 0.5, 0, G / 2 - 0.5); scene.add(floor);
-    const wallGeo = new THREE.BoxGeometry(1, 0.9, 1), wallMat = new THREE.MeshStandardMaterial({ color: 0x8b6b4a, roughness: 0.8 });
-    const segGeo = new THREE.SphereGeometry(0.46, 18, 12), bodyMat = new THREE.MeshStandardMaterial({ color: 0x3fb950, roughness: 0.4 }), headMat = new THREE.MeshStandardMaterial({ color: 0x2ea043, roughness: 0.3 });
-    const eyeGeo = new THREE.SphereGeometry(0.1, 8, 6), eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff }), pupilMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
-    const apple = new THREE.Group();
-    apple.add(new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 12), new THREE.MeshStandardMaterial({ color: 0xe5534b, roughness: 0.35 })));
-    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshStandardMaterial({ color: 0x3fb950 })); leaf.scale.set(1.6, 0.4, 0.8); leaf.position.set(0.12, 0.38, 0); apple.add(leaf);
-    scene.add(apple);
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshStandardMaterial({ color: 0xe3b341, emissive: 0x6b4a00, roughness: 0.2, metalness: 0.4 })); scene.add(star);
-    const portal = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.1, 10, 24), new THREE.MeshStandardMaterial({ color: 0xa371f7, emissive: 0x4a1d9e })); scene.add(portal);
-    let wallMesh: THREE.InstancedMesh | null = null;
-    const head = new THREE.Group(); const hm = new THREE.Mesh(segGeo, headMat); hm.scale.setScalar(1.12); head.add(hm);
-    for (const sx of [-0.2, 0.2]) { const e = new THREE.Mesh(eyeGeo, eyeMat); e.position.set(sx, 0.22, -0.32); head.add(e); const p = new THREE.Mesh(eyeGeo, pupilMat); p.scale.setScalar(0.55); p.position.set(sx, 0.24, -0.4); head.add(p); }
-    scene.add(head);
-    const body: THREE.Mesh[] = [];
-    const f = rng({ seed }).f;
-    const st = { level: 1, lives: 3, score: 0, snake: [] as V[], prev: [] as V[], dir: [0, -1] as V, queue: [] as V[], grow: 0, food: [0, 0] as V, bonus: null as null | { at: V; t: number }, eaten: 0, need: 8, walls: new Set<number>(), t: 0, step: 0.16, dead: 0, over: false, paused: false, portal: null as V | null };
-    const free = (): V => { for (;;) { const x = 1 + Math.floor(f() * (G - 2)), y = 1 + Math.floor(f() * (G - 2)); if (!st.walls.has(y * G + x) && !st.snake.some(([a, b]) => a === x && b === y)) return [x, y]; } };
-    const startLevel = () => {
-      st.walls = walls(st.level, f);
-      if (wallMesh) scene.remove(wallMesh);
-      wallMesh = new THREE.InstancedMesh(wallGeo, wallMat, st.walls.size);
-      let k = 0; const m = new THREE.Matrix4();
-      for (const i of st.walls) { m.makeTranslation(i % G, 0.45, Math.floor(i / G)); wallMesh.setMatrixAt(k++, m); }
-      scene.add(wallMesh);
-      st.snake = [[G / 2, G / 2 + 3], [G / 2, G / 2 + 4], [G / 2, G / 2 + 5]]; st.prev = st.snake.map((p) => [...p] as V);
-      st.dir = [0, -1]; st.queue = []; st.grow = 0; st.eaten = 0; st.need = 6 + st.level * 2; st.portal = null; st.bonus = null;
-      st.step = Math.max(0.07, 0.17 - st.level * 0.01);
-      st.food = free();
-      const lv = st.level;
-      setHud({ score: st.score, level: st.level, lives: st.lives, need: st.need, msg: `Level ${lv}` });
-      setTimeout(() => setHud((h) => (h.msg === `Level ${lv}` ? { ...h, msg: '' } : h)), 1600);
+    try { st.view = new SnakeView(mount.current!); st.view.mode = cam; } catch { setNoGL(true); return; }
+    const down = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
+      if (e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (k === 'p' || k === 'escape' || k === ' ') { pause(!st.paused); return; }
+      if (k === 'c' || k === 'v') { cycleCam(); return; }
+      st.keys.add(k);
     };
-    startLevel();
-    const turn = (d: string) => {
-      const v = DIRS[d], last = st.queue.length ? st.queue[st.queue.length - 1] : st.dir;
-      if (!v || (v[0] === -last[0] && v[1] === -last[1]) || (v[0] === last[0] && v[1] === last[1])) return;
-      if (st.queue.length < 2) st.queue.push(v);
-    };
-    ctl.current = { turn, pause: () => { st.paused = !st.paused; setHud((h) => ({ ...h, msg: st.paused ? 'Paused' : '' })); } };
-    const die = () => {
-      st.lives--; sfx.play('boom', 0.6); st.dead = 1.2;
-      if (st.lives <= 0) { st.over = true; setHud((h) => ({ ...h, lives: 0, msg: 'Game over' })); setTimeout(() => onEnd({ score: st.score, text: `Score ${st.score} · reached level ${st.level}` }), 1500); }
-      else setHud((h) => ({ ...h, lives: st.lives, msg: 'Ouch!' }));
-    };
-    const tick = () => {
-      if (st.queue.length) st.dir = st.queue.shift()!;
-      st.prev = st.snake.map((p) => [...p] as V);
-      const [hx, hy] = st.snake[0], nx = hx + st.dir[0], ny = hy + st.dir[1];
-      if (st.portal && nx === st.portal[0] && ny === st.portal[1]) { st.level++; st.score += 200; sfx.play('win', 0.6); startLevel(); return; }
-      if (st.walls.has(ny * G + nx) || st.snake.slice(0, -1).some(([a, b]) => a === nx && b === ny)) { die(); return; }
-      st.snake.unshift([nx, ny]);
-      if (st.grow > 0) { st.grow--; st.prev.push(st.prev[st.prev.length - 1]); } else st.snake.pop();
-      if (nx === st.food[0] && ny === st.food[1]) {
-        st.grow += 2; st.eaten++; st.score += 10 * st.level; sfx.play('pop', 0.5);
-        if (st.eaten >= st.need && !st.portal) { st.portal = free(); sfx.play('chime', 0.6); setHud((h) => ({ ...h, msg: 'The portal is open!' })); }
-        st.food = free();
-        if (!st.bonus && f() < 0.3) st.bonus = { at: free(), t: 7 };
+    const up = (e: KeyboardEvent) => st.keys.delete(e.key.toLowerCase());
+    const blur = () => st.keys.clear();
+    addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur);
+    let raf = 0, prev = performance.now(), hudT = 0, alive = true;
+    const frame = (now: number) => {
+      if (!alive) return;
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      const g = st.g, k = st.keys;
+      if (!st.paused && !document.hidden) {
+        const steer = (k.has('arrowright') || k.has('d') ? 1 : 0) - (k.has('arrowleft') || k.has('a') ? 1 : 0) + st.touch;
+        const boost = (k.has('arrowup') || k.has('w') ? 1 : 0) - (k.has('arrowdown') || k.has('s') ? 1 : 0);
+        const n = Math.ceil(dt / (1 / 60) - 1e-6);
+        for (let i = 0; i < n; i++) step(g, dt / n, Math.max(-1, Math.min(1, steer)), boost);
+        for (const e of new Set(g.events)) { const s = SOUND[e]; if (s) sfx.play(s[0], s[1]); }
+        g.events.length = 0;
+        if (g.state === 'clear' && g.stateT > 2.6) {
+          save({ unlocked: Math.max(prog.unlocked, g.level + 1) });
+          if (!nextLevel(g) && !st.done) { st.done = true; onDone(g); }
+        }
+        if (g.state === 'over' && !st.done) { st.done = true; setTimeout(() => onDone(g), 1500); }
       }
-      if (st.bonus && nx === st.bonus.at[0] && ny === st.bonus.at[1]) { st.score += 50 * st.level; st.bonus = null; sfx.play('coin', 0.6); }
-      setHud((h) => ({ ...h, score: st.score, need: Math.max(0, st.need - st.eaten) }));
+      st.view?.render(g, now / 1000, dt);
+      hudT -= dt;
+      if (hudT <= 0) { hudT = 0.1; setHud(hudOf(g)); }
     };
-    const resize = () => { const w = el.clientWidth || 300, h = el.clientHeight || 300; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix(); };
-    const ro = new ResizeObserver(resize); ro.observe(el); resize();
-    const offSwipe = swipe(renderer.domElement, (d) => { if (d !== 'tap') turn(d); }, 20);
-    let raf = 0, last = performance.now();
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (document.hidden) return;
-      if (!st.over && !st.paused) {
-        if (st.dead > 0) { st.dead -= dt; if (st.dead <= 0) startLevel(); }
-        else { st.t += dt; while (st.t >= st.step) { st.t -= st.step; tick(); } }
-        if (st.bonus) { st.bonus.t -= dt; if (st.bonus.t <= 0) st.bonus = null; }
-      }
-      // draw: segments slide between their previous and current cells
-      const k = st.dead > 0 ? 1 : Math.min(1, st.t / st.step);
-      while (body.length < st.snake.length - 1) { const m = new THREE.Mesh(segGeo, bodyMat); scene.add(m); body.push(m); }
-      while (body.length > st.snake.length - 1) scene.remove(body.pop()!);
-      st.snake.forEach(([x, y], i) => {
-        const [px, py] = st.prev[i] || [x, y], ix = px + (x - px) * k, iy = py + (y - py) * k;
-        const o = i === 0 ? head : body[i - 1];
-        o.position.set(ix, 0.46 + (st.dead > 0 ? Math.sin(now / 60) * 0.05 : 0), iy);
-        if (i > 0) o.scale.setScalar(1 - Math.min(0.35, i * 0.012));
-      });
-      head.rotation.y = Math.atan2(-st.dir[0], -st.dir[1]);
-      apple.position.set(st.food[0], 0.42 + Math.sin(now / 300) * 0.06, st.food[1]); apple.rotation.y = now / 900;
-      star.visible = !!st.bonus; if (st.bonus) { star.position.set(st.bonus.at[0], 0.6, st.bonus.at[1]); star.rotation.y = now / 300; }
-      portal.visible = !!st.portal; if (st.portal) { portal.position.set(st.portal[0], 0.55, st.portal[1]); portal.rotation.y = now / 400; }
-      const [hx, hy] = st.snake[0] || [G / 2, G / 2];
-      camera.position.set(G / 2 - 0.5 + (hx - G / 2) * 0.25, G * 1.05, G / 2 + G * 0.62 + (hy - G / 2) * 0.2);
-      camera.lookAt(G / 2 - 0.5 + (hx - G / 2) * 0.25, 0, G / 2 - 0.5 + (hy - G / 2) * 0.15);
-      renderer.render(scene, camera);
-    };
-    raf = requestAnimationFrame(loop);
-    const kd = (e: KeyboardEvent) => {
-      const m: Record<string, string> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
-      if (m[e.key]) { turn(m[e.key]); e.preventDefault(); }
-      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') ctl.current?.pause();
-    };
-    addEventListener('keydown', kd);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); offSwipe(); removeEventListener('keydown', kd); renderer.dispose(); floorTex.dispose(); el.removeChild(renderer.domElement); };
-  }, [seed]);
+    raf = requestAnimationFrame(frame);
+    return () => { alive = false; cancelAnimationFrame(raf); removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); st.view?.dispose(); };
+  }, []);
+  const hold = (d: number) => ({
+    onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); st.touch = d; },
+    onPointerUp: () => { if (st.touch === d) st.touch = 0; }, onPointerCancel: () => { if (st.touch === d) st.touch = 0; }, onLostPointerCapture: () => { if (st.touch === d) st.touch = 0; },
+  });
+  const mm = Math.floor(hud.time / 60), ss = String(Math.floor(hud.time % 60)).padStart(2, '0');
+  if (noGL) return <div class="cg-center"><div class="panel center"><h2>3D graphics needed</h2><p class="muted">This game needs WebGL, which is not available here.</p><button class="btn" onClick={onQuit}>Back</button></div></div>;
   return (
     <>
-      <div class="cg-hud"><span>Score <b>{hud.score}</b></span><span>Level <b>{hud.level}</b></span><span>Lives <b>{hud.lives}</b></span><span>{hud.need > 0 ? <>Apples to portal <b>{hud.need}</b></> : <b>Find the portal!</b>}</span></div>
-      <div class="cg-center" style={{ padding: 0, position: 'relative' }}>
-        <div ref={mount} style={{ width: '100%', height: '100%', minHeight: '300px' }} />
-        {hud.msg && <div class="t2048-msg" style={{ bottom: '12%' }}>{hud.msg}</div>}
+      <div class="cg-hud sa-hud">
+        <span class="sa-name">{hud.level}</span>
+        {hud.mode === 'adventure' ? (
+          <span class="sa-len" title="Length">
+            <i style={{ width: `${Math.min(100, (hud.len / hud.need) * 100)}%`, background: hud.len >= hud.need ? '#3fb950' : '#d29922' }} />
+            <b>{hud.len}/{hud.need}</b>
+          </span>
+        ) : <span>Length <b>{hud.len}</b></span>}
+        {hud.mode === 'adventure' && <span class={`sa-key${hud.key ? ' on' : hud.keyOut ? ' out' : ''}`} title={hud.key ? 'Gate open' : hud.keyOut ? 'The key is in the garden' : 'Grow to get the key'}>🔑</span>}
+        {hud.mode === 'adventure' && <span style={{ color: hud.time < 20 ? '#ff7b72' : undefined }}>⏱ {mm}:{ss}</span>}
+        <span style={{ color: '#ff7b72' }}>{'♥'.repeat(Math.max(0, Math.min(9, hud.lives)))}</span>
+        <span>{hud.score.toLocaleString('en-IN')}</span>
       </div>
-      <div class="pad">
-        {(['left', 'up', 'down', 'right'] as const).map((d) => <button key={d} class="btn" aria-label={d} onPointerDown={(e) => { e.preventDefault(); ctl.current?.turn(d); }}>{{ left: '◀', up: '▲', down: '▼', right: '▶' }[d]}</button>)}
-        <button class="btn" onClick={() => ctl.current?.pause()}>Pause</button>
+      <div class="sa-stage">
+        <div class="sa-gl" ref={mount} />
+        {hud.msg && <div class="sa-toast">{hud.msg}</div>}
+        <button class="btn ghost sa-cam" onClick={cycleCam} title="Camera (C)">🎥 {CAM_NAMES[cam]}</button>
+        {paused && (
+          <div class="overlay"><div class="panel center">
+            <h2>Paused</h2>
+            <p class="muted">← → (or A D) turn · ↑ ↓ speed up and slow down · C camera · Space or P pause</p>
+            <div class="row" style={{ justifyContent: 'center', marginTop: '10px' }}>
+              <button class="btn primary" onClick={() => pause(false)}>Resume</button>
+              <button class="btn ghost" onClick={onQuit}>Quit to menu</button>
+            </div>
+          </div></div>
+        )}
+      </div>
+      <div class="pad sa-pad">
+        <button class="btn sa-turn" aria-label="turn left" {...hold(-1)}>⟲</button>
+        <button class="btn" aria-label="Pause" onClick={() => pause(true)}>II</button>
+        <button class="btn sa-turn" aria-label="turn right" {...hold(1)}>⟳</button>
       </div>
     </>
+  );
+}
+
+function SnakeArena({ sfx, onEnd }: GameProps) {
+  const [prog, setProg] = useState<Prog>(() => ({ unlocked: 0, endless: 0, kind: 'grass', cam: 0, ...disk.get<Partial<Prog>>(SAVE, {}) }));
+  const save = (p: Partial<Prog>) => setProg((o) => { const n = { ...o, ...p }; disk.set(SAVE, n); return n; });
+  const [run, setRun] = useState<{ mode: Game['mode']; level: number; n: number } | null>(null);
+  const [kind, setKind] = useState<Kind>(prog.kind);
+  const start = (mode: Game['mode'], level: number) => { save({ kind }); setRun((r) => ({ mode, level, n: (r?.n ?? 0) + 1 })); sfx.play('click', 0.5); };
+  const done = (g: Game) => {
+    if (g.mode === 'endless' && g.score > prog.endless) save({ endless: g.score });
+    const won = g.mode === 'adventure' && g.lives > 0 && g.level === LEVELS.length - 1;
+    onEnd({ won, score: g.score, text: g.mode === 'endless' ? `Grew to ${g.len} · ${g.score.toLocaleString('en-IN')} points` : won ? 'You found your way out of every garden!' : `Reached ${g.lv.name} (level ${g.level + 1} of ${LEVELS.length})` });
+  };
+  if (run) return <Play key={run.n} kind={kind} mode={run.mode} level={run.level} sfx={sfx} prog={prog} save={save} onQuit={() => setRun(null)} onDone={done} />;
+  return (
+    <div class="cg-center"><div class="sa-menu">
+      <div class="sa-title">SNAKE ARENA 3D</div>
+      <div class="sa-kinds">
+        {(Object.keys(SNAKES) as Kind[]).map((k) => (
+          <button key={k} class={`sa-kind${kind === k ? ' on' : ''}`} onClick={() => setKind(k)}>
+            <svg width="96" height="34" viewBox="0 0 96 34"><path d="M6 24 C 20 4, 34 4, 46 18 S 72 32, 84 12" fill="none" stroke={SNAKES[k].colors[0]} stroke-width="9" stroke-linecap="round" /><path d="M6 24 C 20 4, 34 4, 46 18 S 72 32, 84 12" fill="none" stroke={SNAKES[k].colors[1]} stroke-width="9" stroke-dasharray="3 9" stroke-linecap="round" /><circle cx="86" cy="11" r="6" fill={SNAKES[k].colors[0]} /><circle cx="88" cy="9" r="1.6" fill="#fff" /></svg>
+            <b>{SNAKES[k].name}</b><span>{SNAKES[k].blurb}</span>
+          </button>
+        ))}
+      </div>
+      <h3 class="sa-h">Adventure</h3>
+      <div class="sa-levels">
+        {LEVELS.map((l, i) => (
+          <button key={i} class="sa-level" disabled={i > prog.unlocked} onClick={() => start('adventure', i)}>
+            <b>{i + 1}</b><span>{l.name}</span><i>{l.theme}</i>
+          </button>
+        ))}
+      </div>
+      <div class="row" style={{ justifyContent: 'center', marginTop: '12px', gap: '10px' }}>
+        <button class="btn primary" onClick={() => start('adventure', Math.min(prog.unlocked, LEVELS.length - 1))}>Play level {Math.min(prog.unlocked, LEVELS.length - 1) + 1}</button>
+        <button class="btn" onClick={() => start('endless', 0)}>Endless meadow{prog.endless ? ` · best ${prog.endless.toLocaleString('en-IN')}` : ''}</button>
+      </div>
+      <p class="hb-small" style={{ textAlign: 'center', marginTop: '10px' }}>← → turn · ↑ ↓ faster and slower · C changes the camera · on a phone hold the turn buttons</p>
+    </div></div>
   );
 }
 
@@ -159,12 +154,15 @@ const game: ComponentGame = {
   kind: 'component',
   Component: SnakeArena,
   rules: `## Goal
-Guide the snake around the 3D arena, eat apples to grow, and reach the portal that opens when enough apples are eaten. Each level adds new walls and more speed.
+Steer your snake around each garden and eat fruit and mushrooms to grow. When the snake is long enough, a friendly bird flies in with the key — eat the key and the gate in the fence swings open. Slip out through the gate to finish the level; the time you have left and your length earn a bonus. There are ${LEVELS.length} gardens, from meadows and woods to the desert and a garden at night, and an endless meadow where you simply grow as long as you can.
 
 ## Controls
-Arrow keys or WASD, swipes, or the buttons. **P** pauses.
+The snake turns smoothly and can go in any direction: ← and → (or A and D) turn left and right, ↑ speeds up and ↓ slows down. **C** switches between the camera behind the snake, the whole-garden view and the view from above. **Space** or **P** pauses. On a touch screen, hold the turn buttons.
+
+## Snakes
+**Grass Snake** turns quickly. **Python** is slow and long, and stones and stings hardly bother it. **Cobra** is fast and scores half as much again.
 
 ## Watch out
-Hitting a wall or your own tail costs a life. Golden stars appear now and then for bonus points — grab them before they fade.`,
+Fences, trees, stumps, rocks, hedges and ponds cost a life. Don't eat the stones — they shrink you. Biting your own tail cuts it off where you bit it. Bees steal fruit (catch the bee and it drops it), and bees and dragonflies sting, slowing you down for a moment. Don't linger in the dark parts of the woods: something lives there. Prizes pop up now and then — a heart for an extra life, a star for points and a clock for more time.`,
 };
 export default game;
