@@ -1,0 +1,19 @@
+{
+  "openplay": 1,
+  "id": "star-catcher",
+  "name": "Star Catcher",
+  "version": "1.0.0",
+  "author": "OpenPlay",
+  "license": "GPL-3.0-or-later",
+  "category": "arcade",
+  "players": [1, 1],
+  "blurb": "Catch the falling stars, dodge the meteors — an example game pack.",
+  "description": "A small arcade game written as an OpenPlay game pack. Read its game.js to see how a pack draws on a canvas, reads the keyboard and touch, plays sounds, keeps a high score and reports the result.",
+  "entry": "game.js",
+  "icon": "icon.svg",
+  "rules": "rules.md",
+  "options": [
+    { "key": "pace", "label": "Pace", "type": "select", "default": "normal", "choices": [ { "value": "calm", "label": "Calm" }, { "value": "normal", "label": "Normal" }, { "value": "wild", "label": "Wild" } ] },
+    { "key": "lives", "label": "Lives", "type": "number", "default": 3, "min": 1, "max": 9 }
+  ]
+}

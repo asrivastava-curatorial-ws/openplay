@@ -107,4 +107,14 @@ describe('snake arena rules', () => {
     expect(SNAKES.python.tough).toBe(true);
     expect(segAt(g, 1)[0]).toBeTypeOf('number');
   });
+  it('brushing along the fence at a shallow angle slides instead of crashing', () => {
+    const g = newGame('grass', 'adventure', 0);
+    g.obs = []; g.stones = []; g.foods = []; g.bugs = [];
+    g.x = 10; g.y = 1.2; g.a = Math.PI + 0.35; // heading west, drifting into the north fence
+    const ev = run(g, 1.5);
+    expect(ev).not.toContain('crash');
+    expect(ev).toContain('brush');
+    expect(g.x).toBeLessThan(6);
+    expect(g.y).toBeGreaterThan(0.3);
+  });
 });

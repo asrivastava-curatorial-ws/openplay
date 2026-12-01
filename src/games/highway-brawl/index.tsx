@@ -9,7 +9,7 @@ import { disk } from '../../core/store';
 import { engineLoop, type LoopSound } from '../../core/audio';
 import { useCanvas, useKeys, useLoop } from '../../kits/arcade';
 import { BIKES, GOSSIP, LEVELS, PURSE, RIDERS, TRACKS, type Bike, type Track } from './data';
-import { CHEAT_WORDS, H, SEG, W, autopilot, cheat, draw, newRace, ordinal, topSpeed, update, type Input, type Race } from './race';
+import { CHEATS, CHEAT_WORDS, H, SEG, W, autopilot, cheat, draw, newRace, ordinal, topSpeed, update, type Input, type Race } from './race';
 
 const SAVE = 'highway-brawl:career', PREFS = 'highway-brawl:prefs';
 const money = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
@@ -24,7 +24,20 @@ interface Outcome {
   cfg: RaceCfg; over: Race['over'] | 'quit'; place: number; order: { name: string; you: boolean; dnf: boolean }[]; time: number; knocks: number;
   prize: number; bill: number; billKind: '' | 'fine' | 'repair'; broke: boolean; qualified: boolean; levelUp: boolean; champion: boolean; cash: number;
 }
-type Screen = 'title' | 'riders' | 'hub' | 'shop' | 'thrash' | 'race' | 'result';
+type Screen = 'title' | 'riders' | 'hub' | 'shop' | 'thrash' | 'race' | 'result' | 'cheats';
+
+/** the old cheat words, listed: in a race each one is a button; on the title screen they are just explained */
+function CheatList({ on, use }: { on?: boolean; use?: (w: string) => void }) {
+  return (
+    <div class="hb-cheats">
+      {CHEATS.map((c) => (
+        <button key={c.word} class={`hb-cheat${c.word === 'xyzzy' ? ' first' : ''}${on && c.word === 'xyzzy' ? ' done' : ''}`} disabled={!use} onClick={() => use?.(c.word)}>
+          <code>{c.word}</code><span>{c.what}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function Demo() {
   const { ref, cv } = useCanvas(W, H);
@@ -49,6 +62,7 @@ function Demo() {
 }
 
 function RaceView({ cfg, sfx, diff, auto, onAuto, onDone }: { cfg: RaceCfg; sfx: GameProps['sfx']; diff: number; auto: boolean; onAuto(v: boolean): void; onDone(r: Race, quit: boolean): void }) {
+  const [cheats, setCheats] = useState(false);
   const { ref, cv } = useCanvas(W, H);
   const rd = RIDERS[cfg.rider];
   const box = useRef<Race | null>(null);
@@ -93,7 +107,7 @@ function RaceView({ cfg, sfx, diff, auto, onAuto, onDone }: { cfg: RaceCfg; sfx:
   const play = (e: string) => {
     const m: Record<string, [Parameters<typeof sfx.play>[0], number]> = {
       tick: ['tick', 0.8], go: ['chime', 0.6], swing: ['whoosh', 0.22], hit: ['thud', 0.9], hurt: ['thud', 0.55], boom: ['boom', 0.6],
-      coin: ['coin', 0.6], nitro: ['whoosh', 0.9], siren: ['siren', 0.45], win: ['win', 0.7], lose: ['lose', 0.6],
+      coin: ['coin', 0.6], nitro: ['whoosh', 0.9], siren: ['siren', 0.45], win: ['win', 0.7], lose: ['lose', 0.6], scrape: ['thud', 0.35], land: ['thud', 0.7],
     };
     if (m[e]) sfx.play(m[e][0], m[e][1]);
   };
@@ -125,6 +139,7 @@ function RaceView({ cfg, sfx, diff, auto, onAuto, onDone }: { cfg: RaceCfg; sfx:
   const tap = (f: () => void) => ({ onPointerDown: (e: PointerEvent) => { e.preventDefault(); if (!pz.current && r.count <= 0) f(); } });
   const hit = (side: number, kick = false) => { pend.current.hit = side; pend.current.kick = kick; };
   const quit = () => { ended.current = -1; eng.current?.stop(); onDone(r, true); };
+  try { if (localStorage.getItem('openplay:e2e')) (window as any).__hb = { r, pause: setPaused, cheats: setCheats }; } catch { /* storage may be off */ }
   return (
     <>
       <div class="cg-center" style={{ position: 'relative' }}>
@@ -140,12 +155,17 @@ function RaceView({ cfg, sfx, diff, auto, onAuto, onDone }: { cfg: RaceCfg; sfx:
               <label class="row" style={{ marginTop: '12px' }}>
                 <input type="checkbox" checked={auto} onChange={(e) => onAuto(e.currentTarget.checked)} /> Automatic throttle (brake to slow down)
               </label>
-              <form class="row" style={{ marginTop: '12px' }} onSubmit={(e) => { e.preventDefault(); const m = word(code); setNote(m || 'Nothing happens.'); setCode(''); }}>
-                <input type="text" value={code} placeholder="Type a word…" autocomplete="off" autocapitalize="off" spellcheck={false} onInput={(e) => setCode(e.currentTarget.value)} style={{ flex: 1 }} />
-                <button class="btn" type="submit">Say it</button>
-              </form>
-              {note && <p class="muted" style={{ marginTop: '6px' }}>{note}</p>}
-              <p class="hb-small" style={{ marginTop: '12px' }}>← → steer · ↑ gas · ↓ brake · Z / X punch left / right · Shift + Z / X kick · Space, N or ↑↑ nitro · Esc pause</p>
+              <details class="hb-cheatbox" open={cheats} onToggle={(e) => setCheats((e.currentTarget as HTMLDetailsElement).open)}>
+                <summary>Cheat codes {r.cheats.on ? <span class="hb-on">cheat mode on</span> : null}</summary>
+                <p class="hb-small">Switch cheat mode on with <code>xyzzy</code> first, then use any other code. Tap a code below, enter it in the box — or just type the word on the keyboard while you race.</p>
+                <form class="row" style={{ marginTop: '8px' }} onSubmit={(e) => { e.preventDefault(); const m = word(code); setNote(m || (r.cheats.on ? 'Nothing happens.' : 'Nothing happens — switch cheat mode on with xyzzy first.')); setCode(''); }}>
+                  <input type="text" value={code} placeholder="Enter a cheat code…" autocomplete="off" autocapitalize="off" spellcheck={false} onInput={(e) => setCode(e.currentTarget.value)} style={{ flex: 1 }} />
+                  <button class="btn" type="submit">Use</button>
+                </form>
+                {note && <p class="muted" style={{ marginTop: '6px' }}>{note}</p>}
+                <CheatList on={r.cheats.on} use={(w) => { const m = word(w); setNote(m || 'Switch cheat mode on with xyzzy first.'); }} />
+              </details>
+              <p class="hb-small" style={{ marginTop: '12px' }}>← → steer · ↑ gas · ↓ brake · Z / X punch left / right · Shift + Z / X kick · Space, N or ↑↑ nitro · Esc pause and cheat codes</p>
             </div>
           </div>
         )}
@@ -161,7 +181,8 @@ function RaceView({ cfg, sfx, diff, auto, onAuto, onDone }: { cfg: RaceCfg; sfx:
         <button class="btn" {...hold('brake')}>Brake</button>
         {!auto && <button class="btn primary" {...hold('gas')}>Gas</button>}
         <button class="btn" {...tap(() => { pend.current.nitro = true; })}>Nitro</button>
-        <button class="btn" aria-label="Pause" onClick={() => setPaused(true)}>II</button>
+        <button class="btn" onClick={() => { setCheats(true); setPaused(true); }}>Cheats</button>
+        <button class="btn" aria-label="Pause" onClick={() => { setCheats(false); setPaused(true); }}>II</button>
       </div>
     </>
   );
@@ -229,6 +250,21 @@ function HighwayBrawl({ sfx, onEnd, level, seed }: GameProps) {
         <label class="row" style={{ marginTop: '14px', justifyContent: 'center' }}>
           <input type="checkbox" checked={prefs.auto} onChange={(e) => setPref({ auto: e.currentTarget.checked })} /> Automatic throttle
         </label>
+        <div class="row" style={{ marginTop: '6px', justifyContent: 'center' }}><button class="btn ghost" onClick={() => go('cheats')}>Cheat codes</button></div>
+      </div>
+    );
+  } else if (screen === 'cheats') {
+    panel = (
+      <div class="panel hb-panel">
+        <h2>Cheat codes</h2>
+        <p class="muted">The old riders' secret words still work, during any race:</p>
+        <ol class="hb-steps">
+          <li>Start a race. On a keyboard, simply <b>type the word</b> while you ride — nothing else to press.</li>
+          <li>Or press <b>Esc</b> (or the <b>Cheats</b> button on touch screens), open <b>Cheat codes</b> and tap a code or enter it in the box.</li>
+          <li>Always start with <code>xyzzy</code>: it switches cheat mode on. A purple <b>CHEATS</b> tag appears next to your health. <code>plugh</code> switches it off.</li>
+        </ol>
+        <CheatList />
+        <div class="row" style={{ marginTop: '12px' }}><button class="btn primary" onClick={() => go('title')}>Back</button></div>
       </div>
     );
   } else if (screen === 'riders') {
@@ -377,13 +413,17 @@ One race on any track, level and bike.
 ## Fighting
 Ride alongside a rival and punch left or right. Kicks are slower but hit harder. Hit someone while they swing a club or chain and you take it from them; knock an armed rider off and the weapon is yours. Riders who knock you off take your weapon. Police carry lathis.
 
-## Traffic
-We ride on the left. Oncoming traffic uses the right-hand lanes. Head-on crashes hurt. Grass slows you down; walls, trees and lamp posts stop you dead. Cows have right of way.
+## Traffic and spills
+We ride on the left. Oncoming traffic uses the right-hand lanes. Clip the edge of a car and you scrape past; hit one square on — or run into the back of a slow one — and you are thrown off. Head-on crashes hurt most. Grass slows you down; walls, trees and lamp posts stop you dead (at walking pace you only bump them). Cows have right of way.
+
+When you come off, the bike skids and you tumble up the road, then run back and climb on again: the faster you were going, the longer that takes. Every spill dents the bike a little — the bike meter shows how much it can still take.
+
+Hill crests at full speed throw you into the air. You cannot steer while flying, but a good jump clears cars and cows.
 
 ## Controls
 ← → steer · ↑ gas · ↓ brake · **Z / X** punch left / right · **Shift + Z / X** kick · **Space** or **N** (or ↑ twice) nitro · **Esc** pause. On touch screens use the buttons; *Automatic throttle* keeps the gas on for you.
 
-## Secret words
-The old cheat words still work — type them while racing (or enter them in the pause menu). First type **xyzzy** to switch cheat mode on, then: **spoon!** nitro · **k'thunk!** a club · **thwack!** a chain · **bribe** the police look away · **yes,occifer** no more police · **pioneer** higher top speed · **drip!drip!** drip oil behind you · **overkill** one hit knocks a rider off. **plugh** switches cheat mode off.`,
+## Cheat codes
+The old cheat words still work. During a race, **type the word on the keyboard**, or press **Esc** / the **Cheats** button and pick it from the list. First use **xyzzy** to switch cheat mode on (a purple CHEATS tag appears), then: **spoon!** nitro · **k'thunk!** a club · **thwack!** a chain · **bribe** the police look away · **yes,occifer** no more police · **pioneer** higher top speed · **drip!drip!** drip oil behind you · **overkill** one hit knocks a rider off. **plugh** switches cheat mode off.`,
 };
 export default game;

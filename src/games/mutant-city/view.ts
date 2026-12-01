@@ -463,6 +463,20 @@ export class Renderer {
       outlined(lg, cmds);
       return;
     }
+    const plasma = g.plasma > 0, rapid = !plasma && g.rapid > 0;
+    if (p.crouch) {
+      // down on one knee, gun level with a slug's head
+      R(2, -1, 6, 1, 'r'); R(3, -1, 3, 1, 'R'); R(1, 0, 7, 1, 'r');
+      R(2, 1, 1, 2, 'k'); R(3, 1, 5, 4, 's'); R(4, 2, 4, 1, 'k'); R(7, 2, 1, 1, 'n'); R(4, 4, 3, 1, 'S');
+      R(1, 4, 7, 4, 'g'); R(2, 4, 2, 3, 'G'); R(2, 4, 1, 1, 'k'); R(4, 5, 1, 1, 'k'); R(6, 6, 1, 1, 'k'); R(5, 5, 1, 1, 'Y');
+      R(1, 7, 8, 1, 'k');
+      R(5, 7, 5, 2, 'n'); R(8, 9, 3, 1, 'k'); R(1, 8, 4, 1, 'n'); R(0, 9, 5, 1, 'k');
+      R(4, 3, 2, 1, 'n'); R(6, 3, 6, 2, plasma ? 'b' : 'd'); R(6, 3, 6, 1, plasma ? 'C' : 'l'); R(12, 4, rapid ? 4 : 3, 1, 'l'); R(9, 5, 2, 1, 'k'); R(5, 5, 3, 1, 's');
+      outlined(lg, cmds);
+      if (this.shootT > 0) { const c = plasma ? 'C' : 'Y', o = rapid ? 1 : 0; R(15 + o, 3, 2, 3, c); R(17 + o, 4, 1, 1, c); R(15 + o, 4, 2, 1, 'w'); }
+      if (p.power > 0) { lg.fillStyle = P[Math.floor(t * 10) % 2 ? 'Y' : 'w']; for (let i = 0; i < 3; i++) { const a = t * 6 + (i * Math.PI * 2) / 3; lg.fillRect(Math.round(x0 + 5 + Math.cos(a) * 9), Math.round(y0 + 5 + Math.sin(a) * 7), 1, 1); } }
+      return;
+    }
     // legs
     const air = !p.ground, run = Math.abs(p.vx) > 25 && !air, ph = Math.floor(Math.abs(p.x) / 7) % 4;
     if (air && p.vy < 0) { R(2, 15, 3, 3, 'n'); R(1, 18, 3, 2, 'n'); R(0, 19, 4, 2, 'k'); R(5, 15, 3, 2, 'n'); R(7, 16, 3, 2, 'n'); R(8, 18, 4, 2, 'k'); }
@@ -482,7 +496,6 @@ export class Renderer {
     R(2, 0, 6, 1, 'r'); R(3, 0, 3, 1, 'R'); R(1, 1, 7, 1, 'r'); R(1, 2, 1, 1, 'r');
     R(2, 2, 1, 3, 'k'); R(3, 2, 5, 5, 's'); R(4, 3, 4, 1, 'k'); R(7, 3, 1, 1, 'n'); R(3, 5, 1, 2, 'S'); R(6, 5, 2, 1, 'S'); R(4, 7, 3, 1, 'S');
     // the gun
-    const plasma = g.plasma > 0, rapid = !plasma && g.rapid > 0;
     R(4, 10, 2, 1, 'n'); R(6, 9, 6, 2, plasma ? 'b' : 'd'); R(6, 9, 6, 1, plasma ? 'C' : 'l'); R(12, 10, rapid ? 4 : 3, 1, 'l'); R(9, 11, 2, 2, 'k');
     R(6, 8, 2, 2, 'g'); R(5, 11, 3, 1, 's');
     outlined(lg, cmds);

@@ -155,6 +155,8 @@ export interface IconSpec {
   c?: string;
   /** second colour */
   c2?: string;
+  /** a picture (data: URL) used instead of the motif — game packs bring their own icon */
+  img?: string;
 }
 
 export interface GameMeta {

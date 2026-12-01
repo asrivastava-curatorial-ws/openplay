@@ -871,6 +871,16 @@ function motif(s: IconSpec) {
           {[[15, 15, '#e5534b'], [31, 31, '#e5534b'], [49, 15, '#4c8dff'], [49, 49, '#4c8dff'], [15, 40, '#3fb950'], [31, 49, '#3fb950'], [23, 23, '#f5c518']].map(([x, y, c], i) => i < 6 ? <circle key={i} cx={x as number} cy={y as number} r="5" fill={c as string} /> : null)}
         </>
       );
+    case 'pack':
+      // a game pack without its own icon: a parcel with the game's initial
+      return (
+        <>
+          <path d="M10 22 L32 12 L54 22 L54 46 L32 56 L10 46 Z" fill="#8957e5" />
+          <path d="M10 22 L32 32 L54 22 M32 32 L32 56" stroke="#d2a8ff" stroke-width="2" fill="none" />
+          <path d="M21 17 L43 27" stroke="#e6edf3" stroke-width="3" />
+          <text x="22" y="47" text-anchor="middle" font-size="13" font-weight="800" font-family={FONT_MONO} fill="#fff">{t}</text>
+        </>
+      );
     case 'railgun':
       return (
         <>
@@ -965,7 +975,20 @@ function motif(s: IconSpec) {
   }
 }
 
+let clipN = 0;
 export function GameIcon({ icon, cls = 'ic' }: { icon: IconSpec; cls?: string }) {
+  if (icon.img) {
+    // a game pack's own picture, in the same rounded tile
+    const id = `gi${++clipN}`;
+    return (
+      <svg class={cls} viewBox="0 0 64 64" aria-hidden="true">
+        <defs><clipPath id={id}><rect width="64" height="64" rx="14" /></clipPath></defs>
+        <rect width="64" height="64" rx="14" fill="#21262d" />
+        <image href={icon.img} width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path={`url(#${id})`} />
+        <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2" />
+      </svg>
+    );
+  }
   const bg = icon.m === 'piece' || icon.m === 'text' || icon.m === 'deva' ? icon.c || '#1f6feb' : '#21262d';
   return (
     <svg class={cls} viewBox="0 0 64 64" aria-hidden="true">

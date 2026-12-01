@@ -117,7 +117,7 @@ export function build(def: LevelDef, seed: number) {
 }
 
 // ------------------------------------------------------------------ the game state
-export interface Hero { x: number; y: number; vx: number; vy: number; face: number; ground: boolean; hp: number; inv: number; cool: number; power: number; dead: number; jumpHeld: boolean }
+export interface Hero { x: number; y: number; vx: number; vy: number; face: number; ground: boolean; hp: number; inv: number; cool: number; power: number; dead: number; jumpHeld: boolean; crouch: boolean }
 export interface Game {
   level: number; def: LevelDef; grid: string[][]; w: number; h: number; hero: Hero; ents: Ent[]; shots: Shot[]; bombs: Bomb[]; items: Item[]; booms: Boom[];
   lives: number; score: number; rapid: number; plasma: number; grenades: number; mines: number; keys: number; card: boolean; shards: string[];
@@ -135,10 +135,11 @@ export function newGame(level = 0, carry?: Partial<Game>): Game {
   const def = level < 0 ? SECRET : LEVELS[level];
   const { w, h, grid } = build(def, 101 + Math.max(0, level) * 37);
   const g: Game = {
-    level, def, grid, w, h, hero: { x: 0, y: 0, vx: 0, vy: 0, face: 1, ground: false, hp: 8, inv: 0, cool: 0, power: 0, dead: 0, jumpHeld: false }, ents: [], shots: [], bombs: [], items: [], booms: [],
+    level, def, grid, w, h, hero: { x: 0, y: 0, vx: 0, vy: 0, face: 1, ground: false, hp: 8, inv: 0, cool: 0, power: 0, dead: 0, jumpHeld: false, crouch: false }, ents: [], shots: [], bombs: [], items: [], booms: [],
     lives: 3, score: 0, rapid: 0, plasma: 0, grenades: 3, mines: 0, keys: 0, card: false, shards: [], check: [0, 0], msg: def.name, msgT: 2.5, dialog: '', bombHeld: false, done: '', t: 0, events: [], killed: 0, rescued: 0, secretFrom: 0, fx: [],
     ...(carry ? { lives: carry.lives, score: carry.score, grenades: Math.max(3, carry.grenades ?? 3), secretFrom: carry.secretFrom ?? 0 } : {}),
   };
+  if (level === 0) { g.msg = 'Downtown · hold ↓ to crouch: low shots hit the slugs and roaches'; g.msgT = 5; }
   grid.forEach((row, y) => row.forEach((ch, x) => {
     const px = x * T, py = y * T;
     if (ch === 'P') { g.hero.x = px + 3; g.hero.y = py - 6; g.check = [g.hero.x, g.hero.y]; row[x] = '.'; }
@@ -171,7 +172,9 @@ function move(g: Game, o: { x: number; y: number; vx: number; vy: number; ground
   }
   return hitX;
 }
-export const HERO_W = 10, HERO_H = 22;
+export const HERO_W = 10, HERO_H = 22, CROUCH_H = 10;
+/** the agent's height: crouching halves it, so low shots hit small mutants and high fire flies over */
+export const heroH = (p: Hero) => (p.crouch ? CROUCH_H : HERO_H);
 const G = 800, JUMP = 300, RUN = 115;
 const hits = (a: { x: number; y: number }, aw: number, ah: number, b: { x: number; y: number; w: number; h: number }) => a.x < b.x + b.w && a.x + aw > b.x && a.y < b.y + b.h && a.y + ah > b.y;
 const say = (g: Game, m: string, t = 2.2) => { g.msg = m; g.msgT = t; };
@@ -239,7 +242,7 @@ function tryGate(g: Game, tx: number, ty: number) {
 }
 
 /** advance the game by dt (at most 1/60 s); input from the keyboard or the touch pad */
-export function step(g: Game, dt: number, inp: { left: boolean; right: boolean; jump: boolean; fire: boolean; bomb: boolean }) {
+export function step(g: Game, dt: number, inp: { left: boolean; right: boolean; jump: boolean; fire: boolean; bomb: boolean; down?: boolean }) {
   if (g.done || g.dialog) return;
   g.t += dt; g.msgT -= dt;
   const p = g.hero;
@@ -248,41 +251,49 @@ export function step(g: Game, dt: number, inp: { left: boolean; right: boolean; 
     if (p.dead <= 0) {
       g.lives--;
       if (g.lives <= 0) { g.done = 'dead'; g.events.push('over'); return; }
-      Object.assign(p, { x: g.check[0], y: g.check[1], vx: 0, vy: 0, hp: 8, inv: 2, dead: 0 });
+      Object.assign(p, { x: g.check[0], y: g.check[1], vx: 0, vy: 0, hp: 8, inv: 2, dead: 0, crouch: false });
       g.shots = []; say(g, `${g.lives} ${g.lives === 1 ? 'life' : 'lives'} left`);
     }
     return;
   }
   p.inv = Math.max(0, p.inv - dt); p.power = Math.max(0, p.power - dt); p.cool -= dt;
+  // crouching: only on the ground. You stay where you are (you can still turn round) and fire low;
+  // you stand up again as soon as Down is let go and there is room over your head
+  const DH = HERO_H - CROUCH_H, wantCrouch = !!inp.down && p.ground && !(inp.jump && !p.jumpHeld);
+  if (wantCrouch && !p.crouch) { p.crouch = true; p.y += DH; }
+  else if (!wantCrouch && p.crouch && !overlapsSolid(g, p.x, p.y - DH, HERO_W, HERO_H)) { p.crouch = false; p.y -= DH; }
   // running and jumping
   const want = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
   if (want) p.face = want;
-  p.vx += (want * RUN - p.vx) * Math.min(1, dt * (p.ground ? 14 : 7));
-  if (inp.jump && p.ground && !p.jumpHeld) { p.vy = -JUMP; g.events.push('jump'); }
+  p.vx += ((p.crouch ? 0 : want * RUN) - p.vx) * Math.min(1, dt * (p.ground ? 14 : 7));
+  if (inp.jump && p.ground && !p.jumpHeld && !p.crouch) { p.vy = -JUMP; g.events.push('jump'); }
   if (!inp.jump && p.vy < -120) p.vy = -120;
   p.jumpHeld = inp.jump;
   p.vy = Math.min(420, p.vy + G * dt);
-  move(g, p, HERO_W, HERO_H, dt);
+  move(g, p, HERO_W, heroH(p), dt);
+  if (p.crouch && !p.ground && !overlapsSolid(g, p.x, p.y - DH, HERO_W, HERO_H)) { p.crouch = false; p.y -= DH; }
+  const H = heroH(p);
   if (p.y > g.h * T + 40) { p.hp = 0; p.dead = 1.2; g.events.push('die'); return; }
   // shooting: plasma, then rapid rounds, then the trusty pistol
   if (inp.fire && p.cool <= 0) {
     const kind = g.plasma > 0 ? 'plasma' : g.rapid > 0 ? 'rapid' : 'pistol';
     if (kind === 'plasma') g.plasma--; else if (kind === 'rapid') g.rapid--;
     const sp = kind === 'plasma' ? 300 : 340;
-    g.shots.push({ k: kind, x: p.x + (p.face > 0 ? HERO_W : -6), y: p.y + 9, vx: p.face * sp, vy: 0, t: 0.9, dmg: kind === 'plasma' ? 3 : 1, hit: new Set() });
+    g.shots.push({ k: kind, x: p.x + (p.face > 0 ? HERO_W : -6), y: p.y + (p.crouch ? 4 : 9), vx: p.face * sp, vy: 0, t: 0.9, dmg: kind === 'plasma' ? 3 : 1, hit: new Set() });
     p.cool = kind === 'plasma' ? 0.32 : kind === 'rapid' ? 0.085 : 0.3;
     g.events.push(kind === 'plasma' ? 'plasma' : 'shoot');
   }
   if (inp.bomb && !g.bombHeld) {
-    if (g.mines > 0 && p.ground) { g.mines--; g.bombs.push({ k: 'mine', x: p.x + HERO_W / 2 - 4, y: p.y + HERO_H - 4, vx: 0, vy: 0, t: 0, armed: false }); g.events.push('mine'); }
-    else if (g.grenades > 0) { g.grenades--; g.bombs.push({ k: 'grenade', x: p.x + HERO_W / 2, y: p.y + 4, vx: p.face * 170 + p.vx * 0.3, vy: -190, t: 1.1, armed: true }); g.events.push('throw'); }
+    if (g.mines > 0 && p.ground) { g.mines--; g.bombs.push({ k: 'mine', x: p.x + HERO_W / 2 - 4, y: p.y + H - 4, vx: 0, vy: 0, t: 0, armed: false }); g.events.push('mine'); }
+    // a crouching throw rolls the grenade low along the floor
+    else if (g.grenades > 0) { g.grenades--; g.bombs.push({ k: 'grenade', x: p.x + HERO_W / 2, y: p.y + (p.crouch ? 1 : 4), vx: p.face * (p.crouch ? 150 : 170) + p.vx * 0.3, vy: p.crouch ? -60 : -190, t: 1.1, armed: true }); g.events.push('throw'); }
   }
   g.bombHeld = inp.bomb;
   // touching the map: hazards, lockers, gates, the exit
-  const cx0 = Math.floor(p.x / T), cx1 = Math.floor((p.x + HERO_W) / T), cy0 = Math.floor(p.y / T), cy1 = Math.floor((p.y + HERO_H) / T);
+  const cx0 = Math.floor(p.x / T), cx1 = Math.floor((p.x + HERO_W) / T), cy0 = Math.floor(p.y / T), cy1 = Math.floor((p.y + H) / T);
   for (let ty = cy0; ty <= cy1; ty++) for (let tx = cx0 - 1; tx <= cx1 + 1; tx++) {
     const ch = cell(g, tx, ty), inside = tx >= cx0 && tx <= cx1;
-    if (inside && (ch === '~' || ch === '^') && p.y + HERO_H > ty * T + (ch === '^' ? 8 : 4)) { hurt(g); if (!p.dead) p.vy = -180; }
+    if (inside && (ch === '~' || ch === '^') && p.y + H > ty * T + (ch === '^' ? 8 : 4)) { hurt(g); if (!p.dead) p.vy = -180; }
     if (inside && ch === 'L') openLocker(g, tx, ty);
     if ((ch === 'R' || ch === 'G' || ch === 'U') && Math.abs(p.x + HERO_W / 2 - (tx * T + T / 2)) < T) tryGate(g, tx, ty);
     if (inside && ch === 'C') { g.check = [tx * T + 3, ty * T - 6]; }
@@ -292,14 +303,14 @@ export function step(g: Game, dt: number, inp: { left: boolean; right: boolean; 
     }
     if (inside && ch === 'S') { g.done = 'secret'; g.events.push('secret'); return; }
   }
-  for (const it of g.items) if (!it.taken && hits(p, HERO_W, HERO_H, { x: it.x + 2, y: it.y + 2, w: 12, h: 12 + (it.k === 'H' ? 12 : 0) })) pickup(g, it);
+  for (const it of g.items) if (!it.taken && hits(p, HERO_W, H, { x: it.x + 2, y: it.y + 2, w: 12, h: 12 + (it.k === 'H' ? 12 : 0) })) pickup(g, it);
   // shots
   for (const s of g.shots) {
     s.x += s.vx * dt; s.y += s.vy * dt; s.t -= dt;
     const tx = Math.floor(s.x / T), ty = Math.floor(s.y / T), ch = cell(g, tx, ty);
     if (s.k !== 'enemy' && s.k !== 'laser' && ch === 'B') { breakCrate(g, tx, ty); s.t = 0; continue; }
     if (SOLID.has(ch)) { s.t = 0; continue; }
-    if (s.k === 'enemy' || s.k === 'laser') { if (hits(s, 4, 4, { x: p.x, y: p.y, w: HERO_W, h: HERO_H })) { hurt(g, s.k === 'laser' ? 2 : 1); s.t = 0; } continue; }
+    if (s.k === 'enemy' || s.k === 'laser') { if (hits(s, 4, 4, { x: p.x, y: p.y, w: HERO_W, h: heroH(p) })) { hurt(g, s.k === 'laser' ? 2 : 1); s.t = 0; } continue; }
     for (const e of g.ents) if (!e.dead && !s.hit.has(e) && hits(s, 6, 3, e)) {
       damage(g, e, s.dmg, s.k === 'plasma' ? 'plasma' : 'bullet'); s.hit.add(e);
       if (s.k !== 'plasma') { s.t = 0; break; }
@@ -360,7 +371,7 @@ export function step(g: Game, dt: number, inp: { left: boolean; right: boolean; 
       }
       case 'turret':
         e.face = towards;
-        if (near(e, 180) && e.cool <= 0) { e.cool = 1.7; const dx = p.x + 5 - (e.x + e.w / 2), dy = p.y + 10 - (e.y + 6), d = Math.hypot(dx, dy) || 1; g.shots.push({ k: 'enemy', x: e.x + e.w / 2, y: e.y + 6, vx: (dx / d) * 150, vy: (dy / d) * 150, t: 1.8, dmg: 1, hit: new Set() }); g.events.push('eshoot'); }
+        if (near(e, 180) && e.cool <= 0) { e.cool = 1.7; const dx = p.x + 5 - (e.x + e.w / 2), dy = p.y + heroH(p) / 2 - (e.y + 6), d = Math.hypot(dx, dy) || 1; g.shots.push({ k: 'enemy', x: e.x + e.w / 2, y: e.y + 6, vx: (dx / d) * 150, vy: (dy / d) * 150, t: 1.8, dmg: 1, hit: new Set() }); g.events.push('eshoot'); }
         break;
       case 'boss': {
         // the Skull Tank: rolls to and fro, lobs grenades and fires a laser along the floor
@@ -378,7 +389,7 @@ export function step(g: Game, dt: number, inp: { left: boolean; right: boolean; 
         break;
       }
     }
-    if (hits(p, HERO_W, HERO_H, e)) hurt(g, e.k === 'boss' ? 2 : 1);
+    if (hits(p, HERO_W, heroH(p), e)) hurt(g, e.k === 'boss' ? 2 : 1);
   }
   // enemy shells fall
   for (const s of g.shots) if (s.lob) s.vy += G * 0.6 * dt;

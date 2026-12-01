@@ -66,6 +66,16 @@ the same network. See [docs/WIFI.md](docs/WIFI.md).
 themes, Cryptogram quotations, Sudoku grids and Nonogram pictures from `.json` or `.txt` files.
 The format and sample packs are in [packs/](packs/README.md).
 
+## Your own games
+
+Anyone can write a game for OpenPlay in plain JavaScript and add it as a **game pack**: a .zip (or a
+folder) with an `openplay.json` manifest, the scripts and any pictures or sounds. Install it from
+**Settings → Game packs**; it appears in the launcher with its own icon, rules and options, keeps
+scores like every other game and works offline. Packs run in a sandbox with no internet and no access
+to your files or the rest of the app. The guide and the full API are in
+[docs/GAME-PACKS.md](docs/GAME-PACKS.md); two example packs are in [packs/games/](packs/games), and
+`npm run pack -- <folder>` zips a pack for sharing.
+
 ## Building from source
 
 ```

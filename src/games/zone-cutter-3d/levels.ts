@@ -1,19 +1,22 @@
 /** Zone Cutter 3D content: eight 3D worlds, obstacle patterns, 40 Classic levels, 30 Challenges,
  *  Survival waves and Free play. All names and designs are OpenPlay's own. */
 
-export type MonK = 'ball' | 'fast' | 'big' | 'eater' | 'mine' | 'hunter';
+export type MonK = 'ball' | 'fast' | 'big' | 'eater' | 'mine' | 'hunter' | 'flyer';
 export type Pattern = 'cross' | 'pillars' | 'ring' | 'wall' | 'walls' | 'diag' | 'frame' | 'islands' | 'maze' | 'h' | 'diamond' | 'dots' | 'rooms' | 'comb' | 'spiral';
 export interface LevelDef { name: string; theme: number; goal: number; time: number; mons: Partial<Record<MonK, number>>; speed: number; pattern?: Pattern; seed: number }
 
-export const MON_INFO: Record<MonK, { name: string; land: boolean; r: number; speed: number; col: string; blurb: string }> = {
+/** land monsters roll from cell to cell over the land you have claimed (never onto the safe rim);
+ *  air monsters fly over the whole field and dive at you; the rest bounce around the sea */
+export const MON_INFO: Record<MonK, { name: string; land: boolean; air?: boolean; r: number; speed: number; col: string; blurb: string }> = {
   ball: { name: 'Sea ball', land: false, r: 0.45, speed: 7, col: '#f85149', blurb: 'bounces around the sea' },
   fast: { name: 'Fast ball', land: false, r: 0.36, speed: 11, col: '#ff9b3d', blurb: 'smaller and much quicker' },
   big: { name: 'Big ball', land: false, r: 0.95, speed: 4.5, col: '#b62324', blurb: 'slow, but it fills a lot of sea' },
   eater: { name: 'Eater', land: false, r: 0.5, speed: 6, col: '#3fb950', blurb: 'bites chunks out of your land' },
-  mine: { name: 'Land mine', land: true, r: 0.42, speed: 6, col: '#8b949e', blurb: 'rolls across your land' },
-  hunter: { name: 'Hunter', land: true, r: 0.42, speed: 4.2, col: '#a371f7', blurb: 'creeps across the land after you' },
+  mine: { name: 'Crawler cube', land: true, r: 0.42, speed: 3.4, col: '#e3b341', blurb: 'rolls across the land you have claimed' },
+  hunter: { name: 'Hunter cube', land: true, r: 0.42, speed: 2.7, col: '#a371f7', blurb: 'rolls across your land towards you' },
+  flyer: { name: 'Hornet drone', land: false, air: true, r: 0.5, speed: 4, col: '#ff7b72', blurb: 'flies over the field and dives at you' },
 };
-export const MON_ORDER: MonK[] = ['ball', 'fast', 'big', 'eater', 'mine', 'hunter'];
+export const MON_ORDER: MonK[] = ['ball', 'fast', 'big', 'eater', 'mine', 'hunter', 'flyer'];
 
 export interface Theme {
   name: string; sky: [string, string]; fog: string; ground: string; frame: string; land: string; land2: string; sea: string; seaLine: string; trail: string;
@@ -83,11 +86,13 @@ const PATS: Pattern[] = ['cross', 'pillars', 'ring', 'wall', 'islands', 'diag', 
 export const CLASSIC_LEVELS = 40;
 
 export function classicDef(n: number): LevelDef {
+  // a new kind of monster arrives on levels 1, 3, 4, 5, 6, 7 and 10, then the numbers grow
   const mons: LevelDef['mons'] = {
     ball: Math.min(7, 2 + Math.floor((n - 1) / 3)),
-    mine: n >= 2 ? Math.min(4, 1 + Math.floor((n - 2) / 6)) : 0,
+    mine: n >= 3 ? Math.min(4, 1 + Math.floor((n - 3) / 6)) : 0,
     fast: n >= 4 ? Math.min(3, 1 + Math.floor((n - 4) / 7)) : 0,
     big: n >= 5 && n % 4 === 1 ? 1 : 0,
+    flyer: n >= 6 ? Math.min(2, 1 + Math.floor((n - 6) / 14)) : 0,
     eater: n >= 7 ? Math.min(3, 1 + Math.floor((n - 7) / 8)) : 0,
     hunter: n >= 10 ? Math.min(2, 1 + Math.floor((n - 10) / 10)) : 0,
   };
@@ -101,7 +106,7 @@ export function classicDef(n: number): LevelDef {
 export function survivalDef(n: number): LevelDef {
   return {
     name: `Wave ${n}`, theme: (n * 3) % THEMES.length, goal: 0.7, time: Infinity,
-    mons: { ball: Math.min(8, 2 + n), mine: Math.min(5, Math.floor(n / 2)), fast: Math.min(4, Math.floor(n / 3)), eater: Math.min(3, Math.floor(n / 4)), hunter: Math.min(3, Math.floor(n / 5)), big: n % 3 === 0 ? 1 : 0 },
+    mons: { ball: Math.min(8, 2 + n), mine: Math.min(5, Math.floor(n / 2)), fast: Math.min(4, Math.floor(n / 3)), eater: Math.min(3, Math.floor(n / 4)), hunter: Math.min(3, Math.floor(n / 5)), big: n % 3 === 0 ? 1 : 0, flyer: Math.min(3, Math.floor(n / 3)) },
     speed: Math.min(1.7, 1 + n * 0.04), pattern: n % 2 === 0 ? PATS[(n / 2) % PATS.length] : undefined, seed: n * 104729,
   };
 }
@@ -128,16 +133,16 @@ const CH: C[] = [
   ['Spiral', 'spiral', { ball: 3, hunter: 1 }],
   ['Hungry Sea', 'islands', { eater: 3, ball: 1 }],
   ['Giants', 'pillars', { big: 3 }],
-  ['Speed Trap', 'cross', { fast: 4, mine: 1 }],
-  ['Night Patrol', 'ring', { ball: 3, hunter: 2 }],
+  ['Air Raid', 'cross', { ball: 3, flyer: 2 }],
+  ['Night Patrol', 'ring', { ball: 3, hunter: 1, flyer: 1 }],
   ['Overcrowded', undefined, { ball: 8 }, 1, 0.72],
   ['H Block', 'h', { ball: 4, fast: 2, mine: 2 }],
   ['Gnawing', 'frame', { eater: 2, fast: 2 }],
-  ['Fortress', 'rooms', { big: 1, ball: 3, mine: 2, hunter: 1 }],
+  ['Fortress', 'rooms', { big: 1, ball: 3, mine: 2, hunter: 1, flyer: 1 }],
   ['Whirlpool', 'spiral', { fast: 3, eater: 1 }],
   ['Pressure', 'walls', { ball: 5, mine: 3 }, 1.05, 0.75, 110],
-  ['Chaos', 'dots', { ball: 4, fast: 2, eater: 1, mine: 2, hunter: 1 }, 1.1],
-  ['Final Frontier', 'diamond', { ball: 5, fast: 3, big: 1, eater: 2, mine: 2, hunter: 2 }, 1.15, 0.8, 200],
+  ['Chaos', 'dots', { ball: 4, fast: 2, eater: 1, mine: 2, hunter: 1, flyer: 1 }, 1.1],
+  ['Final Frontier', 'diamond', { ball: 5, fast: 3, big: 1, eater: 2, mine: 2, hunter: 2, flyer: 2 }, 1.15, 0.8, 200],
 ];
 // worlds that suit each challenge's name: 0 polar, 1 desert, 2 lava, 3 orbit, 4 forest, 5 coral, 6 neon, 7 ruins
 const CH_THEME = [5, 7, 0, 6, 1, 5, 2, 6, 1, 4, 3, 7, 0, 7, 6, 1, 4, 3, 5, 2, 6, 3, 4, 0, 4, 7, 5, 2, 6, 3];

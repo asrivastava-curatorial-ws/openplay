@@ -12,9 +12,9 @@ import { Renderer, VH, preview } from './view';
 const SAVE = 'mutant-city:progress', STEP = 1 / 120;
 interface Prog { reached: number; best: number }
 interface Carry { lives: number; score: number; grenades: number; secretFrom: number }
-interface Inp { left: boolean; right: boolean; jump: boolean; fire: boolean; bomb: boolean }
+interface Inp { left: boolean; right: boolean; jump: boolean; fire: boolean; bomb: boolean; down: boolean }
 const KEYMAP: Record<string, keyof Inp> = {
-  ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right',
+  ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowDown: 'down', s: 'down', S: 'down',
   ArrowUp: 'jump', w: 'jump', W: 'jump', z: 'jump', Z: 'jump', ' ': 'jump',
   x: 'fire', X: 'fire', Control: 'fire', j: 'fire', J: 'fire',
   c: 'bomb', C: 'bomb', Enter: 'bomb', k: 'bomb', K: 'bomb',
@@ -52,7 +52,7 @@ function Play({ level, carry, sfx, onDone, onQuit, onRestart }: { level: number;
   if (!rRef.current) rRef.current = new Renderer(g.def.theme);
   const r = rRef.current;
   const ref = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
-  const touch = useRef<Inp>({ left: false, right: false, jump: false, fire: false, bomb: false });
+  const touch = useRef<Inp>({ left: false, right: false, jump: false, fire: false, bomb: false, down: false });
   const st = useRef({ acc: 0, doneT: 0, reported: false, hudT: 0 }).current;
   const [paused, setPaused] = useState(false);
   const [dialog, setDialog] = useState('');
@@ -140,13 +140,14 @@ function Play({ level, carry, sfx, onDone, onQuit, onRestart }: { level: number;
               <button class="btn" onClick={onRestart}>Restart level</button>
               <button class="btn ghost" onClick={onQuit}>Title screen</button>
             </div>
-            <p class="hb-small" style={{ marginTop: '12px' }}>← → or A D run · ↑ W Z or Space jump · X Ctrl or J fire · C Enter or K throws a grenade (mines first, when you have them) · P pause</p>
+            <p class="hb-small" style={{ marginTop: '12px' }}>← → or A D run · ↑ W Z or Space jump · ↓ or S crouch (fire low at slugs and roaches; duck under shots) · X Ctrl or J fire · C Enter or K throws a grenade (mines first, when you have them) · P pause</p>
           </div></div>
         )}
       </div>
       <div class="pad mc-pad">
         <div class="mc-dir">
           <button class="btn" aria-label="left" {...hold('left')}>◀</button>
+          <button class="btn" aria-label="crouch" {...hold('down')}>▼</button>
           <button class="btn" aria-label="right" {...hold('right')}>▶</button>
         </div>
         <button class="btn ghost" aria-label="Pause" onClick={() => setPaused(true)}>II</button>
@@ -273,6 +274,7 @@ Fight through seven levels — the streets, the sewers and Dr. Vish's laboratory
 * Some levels hide a secret way out…
 
 ## Weapons
+* **Crouch** with **↓** to fire low: standing shots fly over the small slugs and roaches. Crouching also ducks under the mech guards' fire, and a grenade thrown while crouching rolls along the floor.
 * Your **pistol** never runs out but fires slowly.
 * **Rapid-fire rounds** and **plasma bolts** are used up first; plasma goes through mutants and hurts armour.
 * **Grenades** bounce and explode; **land mines** wait for a mutant to step on them. The bomb key drops a mine when you have one, otherwise it throws a grenade.
@@ -282,6 +284,6 @@ Fight through seven levels — the streets, the sewers and Dr. Vish's laboratory
 Gems (100 and 500 points), first-aid kits (+4 health), rapid fire, plasma, grenades, mines, invincibility for 10 seconds, extra lives and gold keys.
 
 ## Controls
-**← →** or **A D** run · **↑ W Z** or **Space** jump (hold for a higher jump) · **X Ctrl** or **J** fire · **C Enter** or **K** grenade or mine · **P** pause. On touch screens use the buttons under the picture.`,
+**← →** or **A D** run · **↑ W Z** or **Space** jump (hold for a higher jump) · **↓** or **S** crouch · **X Ctrl** or **J** fire · **C Enter** or **K** grenade or mine · **P** pause. On touch screens use the buttons under the picture.`,
 };
 export default game;

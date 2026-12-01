@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { GAMES } from '../games/registry';
+import { findGame } from '../games/catalog';
 import type { Action, ComponentGame, CustomViewProps, EndInfo, GameImpl, GameMeta, Level, OptionDef, SeatCfg, TurnGame } from '../core/types';
 import type { FunctionComponent } from 'preact';
 import { Session } from '../core/session';
@@ -49,7 +49,7 @@ export function makeSeats(meta: GameMeta, n: number, prev?: SeatCfg[]): SeatCfg[
 }
 
 export function GameScreen({ id }: { id: string }) {
-  const meta = GAMES.find((g) => g.id === id);
+  const meta = findGame(id);
   const [impl, setImpl] = useState<GameImpl | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {

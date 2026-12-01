@@ -1,4 +1,5 @@
 import { GAMES } from '../games/registry';
+import { gamePacks } from '../core/gamepacks';
 import { back } from './nav';
 import { Logo } from './GameIcon';
 
@@ -12,7 +13,7 @@ export function About() {
         <div class="logo" style={{ width: '48px', height: '48px' }}><Logo /></div>
         <div class="grow">
           <h2 style={{ margin: 0 }}>OpenPlay {typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : ''}</h2>
-          <div class="muted">{GAMES.length} games · free and open source</div>
+          <div class="muted">{GAMES.length} games{gamePacks.get().length ? ` + ${gamePacks.get().length} game pack${gamePacks.get().length === 1 ? '' : 's'}` : ''} · free and open source</div>
         </div>
       </div>
       <div class="box">

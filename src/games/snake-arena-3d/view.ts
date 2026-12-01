@@ -288,7 +288,7 @@ export class SnakeView {
     this.camera.aspect = aspect; this.camera.updateProjectionMatrix();
     const lv = g.lv, cx = lv.w / 2, cz = lv.h / 2, fov = (this.camera.fov * Math.PI) / 180;
     const want = new THREE.Vector3(), look = new THREE.Vector3();
-    if (this.mode === 0) { const dx = Math.cos(g.a), dz = Math.sin(g.a); want.set(g.x - dx * 5.5, 4.6, g.y - dz * 5.5); look.set(g.x + dx * 3, 0, g.y + dz * 3); }
+    if (this.mode === 0) { const dx = Math.cos(g.a), dz = Math.sin(g.a); want.set(g.x - dx * 6.5, 5.6, g.y - dz * 6.5); look.set(g.x + dx * 4, 0, g.y + dz * 4); }
     else {
       const fitH = lv.h / 2 / Math.tan(fov / 2), fitW = lv.w / 2 / Math.tan(fov / 2) / aspect, D = Math.max(fitH, fitW) * 1.08;
       if (this.mode === 1) { want.set(cx, D * 0.82, cz + D * 0.6); look.set(cx, 0, cz + 1); }

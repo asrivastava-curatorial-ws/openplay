@@ -1,5 +1,8 @@
 # OpenPlay puzzle packs
 
+> Looking for **game packs** — whole games you write yourself? They live in [`games/`](games) and are described in [docs/GAME-PACKS.md](../docs/GAME-PACKS.md).
+
+
 A pack adds your own content to a game: crossword words and clues (English or Hindi), a Word
 Search theme, Cryptogram quotations, Sudoku puzzles or Nonogram pictures.
 

@@ -6,6 +6,8 @@ export type SfxName =
   | 'dice' | 'capture' | 'pop' | 'chime' | 'tick' | 'bounce' | 'boom' | 'coin' | 'whoosh' | 'thud' | 'turn' | 'place' | 'siren'
   | 'shoot' | 'zap' | 'jump' | 'hurt' | 'power' | 'whistle' | 'kick' | 'cheer' | 'gun' | 'reload' | 'glass';
 
+export const SFX_NAMES: SfxName[] = ['click', 'move', 'card', 'deal', 'flip', 'win', 'lose', 'error', 'dice', 'capture', 'pop', 'chime', 'tick', 'bounce', 'boom', 'coin', 'whoosh', 'thud', 'turn', 'place', 'siren', 'shoot', 'zap', 'jump', 'hurt', 'power', 'whistle', 'kick', 'cheer', 'gun', 'reload', 'glass'];
+
 export interface Sfx {
   play(n: SfxName, vol?: number): void;
 }

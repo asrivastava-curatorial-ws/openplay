@@ -11,7 +11,7 @@ describe('puzzle packs', () => {
       'indian-rivers.txt': ['words', 26], 'science-museum.json': ['crossword', 36], 'hindi-fal-sabzi.txt': ['hindi-crossword', 24],
       'science-quotes.txt': ['quotes', 12], 'sudoku-starter.txt': ['sudoku', 6], 'nonogram-animals.txt': ['nonogram', 3],
     };
-    const files = readdirSync(DIR).filter((f) => !f.endsWith('.md'));
+    const files = readdirSync(DIR, { withFileTypes: true }).filter((d) => d.isFile() && !d.name.endsWith('.md')).map((d) => d.name);
     expect(files.sort()).toEqual(Object.keys(want).sort());
     for (const f of files) {
       const p = parsePack(read(f), f);

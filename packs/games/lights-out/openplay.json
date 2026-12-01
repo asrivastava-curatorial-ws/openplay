@@ -1,0 +1,19 @@
+{
+  "openplay": 1,
+  "id": "lights-out",
+  "name": "Lights Out",
+  "version": "1.0.0",
+  "author": "OpenPlay",
+  "license": "GPL-3.0-or-later",
+  "category": "puzzle",
+  "players": [1, 1],
+  "blurb": "Switch every light off — each press flips its neighbours too.",
+  "description": "A puzzle written as an OpenPlay game pack with plain HTML and CSS instead of a canvas. It shows how a pack builds its screen from elements, follows the app's colour theme and reports a moves score where fewer is better.",
+  "entry": "game.js",
+  "icon": "icon.svg",
+  "rules": "rules.md",
+  "options": [
+    { "key": "size", "label": "Grid", "type": "select", "default": 5, "choices": [ { "value": 4, "label": "4 × 4" }, { "value": 5, "label": "5 × 5" }, { "value": 6, "label": "6 × 6" } ] },
+    { "key": "hints", "label": "Show a hint button", "type": "toggle", "default": true }
+  ]
+}

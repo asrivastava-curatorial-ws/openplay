@@ -58,6 +58,8 @@ export interface Game {
   x: number; y: number; a: number; trail: number[]; len: number; slow: number; safe: number; hold: number; dark: number[];
   foods: Food[]; stones: { x: number; y: number }[]; prizes: Prize[]; bugs: Bug[]; key: { x: number; y: number } | null; bird: Bird | null; hasKey: boolean; open: boolean;
   state: 'play' | 'dead' | 'clear' | 'over'; stateT: number; why: string; prizeT: number; t: number; events: string[]; msg: string; msgT: number; rand: () => number; best: number;
+  /** when the snake last brushed along something */
+  scraped?: number;
 }
 export function gate(lv: LevelDef): { x: number; y: number; a: number } {
   return lv.exit === 'N' ? { x: lv.w / 2, y: 0, a: -Math.PI / 2 } : lv.exit === 'S' ? { x: lv.w / 2, y: lv.h, a: Math.PI / 2 } : lv.exit === 'E' ? { x: lv.w, y: lv.h / 2, a: 0 } : { x: 0, y: lv.h / 2, a: Math.PI };
@@ -105,6 +107,21 @@ export function blocked(g: Game, x: number, y: number, pad: number) {
     else if (Math.hypot(x - o.x, y - o.y) < o.r + pad) return true;
   }
   return false;
+}
+/** which way is out of whatever the head at (x, y) has run into: the fence, a hedge or a round obstacle */
+export function wallNormal(g: Game, x: number, y: number, pad: number): [number, number] {
+  const lv = g.lv;
+  let best = Infinity, n: [number, number] = [0, 0];
+  const take = (d: number, nx: number, ny: number) => { if (d < best) { best = d; n = [nx, ny]; } };
+  take(x - pad, 1, 0); take(lv.w - pad - x, -1, 0); take(y - pad, 0, 1); take(lv.h - pad - y, 0, -1);
+  for (const o of g.obs) {
+    if (o.k === 'hedge') {
+      const cx = Math.max(o.x - o.w! / 2, Math.min(o.x + o.w! / 2, x)), cy = Math.max(o.y - o.h! / 2, Math.min(o.y + o.h! / 2, y)), dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+      if (d > 1e-6) take(d - pad, dx / d, dy / d);
+      else { const ex = o.w! / 2 - Math.abs(x - o.x), ey = o.h! / 2 - Math.abs(y - o.y); if (ex < ey) take(-ex - pad, Math.sign(x - o.x) || 1, 0); else take(-ey - pad, 0, Math.sign(y - o.y) || 1); }
+    } else { const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy) || 1e-6; take(d - o.r - pad, dx / d, dy / d); }
+  }
+  return n;
 }
 /** a free spot away from walls, the snake, dark woods and other things */
 function free(g: Game, pad = 1.2): { x: number; y: number } {
@@ -155,8 +172,19 @@ export function step(g: Game, dt: number, steer: number, boost = 0) {
   // leaving through the open gate finishes the level
   const gt = gate(g.lv), atGate = Math.hypot(nx - gt.x, ny - gt.y) < 1.4;
   if (g.open && atGate) { g.state = 'clear'; g.stateT = 0; const bonus = Math.round(g.time) * 5 + g.len * 10; pts(g, bonus); g.events.push('clear'); say(g, `Level cleared! Bonus ${bonus}`, 3); return; }
-  if (blocked(g, nx, ny, HEAD_R) && !(g.open && Math.hypot(nx - gt.x, ny - gt.y) < 2)) { crash(g, g.obs.some((o) => o.k !== 'hedge' && Math.hypot(nx - o.x, ny - o.y) < o.r + HEAD_R + 0.05) ? 'Bonk! Watch where you slither.' : 'Ouch — the fence!'); return; }
-  g.x = nx; g.y = ny;
+  let mx = nx, my = ny;
+  if (blocked(g, nx, ny, HEAD_R) && !(g.open && Math.hypot(nx - gt.x, ny - gt.y) < 2)) {
+    // brushing past something at a shallow angle just turns you along it; only running straight into it hurts
+    const [wx, wy] = wallNormal(g, nx, ny, HEAD_R), dx = Math.cos(g.a), dy = Math.sin(g.a), into = -(dx * wx + dy * wy);
+    const ta = Math.atan2(dy + wy * into, dx + wx * into), sx = g.x + Math.cos(ta) * v * dt, sy = g.y + Math.sin(ta) * v * dt;
+    if (into < 0.6 && !blocked(g, sx, sy, HEAD_R)) { g.a = ta; mx = sx; my = sy; if (g.t - (g.scraped ?? -9) > 0.5) { g.scraped = g.t; g.events.push('brush'); } }
+    else {
+      const what = g.obs.find((o) => (o.k === 'hedge' ? Math.max(Math.abs(nx - o.x) - o.w! / 2, Math.abs(ny - o.y) - o.h! / 2) < HEAD_R + 0.05 : Math.hypot(nx - o.x, ny - o.y) < o.r + HEAD_R + 0.05));
+      crash(g, !what ? 'Ouch — the fence!' : what.k === 'hedge' ? 'Ouch — into the hedge!' : what.k === 'pond' ? 'Splash! Snakes and ponds don’t mix.' : 'Bonk! Watch where you slither.');
+      return;
+    }
+  }
+  g.x = mx; g.y = my;
   // the body follows the path the head took
   let lx = g.trail[0], ly = g.trail[1], d = Math.hypot(g.x - lx, g.y - ly);
   while (d >= STEP) { const f = STEP / d; lx += (g.x - lx) * f; ly += (g.y - ly) * f; g.trail.unshift(lx, ly); d -= STEP; }

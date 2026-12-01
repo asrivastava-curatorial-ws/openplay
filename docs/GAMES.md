@@ -161,15 +161,15 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Brick Blitz | brick-blitz | inspired by DX-Ball 2 · 24 boards · 20 capsules · special bricks | ✅ |
 | Bubble Burst | bubble-burst | bubble shooter | ✅ |
 | Mithai Match | mithai-match | match-3 saga with Indian sweets (inspired by Candy Crush) · 24 levels · jelly, icing, locks, chocolate, dry fruit, orders · special combos | ✅ |
-| Snake Arena 3D | snake-arena-3d | inspired by AxySnake · freeform 3D snake · key and gate · 12 gardens + endless · three snakes | ✅ |
-| Zone Cutter 3D | zone-cutter-3d | inspired by AirXonix | ✅ |
-| Highway Brawl | highway-brawl | inspired by Road Rash · city and ghat tracks · career, cops, weapons, cheat words | ✅ |
+| Snake Arena 3D | snake-arena-3d | inspired by AxySnake · freeform 3D snake · key and gate · 12 gardens + endless · three snakes · slides along walls, point-the-way steering in the overview cameras | ✅ |
+| Zone Cutter 3D | zone-cutter-3d | inspired by AirXonix · glass-walled 3D room · bouncing sea balls, rolling land cubes, diving drones · safe rim · 4 cameras · 40 levels, 30 challenges, 5 modes | ✅ |
+| Highway Brawl | highway-brawl | inspired by Road Rash · city and ghat tracks · career, cops, weapons · spills and run-backs, crest jumps · cheat-code panel | ✅ |
 | Bazaar Dash | bazaar-dash | 3D endless runner (inspired by Temple Run / Subway Surfers) | ✅ |
 | Gem Ruins | gem-ruins | puzzle-adventure (inspired by Diamond Rush) · Angkor Wat, Bavaria, Siberia · 24 levels | ✅ |
 | Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet · missions and ranks, the old typed codes | ✅ |
 | Air Hockey | air-hockey | AI · two players on one screen | ✅ |
 | Operation Bichhu | bichhu | 3D light-gun rail shooter (inspired by Virtua Cop 2) · bazaar, docks and tower, each with a fork and a boss · clean shots, hostages, explosives, gun crates, continues | ✅ |
-| Mutant City | mutant-city | run-and-gun platformer (inspired by Bio Menace) · seven levels of streets, sewers and labs · hostages and keycards | ✅ |
+| Mutant City | mutant-city | run-and-gun platformer (inspired by Bio Menace) · seven levels of streets, sewers and labs · hostages and keycards · crouch and fire low | ✅ |
 | Swarm Strike | swarm-strike | vertical shoot 'em up (inspired by Battle Insects) · five stages, giant bug bosses | ✅ |
 | Sun Temple | sun-temple | marble shooter (inspired by Zuma) · eight tracks, power marbles | ✅ |
 | Gulel | gulel | slingshot physics (inspired by Angry Birds) · fifteen levels of bamboo, clay pots and stone | ✅ |
@@ -188,3 +188,6 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 
 ## Adding more puzzles
 **Settings → Puzzle packs → Import** reads `.json` or `.txt` packs (crossword words with clues in English or Hindi, word lists, quotes, Sudoku grids, pictures). Packs are stored on the device and work offline. Sample packs and the format are in [`packs/`](../packs).
+
+## Adding your own games
+**Settings → Game packs** installs games anyone can write in JavaScript, shipped as a `.zip` with an `openplay.json` manifest. They join the launcher with their own icon, rules and options and run in a sandbox. The guide and API are in [GAME-PACKS.md](GAME-PACKS.md); examples are in [`packs/games/`](../packs/games).

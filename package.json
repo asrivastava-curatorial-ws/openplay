@@ -2,7 +2,7 @@
   "name": "openplay",
   "private": true,
   "version": "1.0.0",
-  "description": "OpenPlay — a free, offline, open-source collection of 143 card, board, puzzle, word and arcade games with WiFi multiplayer.",
+  "description": "OpenPlay \u2014 a free, offline, open-source collection of 143 card, board, puzzle, word and arcade games with WiFi multiplayer.",
   "license": "GPL-3.0-or-later",
   "author": "Abhisht Srivastava <abhishtsrivastava@gmail.com>",
   "type": "module",
@@ -13,12 +13,14 @@
     "build:web": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "pack": "node scripts/pack.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/noto-sans-devanagari": "^5.3.0",
     "@tauri-apps/api": "^2.12.5",
+    "fflate": "^0.8.3",
     "planck": "^1.5.1",
     "preact": "^10.29.8",
     "qrcode-generator": "^2.0.4",

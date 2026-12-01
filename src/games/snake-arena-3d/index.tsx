@@ -18,13 +18,13 @@ const hudOf = (g: Game): Hud => ({ level: g.lv.name, len: g.len, need: g.lv.need
 
 function Play({ kind, mode, level, sfx, prog, save, onQuit, onDone }: { kind: Kind; mode: Game['mode']; level: number; sfx: GameProps['sfx']; prog: Prog; save(p: Partial<Prog>): void; onQuit(): void; onDone(g: Game): void }) {
   const mount = useRef<HTMLDivElement>(null);
-  const st = useRef({ g: newGame(kind, mode, level, Date.now() & 0xffff), view: null as SnakeView | null, keys: new Set<string>(), touch: 0, paused: false, done: false }).current;
+  const st = useRef({ g: newGame(kind, mode, level, Date.now() & 0xffff), view: null as SnakeView | null, keys: new Set<string>(), touch: 0, paused: false, done: false, cam: prog.cam ?? 0, drag: null as null | { x: number; y: number; dx: number; dy: number } }).current;
   const [hud, setHud] = useState<Hud>(() => hudOf(st.g));
   const [paused, setPaused] = useState(false);
   const [cam, setCam] = useState<CamMode>(prog.cam ?? 0);
   const [noGL, setNoGL] = useState(false);
   const pause = (p: boolean) => { st.paused = p; setPaused(p); };
-  const cycleCam = () => setCam((c) => { const n = ((c + 1) % 3) as CamMode; if (st.view) st.view.mode = n; save({ cam: n }); return n; });
+  const cycleCam = () => setCam((c) => { const n = ((c + 1) % 3) as CamMode; if (st.view) st.view.mode = n; st.cam = n; save({ cam: n }); return n; });
   useEffect(() => {
     try { st.view = new SnakeView(mount.current!); st.view.mode = cam; } catch { setNoGL(true); return; }
     const down = (e: KeyboardEvent) => {
@@ -46,8 +46,15 @@ function Play({ kind, mode, level, sfx, prog, save, onQuit, onDone }: { kind: Ki
       const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
       const g = st.g, k = st.keys;
       if (!st.paused && !document.hidden) {
-        const steer = (k.has('arrowright') || k.has('d') ? 1 : 0) - (k.has('arrowleft') || k.has('a') ? 1 : 0) + st.touch;
-        const boost = (k.has('arrowup') || k.has('w') ? 1 : 0) - (k.has('arrowdown') || k.has('s') ? 1 : 0);
+        // behind the snake, ← → turn it; with the garden in view the arrows (or a drag) point the way to go
+        const ax = (k.has('arrowright') || k.has('d') ? 1 : 0) - (k.has('arrowleft') || k.has('a') ? 1 : 0), ay = (k.has('arrowdown') || k.has('s') ? 1 : 0) - (k.has('arrowup') || k.has('w') ? 1 : 0);
+        let steer: number, boost: number;
+        if (st.cam === 0) { steer = ax + st.touch; boost = -ay; }
+        else {
+          const dx = st.drag && Math.hypot(st.drag.dx, st.drag.dy) > 14 ? st.drag.dx : ax, dy = st.drag && Math.hypot(st.drag.dx, st.drag.dy) > 14 ? st.drag.dy : ay;
+          if (dx || dy) { const d = Math.atan2(dy, dx) - g.a; steer = Math.max(-1, Math.min(1, Math.atan2(Math.sin(d), Math.cos(d)) * 4)); } else steer = st.touch;
+          boost = (k.has('shift') ? 1 : 0) - (k.has('control') ? 1 : 0);
+        }
         const n = Math.ceil(dt / (1 / 60) - 1e-6);
         for (let i = 0; i < n; i++) step(g, dt / n, Math.max(-1, Math.min(1, steer)), boost);
         for (const e of new Set(g.events)) { const s = SOUND[e]; if (s) sfx.play(s[0], s[1]); }
@@ -65,6 +72,7 @@ function Play({ kind, mode, level, sfx, prog, save, onQuit, onDone }: { kind: Ki
     raf = requestAnimationFrame(frame);
     return () => { alive = false; cancelAnimationFrame(raf); removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); st.view?.dispose(); };
   }, []);
+  try { if (localStorage.getItem('openplay:e2e')) (window as any).__sa = { g: () => st.g, cam: (n: CamMode) => { setCam(n); if (st.view) st.view.mode = n; }, step: (sec: number, steer = 0, boost = 0) => { for (let k = 0; k < sec * 60; k++) step(st.g, 1 / 60, steer, boost); } }; } catch { /* storage may be off */ }
   const hold = (d: number) => ({
     onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); st.touch = d; },
     onPointerUp: () => { if (st.touch === d) st.touch = 0; }, onPointerCancel: () => { if (st.touch === d) st.touch = 0; }, onLostPointerCapture: () => { if (st.touch === d) st.touch = 0; },
@@ -87,13 +95,17 @@ function Play({ kind, mode, level, sfx, prog, save, onQuit, onDone }: { kind: Ki
         <span>{hud.score.toLocaleString('en-IN')}</span>
       </div>
       <div class="sa-stage">
-        <div class="sa-gl" ref={mount} />
+        <div class="sa-gl" ref={mount}
+          onPointerDown={(e) => { if (st.cam === 0) return; st.drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }}
+          onPointerMove={(e) => { if (st.drag) { st.drag.dx = e.clientX - st.drag.x; st.drag.dy = e.clientY - st.drag.y; } }}
+          onPointerUp={() => { st.drag = null; }} onPointerCancel={() => { st.drag = null; }} />
         {hud.msg && <div class="sa-toast">{hud.msg}</div>}
         <button class="btn ghost sa-cam" onClick={cycleCam} title="Camera (C)">🎥 {CAM_NAMES[cam]}</button>
+        {cam !== 0 && <div class="sa-steerhint">{'Arrows point the way · drag to steer'}</div>}
         {paused && (
           <div class="overlay"><div class="panel center">
             <h2>Paused</h2>
-            <p class="muted">← → (or A D) turn · ↑ ↓ speed up and slow down · C camera · Space or P pause</p>
+            <p class="muted">{cam === 0 ? '← → (or A D) turn the snake · ↑ ↓ speed up and slow down' : 'Arrow keys (or W A S D) point the way to go · Shift faster · Ctrl slower · on a touch screen, drag on the garden'} · C camera · Space or P pause</p>
             <div class="row" style={{ justifyContent: 'center', marginTop: '10px' }}>
               <button class="btn primary" onClick={() => pause(false)}>Resume</button>
               <button class="btn ghost" onClick={onQuit}>Quit to menu</button>
@@ -145,7 +157,7 @@ function SnakeArena({ sfx, onEnd }: GameProps) {
         <button class="btn primary" onClick={() => start('adventure', Math.min(prog.unlocked, LEVELS.length - 1))}>Play level {Math.min(prog.unlocked, LEVELS.length - 1) + 1}</button>
         <button class="btn" onClick={() => start('endless', 0)}>Endless meadow{prog.endless ? ` · best ${prog.endless.toLocaleString('en-IN')}` : ''}</button>
       </div>
-      <p class="hb-small" style={{ textAlign: 'center', marginTop: '10px' }}>← → turn · ↑ ↓ faster and slower · C changes the camera · on a phone hold the turn buttons</p>
+      <p class="hb-small" style={{ textAlign: 'center', marginTop: '10px' }}>Behind the snake: ← → turn, ↑ ↓ faster and slower. Garden and top views: the arrows point the way to go (drag on a touch screen). C changes the camera.</p>
     </div></div>
   );
 }
@@ -157,12 +169,16 @@ const game: ComponentGame = {
 Steer your snake around each garden and eat fruit and mushrooms to grow. When the snake is long enough, a friendly bird flies in with the key — eat the key and the gate in the fence swings open. Slip out through the gate to finish the level; the time you have left and your length earn a bonus. There are ${LEVELS.length} gardens, from meadows and woods to the desert and a garden at night, and an endless meadow where you simply grow as long as you can.
 
 ## Controls
-The snake turns smoothly and can go in any direction: ← and → (or A and D) turn left and right, ↑ speeds up and ↓ slows down. **C** switches between the camera behind the snake, the whole-garden view and the view from above. **Space** or **P** pauses. On a touch screen, hold the turn buttons.
+The snake turns smoothly and can go in any direction. **C** switches between the camera behind the snake, the whole-garden view and the view from above.
+* **Behind the snake:** ← and → (or A and D) turn left and right, ↑ speeds up and ↓ slows down. On a touch screen, hold the turn buttons.
+* **Garden view and from above:** the arrow keys (or W A S D) point the way you want to go and the snake curls round to head that way; **Shift** is faster, **Ctrl** slower. On a touch screen, put a finger on the garden and drag towards where you want to go.
+
+**Space** or **P** pauses.
 
 ## Snakes
 **Grass Snake** turns quickly. **Python** is slow and long, and stones and stings hardly bother it. **Cobra** is fast and scores half as much again.
 
 ## Watch out
-Fences, trees, stumps, rocks, hedges and ponds cost a life. Don't eat the stones — they shrink you. Biting your own tail cuts it off where you bit it. Bees steal fruit (catch the bee and it drops it), and bees and dragonflies sting, slowing you down for a moment. Don't linger in the dark parts of the woods: something lives there. Prizes pop up now and then — a heart for an extra life, a star for points and a clock for more time.`,
+Running straight into a fence, tree, stump, rock, hedge or pond costs a life — brush past one at a shallow angle and you just slide along it. Don't eat the stones — they shrink you. Biting your own tail cuts it off where you bit it. Bees steal fruit (catch the bee and it drops it), and bees and dragonflies sting, slowing you down for a moment. Don't linger in the dark parts of the woods: something lives there. Prizes pop up now and then — a heart for an extra life, a star for points and a clock for more time.`,
 };
 export default game;

@@ -5,6 +5,83 @@ import { back } from './nav';
 import { ensureCardDefs } from '../kits/cards';
 import { useRef, useState } from 'preact/hooks';
 import { KINDS, addPack, packs, parsePack, removePack } from '../core/packs';
+import { addGamePack, checkFiles, gamePacks, installGamePack, packGameId, removeGamePack, type PackFiles } from '../core/gamepacks';
+import { GameIcon } from './GameIcon';
+import { go } from './nav';
+
+/** the example packs in packs/games/, bundled so they can be installed with one tap */
+const SAMPLES = import.meta.glob('../../packs/games/*/*', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+/** Settings → Game packs: install games written by anyone (a .zip or a folder), list and remove them */
+function GamePacksBox() {
+  const list = useStore(gamePacks);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string }[]>([]);
+  const zip = useRef<HTMLInputElement>(null), dir = useRef<HTMLInputElement>(null);
+  const report = (out: { ok: boolean; text: string }[]) => { setMsg(out); sfx.play(out.every((m) => m.ok) ? 'chime' : 'error'); };
+  const onZips = async (e: Event) => {
+    const el = e.target as HTMLInputElement, out: { ok: boolean; text: string }[] = [];
+    for (const f of Array.from(el.files || [])) {
+      try { const p = await installGamePack(new Uint8Array(await f.arrayBuffer())); out.push({ ok: true, text: `Installed “${p.m.name}” ${p.m.version}. It is in the launcher under ${p.m.category} and Game packs.` }); }
+      catch (err) { out.push({ ok: false, text: `${f.name}: ${(err as Error).message}` }); }
+    }
+    el.value = ''; report(out);
+  };
+  const onDir = async (e: Event) => {
+    const el = e.target as HTMLInputElement, fs = Array.from(el.files || []);
+    try {
+      if (!fs.length) return;
+      const files: PackFiles = {};
+      for (const f of fs) files[(f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name] = new Uint8Array(await f.arrayBuffer());
+      const { m, files: checked } = checkFiles(files);
+      const p = await addGamePack(m, checked);
+      report([{ ok: true, text: `Installed “${p.m.name}” ${p.m.version} from the folder. Install it again after you change it.` }]);
+    } catch (err) { report([{ ok: false, text: (err as Error).message }]); }
+    el.value = '';
+  };
+  const samples = async () => {
+    const byPack = new Map<string, PackFiles>();
+    for (const [path, load] of Object.entries(SAMPLES)) {
+      const m = path.match(/packs\/games\/([^/]+)\/(.+)$/);
+      if (!m) continue;
+      const files = byPack.get(m[1]) ?? {};
+      files[m[2]] = new TextEncoder().encode(await load());
+      byPack.set(m[1], files);
+    }
+    const out: { ok: boolean; text: string }[] = [];
+    for (const files of byPack.values()) {
+      try { const { m, files: f } = checkFiles(files); await addGamePack(m, f); out.push({ ok: true, text: `Installed the example “${m.name}”.` }); }
+      catch (err) { out.push({ ok: false, text: (err as Error).message }); }
+    }
+    report(out);
+  };
+  return (
+    <div class="box">
+      <h3>Game packs</h3>
+      <p class="muted" style={{ marginTop: 0 }}>Add games that anyone can write in JavaScript. A game pack is a <b>.zip</b> with an <code>openplay.json</code> and the game's scripts; how to make one is in <code>docs/GAME-PACKS.md</code>, with examples in <code>packs/games/</code>. Packs run in a sandbox with no internet and no access to your files or the rest of OpenPlay — still, only install packs from people you trust.</p>
+      {list.length > 0 && (
+        <div class="list gp-list">
+          {list.map((p) => (
+            <div key={p.m.id} class="gp-row">
+              <GameIcon icon={{ m: 'pack', t: p.m.name[0]?.toUpperCase(), img: p.icon }} />
+              <span class="grow"><b>{p.m.name}</b> <span class="muted">{p.m.version}{p.m.author ? ` · ${p.m.author}` : ''} · {kb(p.size)}</span><br /><span class="muted">{p.m.blurb}</span></span>
+              <button class="btn" onClick={() => go('/play/' + packGameId(p.m.id))}>Play</button>
+              <button class="btn ghost" onClick={() => removeGamePack(p.m.id)} aria-label={`Remove ${p.m.name}`}>Remove</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div class="row" style={{ marginTop: '8px', flexWrap: 'wrap' }}>
+        <button class="btn" onClick={() => zip.current?.click()}>Install a pack (.zip)…</button>
+        <button class="btn" onClick={() => dir.current?.click()}>Install from a folder…</button>
+        {!list.some((p) => p.m.id === 'star-catcher') && <button class="btn ghost" onClick={samples}>Add the example games</button>}
+        <input ref={zip} type="file" accept=".zip,application/zip" multiple style={{ display: 'none' }} onChange={onZips} />
+        <input ref={dir} type="file" {...({ webkitdirectory: '', directory: '' } as Record<string, string>)} style={{ display: 'none' }} onChange={onDir} />
+      </div>
+      {msg.map((m, i) => <p key={i} style={{ color: m.ok ? 'var(--ok)' : '#ff7b72', margin: '6px 0 0' }}>{m.text}</p>)}
+    </div>
+  );
+}
 
 /** Settings → Puzzle packs: import, list and remove packs */
 function PacksBox() {
@@ -95,6 +172,7 @@ export function SettingsPage() {
         <div class="field"><label>Computer speed</label><Seg v={s.botSpeed} opts={[[950, 'Relaxed'], [550, 'Normal'], [180, 'Quick']]} on={(v) => set({ botSpeed: v })} /></div>
         <div class="field"><label>Hint button</label><input type="checkbox" checked={s.hints} onChange={(e) => set({ hints: (e.target as HTMLInputElement).checked })} /></div>
       </div>
+      <GamePacksBox />
       <PacksBox />
       <div class="box">
         <h3>Statistics</h3>

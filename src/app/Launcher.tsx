@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'preact/hooks';
-import { GAMES } from '../games/registry';
+import { allGames } from '../games/catalog';
+import { gamePacks } from '../core/gamepacks';
 import type { Category, GameMeta } from '../core/types';
 import { favourites, recents, saves, toggleFav, useStore, disk } from '../core/store';
 import { GameIcon, Logo } from './GameIcon';
 import { go } from './nav';
 import { isTauri } from '../core/util';
 
-export const CATS: { id: Category | 'all' | 'fav' | 'wifi'; label: string }[] = [
+export const CATS: { id: Category | 'all' | 'fav' | 'wifi' | 'packs'; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'fav', label: '★ Favourites' },
   { id: 'wifi', label: 'WiFi multiplayer' },
@@ -20,6 +21,7 @@ export const CATS: { id: Category | 'all' | 'fav' | 'wifi'; label: string }[] = 
   { id: 'puzzle', label: 'Puzzles' },
   { id: 'word', label: 'Words' },
   { id: 'arcade', label: 'Arcade' },
+  { id: 'packs', label: 'Game packs' },
 ];
 
 const CAT_TITLE: Record<string, string> = Object.fromEntries(CATS.map((c) => [c.id, c.label]));
@@ -36,6 +38,7 @@ function Tile({ g, fav }: { g: GameMeta; fav: boolean }) {
         <span class="tag">{p}</span>
         {g.lan && <span class="tag wifi">WiFi</span>}
         {g.ai && g.players[1] > 1 && <span class="tag">vs CPU</span>}
+        {g.id.startsWith('pack-') && <span class="tag pack">Pack</span>}
       </div>
     </div>
   );
@@ -44,6 +47,8 @@ function Tile({ g, fav }: { g: GameMeta; fav: boolean }) {
 export function Launcher() {
   const favs = useStore(favourites);
   const rec = useStore(recents);
+  const packs = useStore(gamePacks);
+  const GAMES = useMemo(() => allGames(packs), [packs]);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string>(() => disk.get('cat', 'all'));
   const pick = (c: string) => { setCat(c); disk.set('cat', c); };
@@ -55,9 +60,10 @@ export function Launcher() {
       if (cat === 'all') return true;
       if (cat === 'fav') return favs.includes(g.id);
       if (cat === 'wifi') return !!g.lan;
+      if (cat === 'packs') return g.id.startsWith('pack-');
       return g.cat === cat;
     });
-  }, [q, cat, favs]);
+  }, [q, cat, favs, GAMES]);
 
   const saved = useMemo(() => GAMES.filter((g) => saves.get(g.id)), [rec]);
   const recent = rec.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean) as GameMeta[];
@@ -74,7 +80,7 @@ export function Launcher() {
           <button class="btn icon" onClick={() => go('/about')} title="About" aria-label="About">ⓘ</button>
         </div>
         <div class="chips">
-          {CATS.map((c) => <button key={c.id} class={'chip' + (cat === c.id ? ' on' : '')} onClick={() => pick(c.id)}>{c.label}</button>)}
+          {CATS.filter((c) => c.id !== 'packs' || packs.length).map((c) => <button key={c.id} class={'chip' + (cat === c.id ? ' on' : '')} onClick={() => pick(c.id)}>{c.label}</button>)}
         </div>
       </div>
       <div class="wrap">
@@ -91,7 +97,7 @@ export function Launcher() {
           </>
         )}
         {grouped ? (
-          CATS.slice(3).map((c) => {
+          CATS.slice(3).filter((c) => c.id !== 'packs').map((c) => {
             const gs = list.filter((g) => g.cat === c.id);
             if (!gs.length) return null;
             return (
@@ -104,7 +110,7 @@ export function Launcher() {
         ) : (
           <>
             <div class="sect"><h2>{q.trim() ? 'Search results' : CAT_TITLE[cat]}</h2><span class="muted">{list.length}</span></div>
-            {list.length ? <div class="grid">{list.map((g) => <Tile key={g.id} g={g} fav={favs.includes(g.id)} />)}</div> : <div class="empty">{cat === 'fav' ? 'Tap ☆ on any game to add it here.' : 'No games match.'}</div>}
+            {list.length ? <div class="grid">{list.map((g) => <Tile key={g.id} g={g} fav={favs.includes(g.id)} />)}</div> : <div class="empty">{cat === 'fav' ? 'Tap ☆ on any game to add it here.' : cat === 'packs' ? 'Install game packs in Settings.' : 'No games match.'}</div>}
           </>
         )}
       </div>

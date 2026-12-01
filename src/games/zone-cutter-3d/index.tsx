@@ -1,6 +1,7 @@
 /** Zone Cutter 3D — a 3D territory-cutting game in the spirit of the classic flying Xonix remakes:
- *  five kinds of game, 40 Classic levels, 30 Challenges, eight 3D worlds, six kinds of monster,
- *  bonuses that help or hinder, and a time limit on every level. */
+ *  five kinds of game, 40 Classic levels, 30 Challenges, eight 3D worlds in a glass-walled room,
+ *  seven kinds of monster (sea balls, land cubes, diving drones), bonuses that help or hinder, four
+ *  cameras and a time limit on every level. The outer rim is always safe. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk } from '../../core/store';
@@ -20,7 +21,7 @@ const MODES: { id: Mode; name: string; blurb: string }[] = [
   { id: 'survival', name: 'Survival', blurb: 'One life, no clock. Every wave brings more monsters.' },
   { id: 'free', name: 'Free play', blurb: 'Pick the monsters, the speed and the world. No pressure.' },
 ];
-const CAMS: { id: CamMode; name: string }[] = [{ id: 'overview', name: 'Overview' }, { id: 'chase', name: 'Chase' }, { id: 'top', name: 'Top' }];
+const CAMS: { id: CamMode; name: string }[] = [{ id: 'overview', name: 'Overview' }, { id: 'chase', name: 'Chase' }, { id: 'side', name: 'Side' }, { id: 'top', name: 'Top' }];
 const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
 const clock = (s: number) => (Number.isFinite(s) ? `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}` : '∞');
 const monList = (d: LevelDef) => MON_ORDER.filter((k) => d.mons[k]).map((k) => `${d.mons[k]} ${MON_INFO[k].name.toLowerCase()}${(d.mons[k] || 0) > 1 ? 's' : ''}`).join(', ');
@@ -32,6 +33,9 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
   const [screen, setScreen] = useState<Screen>('menu');
   const [hud, setHud] = useState<Hud | null>(null);
   const [msg, setMsg] = useState<{ text: string; sub?: string; until: number; bad?: boolean } | null>(null);
+  const [intro, setIntro] = useState<{ k: MonK; until: number }[] | null>(null);
+  /** monsters you have met before (kept between games): each new one gets an introduction card */
+  const seenMons = useRef(new Set<MonK>(disk.get<MonK[]>('zone-cutter:met', [])));
   const [paused, setPaused] = useState(false);
   const [cam, setCam] = useState<CamMode>(() => disk.get<CamMode>('zone-cutter:cam', 'overview'));
   const [prog, setProg] = useState<Progress>(() => ({ done: [], reached: 1, best: {}, ...disk.get<Partial<Progress>>('zone-cutter:progress', {}) }));
@@ -55,7 +59,7 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
     runs.current++;
     const g = newGame(mode, { seed: (seed + runs.current * 7919) >>> 0, level, free: mode === 'free' ? free : undefined });
     game.current = g; st.current.last = { mode, level };
-    setPaused(false); setScreen('play'); setMsg(null);
+    setPaused(false); setScreen('play'); setMsg(null); setIntro(null);
     view.current?.snapCamera();
     sfx.play('click', 0.5);
   };
@@ -96,9 +100,21 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
       const playing = st.current.screen === 'play';
       if (!(playing && st.current.paused)) step(g, dt);
       if (playing) {
-        for (const e of g.events) {
+        // one bad effect must never stop the game: report it and carry on
+        for (const e of g.events) try {
           switch (e.k) {
-            case 'start': setMsg({ text: `${g.def.name} · ${THEMES[g.def.theme].name}`, sub: `Claim ${Math.round(g.def.goal * 100)}% · ${monList(g.def)}`, until: now + 2.4 }); sfx.play('chime', 0.5); break;
+            case 'start': {
+              setMsg({ text: `${g.def.name} · ${THEMES[g.def.theme].name}`, sub: `Claim ${Math.round(g.def.goal * 100)}% · ${monList(g.def)}`, until: now + 2.4 }); sfx.play('chime', 0.5);
+              // a card for every kind of monster you have not met yet in this game
+              const fresh = MON_ORDER.filter((k) => (g.def.mons[k] || 0) > 0 && !seenMons.current.has(k));
+              for (const k of fresh) seenMons.current.add(k);
+              if (fresh.length) { disk.set('zone-cutter:met', [...seenMons.current]); setIntro(fresh.slice(0, 3).map((k) => ({ k, until: now + 5.5 }))); }
+              break;
+            }
+            case 'drop': sfx.play('whoosh', 0.4); break;
+            case 'land': sfx.play('thud', 0.6); v.burst(e.x, 1.1, e.y, '#e3b341', 18, 3); break;
+            case 'lock': sfx.play('zap', 0.35); break;
+            case 'slam': sfx.play('boom', 0.35); v.burst(e.x, 0.8, e.y, '#ff7b72', 26, 4); break;
             case 'cut': sfx.play('tick', 0.25); break;
             case 'claim': sfx.play(e.n > 120 ? 'chime' : 'place', 0.55); v.burst(e.x, 1.2, e.y, THEMES[g.def.theme].trail, Math.min(80, 16 + e.n / 6), 5); break;
             case 'die': sfx.play('boom', 0.7); v.burst(e.x, 1, e.y, '#ff7b72', 70, 8); setMsg({ text: e.why === 'Time is up' ? 'Time is up!' : 'Caught!', sub: e.why === 'Time is up' ? 'You lose a life' : e.why, until: now + 1.6, bad: true }); break;
@@ -110,7 +126,7 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
             case 'spawn': sfx.play('pop', 0.15); break;
             case 'over': finish(g); break;
           }
-        }
+        } catch (err) { console.error('zone cutter effect', e.k, err); }
         if (!hum) hum = engineLoop();
         const moving = (g.dir[0] || g.dir[1]) && g.state === 'play' && !st.current.paused;
         hum.set(moving ? (g.fx.speed > 0 ? 0.75 : 0.5) : 0.18, g.state === 'play' && !st.current.paused ? 0.5 : 0);
@@ -123,6 +139,7 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
         hudT = 0.1;
         setHud({ level: g.def.name, world: THEMES[g.def.theme].name, pct: pct(g), goal: g.def.goal, time: g.time, clock: g.clock, lives: g.lives, score: g.score, fx: { ...g.fx }, mode: g.mode });
         setMsg((m) => (m && m.until < now ? null : m));
+        setIntro((c) => (c && c[0].until < now ? null : c));
       }
     };
     raf = requestAnimationFrame(loop);
@@ -153,6 +170,12 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
     onPointerUp: () => { const g = game.current; if (g && g.grid[g.py * GW + g.px] === LAND) steer(g, [0, 0], true); },
   });
 
+  try {
+    if (localStorage.getItem('openplay:e2e')) (window as any).__zc = {
+      g: () => game.current, start, cam: setCamera, pause: setPaused,
+      step: (sec: number, d?: [number, number]) => { const g = game.current; if (!g) return; for (let k = 0; k < sec * 60; k++) { if (d) steer(g, d, false); step(g, 1 / 60); } },
+    };
+  } catch { /* storage may be off */ }
   const unlocked = (i: number) => i <= Math.max(3, (prog.done.length ? Math.max(...prog.done) : 0) + 2);
   let panel = null;
   if (screen === 'menu') {
@@ -214,10 +237,10 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
         <div class="field"><label>Clock</label><div class="seg"><button class={!free.timer ? 'on' : ''} onClick={() => setFreeOpt({ timer: false })}>Off</button><button class={free.timer ? 'on' : ''} onClick={() => setFreeOpt({ timer: true })}>On</button></div></div>
         <div class="field"><label>World</label><select value={free.theme} onChange={(e) => setFreeOpt({ theme: +e.currentTarget.value })}><option value={-1}>A new one each level</option>{THEMES.map((t, i) => <option key={i} value={i}>{t.name}</option>)}</select></div>
         <div class="row" style={{ marginTop: '12px' }}>
-          <button class="btn primary big" disabled={!MON_ORDER.some((k) => (free.mons[k] || 0) > 0 && !MON_INFO[k].land)} onClick={() => start('free')}>Fly</button>
+          <button class="btn primary big" disabled={!MON_ORDER.some((k) => (free.mons[k] || 0) > 0 && !MON_INFO[k].land && !MON_INFO[k].air)} onClick={() => start('free')}>Fly</button>
           <button class="btn ghost" onClick={() => setScreen('menu')}>Back</button>
         </div>
-        {!MON_ORDER.some((k) => (free.mons[k] || 0) > 0 && !MON_INFO[k].land) && <p class="hb-small">Add at least one sea monster — otherwise the first cut claims everything.</p>}
+        {!MON_ORDER.some((k) => (free.mons[k] || 0) > 0 && !MON_INFO[k].land && !MON_INFO[k].air) && <p class="hb-small">Add at least one sea monster — otherwise the first cut claims everything.</p>}
       </div>
     );
   } else if (screen === 'over' && last) {
@@ -254,6 +277,13 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
         <div ref={mount} style={{ width: '100%', height: '100%', minHeight: '300px' }} />
         {noGL && <div class="overlay"><div class="panel center"><h2>3D graphics are off</h2><p class="muted">Zone Cutter 3D needs WebGL, which this device or browser has turned off.</p></div></div>}
         {msg && screen === 'play' && <div class={`zc-msg${msg.bad ? ' bad' : ''}`}><b>{msg.text}</b>{msg.sub && <span>{msg.sub}</span>}</div>}
+        {intro && screen === 'play' && !paused && (
+          <div class="zc-intro" onClick={() => setIntro(null)}>
+            {intro.map(({ k }) => (
+              <div key={k}><span class="hb-dot" style={{ background: MON_INFO[k].col }} /><span><i>New</i> <b>{MON_INFO[k].name}</b> — {MON_INFO[k].blurb}.{MON_INFO[k].land ? ' It drops in once you have claimed some land; the rim stays safe.' : MON_INFO[k].air ? ' Watch for the red ring and keep moving.' : ''}</span></div>
+            ))}
+          </div>
+        )}
         {panel && <div class="overlay" style={{ background: 'rgba(1,4,9,.35)' }}>{panel}</div>}
         {paused && screen === 'play' && (
           <div class="overlay">
@@ -264,7 +294,7 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
                 <button class="btn primary" onClick={() => setPaused(false)}>Resume</button>
                 <button class="btn ghost" onClick={toMenu}>Quit to menu</button>
               </div>
-              <p class="hb-small" style={{ marginTop: '12px' }}>Arrows or WASD fly (hold them to glide along the land) · swipe on touch screens · C camera · P pause</p>
+              <p class="hb-small" style={{ marginTop: '12px' }}>Arrows or WASD fly (hold them to glide along the land) · swipe on touch screens · C camera (overview, chase, side, top) · P pause · the outer rim is always safe</p>
             </div>
           </div>
         )}
@@ -290,12 +320,16 @@ const game: ComponentGame = {
 Claim the target share of the field — usually 75% — before the level clock runs out.
 
 ## How to play
-Your cutter hovers over the land freely. Fly out over the sea and it leaves a glowing trail; out there you cannot stop and cannot turn straight back. Reach land again and the trail closes: every part of the sea with no sea monster in it becomes land.
+The field sits in a glass-walled room. Your cutter hovers over the land freely. Fly out over the sea and it leaves a glowing light fence; out there you cannot stop and cannot turn straight back. Reach land again and the fence closes: every part of the sea with no sea monster in it becomes land.
+
+**The outer rim is always safe.** Nothing can touch you on it, so it is the place to catch your breath.
 
 ## Monsters
+A new kind of monster turns up every level or two; a card tells you what it does.
 * **Sea balls**, **fast balls** and **big balls** bounce around the sea. If one touches your trail — or you, out at sea — you lose a life.
 * **Eaters** bounce around the sea too, and bite chunks out of your land.
-* **Land mines** roll across the land; **hunters** creep across it towards you.
+* **Crawler cubes** drop in once you have claimed some land, then roll across it, edge over edge. **Hunter cubes** roll towards you. Neither can climb onto the rim.
+* **Hornet drones** fly over everything. Every few seconds one marks where you are with a red ring and dives on it: keep moving. A dive on your trail breaks it too.
 
 ## Bonuses
 Bonus icons float above the sea for a few seconds. Fly over one, or claim the sea it floats over: extra life, extra time, bonus points, slow monsters, freeze, speed up — or a **?** surprise, which might help or hinder.
@@ -304,6 +338,6 @@ Bonus icons float above the sea for a few seconds. Fly over one, or claim the se
 **Classic** (${CLASSIC_LEVELS} levels in eight worlds), **Challenges** (30 hand-made boards), **Time Trial** (one three-minute clock), **Survival** (one life, waves of monsters) and **Free play** (set it up your way).
 
 ## Controls
-Arrow keys or WASD; hold a key to glide along the land. Swipe on touch screens (tap to stop on land) or use the buttons. **C** changes the camera (overview, chase, top-down); **P** pauses.`,
+Arrow keys or WASD; hold a key to glide along the land. Swipe on touch screens (tap to stop on land) or use the buttons. **C** changes the camera (overview, chase, side, top-down); **P** pauses.`,
 };
 export default game;

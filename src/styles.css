@@ -972,3 +972,31 @@ select:focus, input:focus, .btn:focus-visible { outline: 2px solid var(--ac); ou
 .bc-clear tr.muted td { color: var(--mu); font-size: 12px; }
 .bc-total { font-size: 16px; } .bc-total b { color: #ffd166; font-size: 20px; }
 @media (max-width: 600px) { .bc-score { font-size: 16px; letter-spacing: 1px; } .bc-score i { font-size: 13px; } .bc-lives svg { width: 16px; height: 16px; } .bc-ammo i { width: 7px; height: 18px; } .bc-card h2 { font-size: 18px; } .bc-boss { top: 36px; } }
+.zc-intro { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; width: min(560px, calc(100% - 24px)); cursor: pointer; }
+.zc-intro > div { display: flex; gap: 10px; align-items: center; background: rgba(13,17,23,.88); border: 1px solid var(--bd); border-left: 3px solid var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; color: var(--fg); animation: zc-in .35s ease-out; }
+.zc-intro i { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--warn); margin-right: 4px; }
+@keyframes zc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.hb-cheatbox { margin-top: 12px; border: 1px solid var(--bd); border-radius: 8px; padding: 8px 10px; background: var(--bg2); }
+.hb-cheatbox summary { cursor: pointer; font-weight: 700; }
+.hb-on { margin-left: 8px; font-size: 11px; font-weight: 800; color: #d2a8ff; text-transform: uppercase; letter-spacing: .06em; }
+.hb-cheats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin-top: 10px; }
+.hb-cheat { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--bd); background: var(--bg3); color: var(--fg); font: inherit; cursor: pointer; }
+.hb-cheat:disabled { cursor: default; opacity: 1; }
+.hb-cheat:not(:disabled):hover { border-color: #d2a8ff; }
+.hb-cheat code, .hb-cheatbox code, .hb-steps code { color: #d2a8ff; font-weight: 800; }
+.hb-cheat span { font-size: 12px; color: var(--mu); }
+.hb-cheat.first { border-color: #8957e5; }
+.hb-cheat.done { background: #8957e522; }
+.hb-steps { margin: 8px 0 4px 18px; padding: 0; font-size: 13px; line-height: 1.55; }
+.sa-steerhint { position: absolute; left: 10px; bottom: 12px; z-index: 5; font-size: 12px; color: var(--mu); background: rgba(13,17,23,.6); padding: 5px 9px; border-radius: 6px; pointer-events: none; }
+.sa-gl { touch-action: none; }
+/* game packs */
+.tag.pack { background: #8957e533; color: #d2a8ff; border-color: #8957e5; }
+.gp-list { gap: 6px; }
+.gp-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--bd); }
+.gp-row .ic { width: 40px; height: 40px; flex: none; }
+.pack-stage { position: absolute; inset: 0; }
+.pack-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+.pack-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.pack-err { position: absolute; left: 12px; right: 12px; bottom: 12px; max-height: 45%; overflow: auto; background: var(--bg2); border: 1px solid #f85149; border-radius: 10px; padding: 10px 12px; z-index: 5; }
+.pack-err pre { white-space: pre-wrap; font-size: 12px; color: #ff7b72; margin: 6px 0 8px; }

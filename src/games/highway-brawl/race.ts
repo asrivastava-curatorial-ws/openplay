@@ -24,6 +24,10 @@ interface Walker { z: number; x: number; vx: number; kind: 'ped' | 'cow'; col: s
 export interface Player {
   z: number; x: number; v: number; hp: number; maxHp: number; dmg: number; maxDmg: number; down: number; weapon: Weapon;
   swing: number; side: number; kick: boolean; nitro: number; nitroT: number; punch: number; bike: Bike; steer: number;
+  /** after a crash: how long the whole spill lasts and how fast you were going (the rider is thrown, then runs back) */
+  downFor: number; thrown: number;
+  /** height of the bike above the road and its climb rate: crests at speed throw you into the air */
+  air: number; vy: number; yb: number; scrape: number;
 }
 export type Over = '' | 'finished' | 'wrecked' | 'busted';
 export interface Race {
@@ -121,7 +125,7 @@ export function newRace(track: Track, level: number, bike: Bike, o: { hp: number
   segs[Math.floor(startZ / SEG) + 4].sprites.push({ k: 'banner', off: 0, t: 'START' });
   const finishZ = len - SEG * 80;
   segs[Math.floor(finishZ / SEG)].sprites.push({ k: 'banner', off: 0, t: 'FINISH' });
-  const p: Player = { z: rowZ(3), x: -0.5, v: 0, hp: o.hp, maxHp: o.hp, dmg: o.damage || 0, maxDmg: bike.tough, down: 0, weapon: o.weapon, swing: 0, side: 1, kick: false, nitro: bike.nitro, nitroT: 0, punch: o.punch, bike, steer: 0 };
+  const p: Player = { z: rowZ(3), x: -0.5, v: 0, hp: o.hp, maxHp: o.hp, dmg: o.damage || 0, maxDmg: bike.tough, down: 0, weapon: o.weapon, swing: 0, side: 1, kick: false, nitro: bike.nitro, nitroT: 0, punch: o.punch, bike, steer: 0, downFor: 0, thrown: 0, air: 0, vy: 0, yb: segs[Math.floor(rowZ(3) / SEG)].y, scrape: 0 };
   return {
     track, level, lv, segs, len, startZ, finishZ, p, racers, cars, walkers, oil: [], sparks: [], time: 0, count: 3, over: '', place: 12, order: [],
     msg: '3', msgT: 1, cheats: { on: false, pioneer: false, bribed: false, overkill: false, oilT: 0 }, f, events: ['tick'], target: null, finishedAt: 0, knocks: 0, sirenT: -9,
@@ -130,7 +134,13 @@ export function newRace(track: Track, level: number, bike: Bike, o: { hp: number
 
 /** the classic cheat words: xyzzy switches cheat mode on, plugh switches it off; the rest only work in
  *  cheat mode. Returns a message, or '' when the word does nothing. */
-export const CHEAT_WORDS = ['xyzzy', 'plugh', 'spoon!', "k'thunk!", 'thwack!', 'bribe', 'yes,occifer', 'pioneer', 'drip!drip!', 'overkill'];
+export const CHEATS: { word: string; what: string }[] = [
+  { word: 'xyzzy', what: 'cheat mode on (type this first)' }, { word: 'spoon!', what: 'five more nitro boosts' }, { word: "k'thunk!", what: 'a club' },
+  { word: 'thwack!', what: 'a chain' }, { word: 'bribe', what: 'the police look the other way' }, { word: 'yes,occifer', what: 'no more police in this race' },
+  { word: 'pioneer', what: 'a higher top speed' }, { word: 'drip!drip!', what: 'drip oil behind you for 12 seconds' }, { word: 'overkill', what: 'one hit knocks a rider off' },
+  { word: 'plugh', what: 'cheat mode off' },
+];
+export const CHEAT_WORDS = CHEATS.map((c) => c.word);
 export function cheat(r: Race, code: string): string {
   const c = code.trim().toLowerCase();
   if (c === 'xyzzy') { r.cheats.on = true; return 'Cheat mode on'; }
@@ -150,6 +160,10 @@ export function cheat(r: Race, code: string): string {
 }
 
 const segAt = (r: Race, z: number) => r.segs[Math.max(0, Math.min(r.segs.length - 1, Math.floor(z / SEG)))];
+/** the road's height under z */
+export const roadY = (r: Race, z: number) => { const i = Math.max(0, Math.min(r.segs.length - 2, Math.floor(z / SEG))), f = Math.max(0, Math.min(1, z / SEG - i)); return r.segs[i].y + (r.segs[i + 1].y - r.segs[i].y) * f; };
+/** gravity in road units (1 m is 180 units) */
+const GRAV = 1764 * 1.6;
 export const curveAt = (r: Race, z: number) => segAt(r, z).curve;
 
 /** a simple computer rider: keeps to a clear lane, eases off for bends, swings at riders alongside.
@@ -185,10 +199,12 @@ export function autopilot(r: Race, fight = 0.04): Input {
 }
 const hitSpark = (r: Race, x: number, y: number, n = 8) => { for (let k = 0; k < n; k++) r.sparks.push({ x, y, vx: (r.f() - 0.5) * 7, vy: -r.f() * 5, t: 0.45 }); };
 
+/** thrown off the bike: the faster you were going, the further you fly and the longer the run back */
 function knockOff(r: Race, why: string, bikeDamage: number) {
   const p = r.p;
   if (p.down > 0 || r.over) return;
-  p.down = 2.6; p.v *= 0.15; p.dmg += bikeDamage; p.hp = Math.max(0, p.hp - 8); p.swing = 0;
+  const sp = Math.min(1.3, p.v / topSpeed(r));
+  p.thrown = sp; p.downFor = p.down = 1.1 + 0.4 + sp * 1.5; p.v *= 0.15; p.dmg += bikeDamage * 0.55; p.hp = Math.max(0, p.hp - 8); p.swing = 0; p.air = 0; p.vy = 0;
   r.msg = p.weapon ? `${why} You dropped the ${p.weapon}.` : why; p.weapon = '';
   r.msgT = 1.6; r.events.push('boom');
   hitSpark(r, W / 2, H - 70, 16);
@@ -216,12 +232,14 @@ export function update(r: Race, inp: Input, dt: number) {
   // ---- the rider
   if (p.down > 0) {
     p.down -= dt; p.v = Math.max(0, p.v - top * 0.9 * dt);
+    if (p.downFor - p.down > 1.1 && p.down + dt >= p.downFor - 1.1 && p.down < p.downFor - 1.1) { r.msg = 'Run back to the bike!'; r.msgT = 1; }
     if (p.down <= 0) { p.hp = Math.max(p.hp, Math.round(p.maxHp * 0.75)); p.x = Math.max(-0.9, Math.min(0.9, p.x)); r.msg = 'Back on the bike!'; r.msgT = 0.8; }
   } else {
-    const dx = dt * 2 * Math.max(0.15, sp);
-    p.steer += ((inp.right ? 1 : 0) - (inp.left ? 1 : 0) - p.steer) * Math.min(1, dt * 10);
+    const dx = dt * 2 * Math.max(0.15, sp), flying = p.air > 30;
+    // a heavy bike: steering builds up and dies away rather than snapping, and does nothing in the air
+    p.steer += ((flying ? 0 : (inp.right ? 1 : 0) - (inp.left ? 1 : 0)) - p.steer) * Math.min(1, dt * (flying ? 2 : 7));
     p.x += p.steer * dx * 1.25 * p.bike.grip;
-    p.x -= dx * sp * seg.curve * 0.3; // the bend pushes you outwards
+    if (!flying) p.x -= dx * sp * seg.curve * 0.3; // the bend pushes you outwards
     const acc = (top / 5) * p.bike.accel, gas = racing && inp.gas, brake = inp.brake || !racing;
     if (racing && inp.nitro && p.nitro > 0 && p.nitroT <= 0) { p.nitro--; p.nitroT = 2.5; r.events.push('nitro'); }
     if (p.nitroT > 0) p.nitroT -= dt;
@@ -231,12 +249,28 @@ export function update(r: Race, inp: Input, dt: number) {
     if (off && p.v > top / 4) p.v -= (top / 1.5) * dt;
     p.v = Math.max(0, Math.min(p.nitroT > 0 ? top * 1.3 : top, p.v));
     p.x = Math.max(-2.8, Math.min(2.8, p.x));
-    if (off && p.v > top * 0.1) for (const s of seg.sprites) {
+    if (off && p.air < 60) for (const s of seg.sprites) {
       const w = s.k === 'bld' || s.k === 'shop' ? (s.w || 1) / 2 : COLL[s.k];
-      if (w && Math.abs(s.off - p.x) < w + 0.05) { knockOff(r, s.k === 'bld' || s.k === 'shop' ? 'Into the wall!' : 'Crashed!', 14 + sp * 26); break; }
+      if (!w || Math.abs(s.off - p.x) >= w + 0.05) continue;
+      // a slow nudge just stops you; only a proper hit throws you off
+      if (p.v > top * 0.3) knockOff(r, s.k === 'bld' || s.k === 'shop' ? 'Into the wall!' : 'Crashed!', 14 + sp * 26);
+      else { p.v *= 0.25; p.x += (p.x > s.off ? 1 : -1) * 0.06; p.dmg += 1; if (p.scrape <= 0) { p.scrape = 0.5; r.events.push('scrape'); } }
+      break;
     }
   }
+  const pz0 = p.z;
   p.z += p.v * dt;
+  if (p.scrape > 0) p.scrape -= dt;
+  // over a crest the road drops away faster than gravity can pull you down: you fly
+  {
+    const ry = roadY(r, p.z);
+    if (p.down > 0) { p.air = 0; p.vy = 0; p.yb = ry; }
+    else if (p.air > 0 || ry < p.yb + p.vy * dt - GRAV * dt * dt) {
+      p.vy -= GRAV * dt; p.yb += p.vy * dt;
+      if (p.yb <= ry) { if (p.air > 40) { r.events.push('land'); hitSpark(r, W / 2, H - 20, 6); } p.yb = ry; p.air = 0; p.vy = Math.max(p.vy, 0); }
+      else p.air = p.yb - ry;
+    } else { p.vy = dt > 0 ? (ry - p.yb) / dt : 0; p.yb = ry; }
+  }
   if (p.swing > 0) p.swing -= dt;
   // ---- your fists, feet and weapons
   if (inp.hit && p.down <= 0 && p.swing <= 0 && racing) {
@@ -266,20 +300,27 @@ export function update(r: Race, inp: Input, dt: number) {
   }
   // ---- traffic, pedestrians and cows
   for (const c of r.cars) {
+    const gap0 = c.z - pz0;
     c.z += c.v * dt;
-    if (p.down > 0 || !racing) continue;
-    if (Math.abs(c.z - p.z) < SEG * 0.6 && Math.abs(c.x - p.x) < HALF[c.kind] + 0.06) {
-      const rel = p.v - c.v;
-      if (c.v < 0) knockOff(r, 'Head-on!', 40);
-      else if (rel > top * 0.2) knockOff(r, 'Rear-ended!', 15 + (rel / top) * 30);
-      else { p.v = Math.max(0, c.v * 0.9); p.dmg += 1; p.x += (Math.sign(p.x - c.x) || 1) * 0.02; }
+    if (p.down > 0 || !racing || p.air > 120) continue; // a good jump clears a car
+    // swept along the road too, so a fast head-on can never pass straight through you between frames
+    const reach = HALF[c.kind] + 0.06, side = Math.abs(c.x - p.x), gap = c.z - p.z;
+    if ((Math.abs(gap) < SEG * 0.6 || (gap0 > 0) !== (gap > 0)) && Math.abs(gap0) < SEG * 4 && side < reach) {
+      const rel = p.v - c.v, away = Math.sign(p.x - c.x) || (p.x < 0 ? -1 : 1);
+      if (side > reach - 0.05) {
+        // only the edge of the car: you scrape along it and keep going
+        p.x = c.x + away * (reach + 0.005); p.v *= c.v < 0 ? 0.8 : 0.9; p.dmg += c.v < 0 ? 3 : 1.5;
+        if (p.scrape <= 0) { p.scrape = 0.4; r.events.push('scrape'); hitSpark(r, W / 2 - away * 30, H - 60, 6); }
+      } else if (c.v < 0) knockOff(r, 'Head-on!', 40);
+      else if (rel > top * 0.35) knockOff(r, 'Rear-ended!', 15 + (rel / top) * 30);
+      else { p.v = Math.max(0, c.v * 0.9); p.dmg += 1; p.x += away * 0.02; if (p.scrape <= 0) { p.scrape = 0.4; r.events.push('scrape'); } }
     }
   }
   for (const w of r.walkers) {
     w.x += w.vx * dt;
     if (w.kind === 'ped') { if (w.x > 1.5) w.x = -1.5; }
     else if (Math.abs(w.x) > 0.8) w.vx = -w.vx;
-    if (p.down <= 0 && racing && Math.abs(w.z - p.z) < SEG * 0.6 && Math.abs(w.x - p.x) < (w.kind === 'cow' ? 0.17 : 0.07)) knockOff(r, w.kind === 'cow' ? 'Holy cow!' : 'Watch the crossing!', 20);
+    if (p.down <= 0 && racing && p.air < 120 && Math.abs(w.z - p.z) < SEG * 0.6 && Math.abs(w.x - p.x) < (w.kind === 'cow' ? 0.15 : 0.06)) knockOff(r, w.kind === 'cow' ? 'Holy cow!' : 'Watch the crossing!', 20);
   }
   if (r.cheats.oilT > 0) { r.cheats.oilT -= dt; if (Math.floor(r.time * 4) !== Math.floor((r.time - dt) * 4)) r.oil.push(p.z - SEG * 2, p.x); }
   // ---- rivals and police
@@ -458,7 +499,8 @@ function walker(g: G, w: Walker, x: number, y: number, k: number) {
 export function draw(g: G, r: Race, me: { name: string; jacket: string }, o: { hud?: boolean } = {}) {
   const p = r.p, th = r.track.theme, camZ = p.z - PZ, base = Math.max(0, Math.floor(camZ / SEG)), pct = (camZ - base * SEG) / SEG;
   const pi = Math.min(r.segs.length - 2, Math.floor(p.z / SEG)), pf = p.z / SEG - pi;
-  const camY = r.segs[pi].y + (r.segs[pi + 1].y - r.segs[pi].y) * pf + CAM_H;
+  // in the air the camera rises with you for half the height; the other half lifts the bike on screen
+  const camY = r.segs[pi].y + (r.segs[pi + 1].y - r.segs[pi].y) * pf + CAM_H + p.air * 0.5, lift = (p.air * 0.5 * (H / 2)) / CAM_H;
   const sky = g.createLinearGradient(0, 0, 0, H / 2); sky.addColorStop(0, th.sky[0]); sky.addColorStop(1, th.sky[1]);
   g.fillStyle = sky; g.fillRect(0, 0, W, H);
   // far hills and skyline slide with the bends
@@ -535,12 +577,48 @@ export function draw(g: G, r: Race, me: { name: string; jacket: string }, o: { h
     }
   }
   // you
-  const bounce = p.v > 0 && p.down <= 0 ? Math.sin(p.z / 260) * 1.5 : 0, PK = 1.3;
-  if (p.nitroT > 0) { g.fillStyle = `rgba(88,166,255,${0.35 + 0.25 * Math.sin(r.time * 40)})`; g.beginPath(); g.ellipse(W / 2, H - 22, 18, 30, 0, 0, 7); g.fill(); }
-  drawBike(g, W / 2, H - 14 + bounce, PK, p.bike.col, me.jacket, { lean: p.steer, swing: p.swing, side: p.side, weapon: p.weapon, down: p.down > 0, kick: p.kick });
+  const bounce = p.v > 0 && p.down <= 0 && p.air <= 0 ? Math.sin(p.z / 260) * 1.5 : 0, PK = 1.3;
+  if (lift > 1) { g.fillStyle = `rgba(0,0,0,${Math.max(0.12, 0.35 - lift / 300)})`; g.beginPath(); g.ellipse(W / 2, H - 12 + lift, 34 * PK, 7 * PK, 0, 0, 7); g.fill(); }
+  if (p.nitroT > 0) { g.fillStyle = `rgba(88,166,255,${0.35 + 0.25 * Math.sin(r.time * 40)})`; g.beginPath(); g.ellipse(W / 2, H - 22 - lift, 18, 30, 0, 0, 7); g.fill(); }
+  if (p.down > 0) spill(g, r, me.jacket, PK);
+  else drawBike(g, W / 2, H - 14 + bounce - lift, PK, p.bike.col, me.jacket, { lean: p.steer + (lift > 1 ? -0.15 : 0), swing: p.swing, side: p.side, weapon: p.weapon, kick: p.kick });
   for (const f of near) f();
   for (const s of r.sparks) { g.fillStyle = `rgba(255,${180 + Math.floor(s.t * 150)},80,${Math.min(1, s.t * 2)})`; g.fillRect(s.x, s.y, 3, 3); }
   if (o.hud !== false) hud(g, r, me);
+}
+
+/** the spill: the bike skids on its side while the rider tumbles up the road, gets up and runs back */
+function spill(g: G, r: Race, jacket: string, k: number) {
+  const p = r.p, t = p.downFor - p.down, side = p.side || 1;
+  // the bike, lying on its side
+  g.save(); g.translate(W / 2 + side * 6, H - 22); g.scale(k, k); g.rotate(side * 1.45);
+  g.fillStyle = '#111'; rr(g, -9, -30, 18, 32, 7); g.fill(); g.fillStyle = p.bike.col; rr(g, -18, -52, 36, 24, 8); g.fill(); g.fillStyle = '#d0d7de'; g.fillRect(-21, -34, 6, 9); g.fillRect(15, -34, 6, 9);
+  g.restore();
+  if (t < 1.1 && p.v > 1) for (let n = 0; n < 2; n++) r.sparks.push({ x: W / 2 + (r.f() - 0.5) * 30, y: H - 24, vx: (r.f() - 0.5) * 6, vy: -r.f() * 3, t: 0.3 });
+  // the rider: thrown out ahead (smaller, higher up the screen), then running back to the bike
+  const far = 40 + p.thrown * 150, toss = 1.1, run = Math.max(0.3, p.downFor - toss - 0.4);
+  let d: number, hop = 0, roll = 0, legs = 0;
+  if (t < toss) { const q = t / toss; d = far * Math.sin((q * Math.PI) / 2); hop = Math.sin(q * Math.PI) * (30 + p.thrown * 40) * (1 - q * 0.5); roll = q * 9 * side; }
+  else { const q = Math.min(1, (t - toss) / run); d = far * (1 - q); legs = Math.sin(t * 18); }
+  const sc = k * (1 - d / 420), x = W / 2 - side * (34 + d * 0.15), y = H - 30 - d * 0.55 - hop;
+  g.save(); g.translate(x, y); g.scale(sc, sc);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 26 + hop / sc, 18, 5, 0, 0, 7); g.fill();
+  if (t < toss) {
+    g.rotate(roll);
+    g.fillStyle = jacket; rr(g, -14, -18, 28, 32, 9); g.fill(); g.fillStyle = '#1f2328'; g.fillRect(-12, 12, 9, 14); g.fillRect(3, 12, 9, 14);
+    g.fillStyle = '#30363d'; g.beginPath(); g.arc(0, -28, 12, 0, 7); g.fill();
+  } else if (p.down > 0.4) {
+    // running back towards you
+    g.strokeStyle = '#1f2328'; g.lineWidth = 8; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-5, 10); g.lineTo(-5 - legs * 9, 30); g.moveTo(5, 10); g.lineTo(5 + legs * 9, 30); g.stroke();
+    g.fillStyle = jacket; rr(g, -14, -26, 28, 38, 9); g.fill();
+    g.strokeStyle = jacket; g.lineWidth = 7; g.beginPath(); g.moveTo(-12, -18); g.lineTo(-22, -4 + legs * 8); g.moveTo(12, -18); g.lineTo(22, -4 - legs * 8); g.stroke();
+    g.fillStyle = '#30363d'; g.beginPath(); g.arc(0, -36, 12, 0, 7); g.fill(); g.fillStyle = '#9ecbff66'; g.fillRect(-8, -38, 16, 5);
+  } else {
+    // swinging a leg back over
+    g.fillStyle = jacket; rr(g, -14, -26, 28, 38, 9); g.fill(); g.fillStyle = '#30363d'; g.beginPath(); g.arc(0, -36, 12, 0, 7); g.fill();
+  }
+  g.restore();
 }
 
 function hud(g: G, r: Race, me: { name: string }) {
@@ -557,7 +635,7 @@ function hud(g: G, r: Race, me: { name: string }) {
   if (r.target) bar(18, 92, 136, r.target.hp / r.target.maxHp, r.target.cop ? '#58a6ff' : '#db61a2', r.target.cop ? 'police' : r.target.name);
   g.fillStyle = '#e6edf3'; g.font = font(11, 700); g.textAlign = 'left';
   g.fillText(`${p.weapon ? p.weapon.toUpperCase() : 'FISTS'}${p.bike.nitro || p.nitro ? `  NITRO ${p.nitro}` : ''}`, 166, 101);
-  if (r.cheats.on) { g.fillStyle = '#d2a8ff'; g.textAlign = 'right'; g.fillText('CHEATS', 302, 101); }
+  if (r.cheats.on) { g.fillStyle = '#d2a8ff'; g.textAlign = 'right'; g.fillText('CHEATS ON', 302, 54); }
   // rear-view mirror: who is right behind you
   const mx = W / 2 - 90, my = 10;
   g.fillStyle = '#0d1117cc'; rr(g, mx - 4, my - 4, 188, 46, 12); g.fill();
