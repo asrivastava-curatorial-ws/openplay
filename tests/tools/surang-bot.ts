@@ -23,11 +23,18 @@ function copy(g: Game): Game {
 
 // ------------------------------------------------------------------ distances, as if nobody could dig
 class Maps {
-  private known = new Map<string, Uint16Array>(); private plain: boolean; private shut: Uint16Array | null = null; private open: Uint16Array | null = null;
-  constructor(private lv: Level) { this.plain = !lv.tiles.some(shutTile); }
+  private known = new Map<string, Uint16Array>(); /** doors and cracked stone */ private shuts: number[]; private shut: Uint16Array | null = null; private open: Uint16Array | null = null;
+  /** walls of cracked stone, each one a list of cells */
+  private walls: number[][] = [];
+  constructor(private lv: Level) {
+    this.shuts = lv.tiles.flatMap((t, c) => (shutTile(t) ? [c] : [])); const seen = new Set<number>();
+    lv.tiles.forEach((t, c) => { if (t !== '%' || seen.has(c)) return; const wall = [c]; seen.add(c); for (const q of wall) for (const n of [q - 1, q + 1, q - W, q + W]) if (lv.tiles[n] === '%' && !seen.has(n)) { seen.add(n); wall.push(n); } this.walls.push(wall); });
+  }
+  /** how many bombs are missing for the walls that are still closed */
+  short(g: Game) { return this.walls.length ? Math.max(0, this.walls.filter((w) => w.every((c) => g.tiles[c] === '%')).length - g.heroes[0].bombs - g.bombs.length - g.items.filter((i) => i.k === 'bomb').length) : 0; }
   get(tiles: Tile[], exit: boolean): Uint16Array {
-    if (this.plain) return exit ? (this.open ??= this.make(tiles, true)) : (this.shut ??= this.make(tiles, false));
-    let key = exit ? '!' : ''; tiles.forEach((t, c) => { if (shutTile(t)) key += ',' + c; });
+    if (!this.shuts.length) return exit ? (this.open ??= this.make(tiles, true)) : (this.shut ??= this.make(tiles, false));
+    let key = exit ? '!' : ''; for (const c of this.shuts) key += tiles[c];
     let D = this.known.get(key); if (!D) this.known.set(key, (D = this.make(tiles, exit))); return D;
   }
   private make(tiles: Tile[], exit: boolean) {
@@ -118,6 +125,7 @@ function worth(g: Game, ways: Way[], maps: Maps, fear: number): number {
     const them = g.guards.filter((e) => e.st !== 'birth').map((e) => [cellOf(e) * N, e.st === 'stuck' ? 90 : e.glued]); let free = 0;
     if (them.length) { for (let q = 0; q < N && free < 45; q++) { const d = D[c * N + q]; if (d < FAR && them.every(([e, late]) => (D[e + q] * 20) / g.pace + late > d * 10 + 14)) free++; } v += (45 - free) * (g.tiles[c + W] === '#' ? 0.35 : 0.7) * fear; }
   }
+  v += maps.short(g) * 60;
   v += h.wait * 0.01;   // a gateway works again after "up" has been let go for a moment
   const pit = holeAt(g, x, y);
   if (pit) {
@@ -131,10 +139,11 @@ function worth(g: Game, ways: Way[], maps: Maps, fear: number): number {
 
 // ------------------------------------------------------------------ choosing a step
 const DO: Input[] = [{ left: true }, { right: true }, { up: true }, { down: true }, { digL: true }, { digR: true }, {}, { use: true }, { glue: true }];
-/** holds a key until the next tile, or carries out one dig */
+/** holds a key until the next tile, carries out one dig, or waits for a sixth of a second */
 function act(g: Game, i: Input) {
   const h = g.heroes[0]; if (i.digL || i.digR || i.use || i.glue) { step(g, [i]); for (let n = 0; h.st === 'dig' && !g.done && n < 20; n++) step(g, [{}]); return; }
-  for (let n = 0; n < 10 && !g.done && h.st !== 'dead'; n++) { step(g, [i]); if (n > 2 && h.x % T === 0 && h.y % T === 0) break; }
+  const move = i.left || i.right || i.up || i.down;
+  for (let n = 0; n < 10 && !g.done && h.st !== 'dead'; n++) { step(g, [i]); if (move && n > 2 && h.x % T === 0 && h.y % T === 0) break; }
 }
 function choose(g: Game, ways: Way[], maps: Maps, s: Skill): Input {
   interface Node { g: Game; v: number; a: number }
@@ -155,13 +164,17 @@ function choose(g: Game, ways: Way[], maps: Maps, s: Skill): Input {
   return DO[list[0].a];
 }
 
-export function play(lv: Level, seed: number, o: Partial<Skill> & { secs?: number; pace?: number } = {}) {
-  const s = { ...SKILL, ...o }, g = newGame(lv, seed, { pace: o.pace }), maps = new Maps(lv), planner = new Planner(); let ways: Way[] = [], sign = '', at = 0, some = left(g), since = 0;
+export function play(lv: Level, seed: number, o: Partial<Skill> & { secs?: number; pace?: number; /** sees every step, for finding out what went wrong */ watch?: (g: Game, ways: Way[]) => void } = {}) {
+  const s = { ...SKILL, ...o }, g = newGame(lv, seed, { pace: o.pace }), maps = new Maps(lv), planner = new Planner(); let ways: Way[] = [], sign = '', at = 0, some = left(g), since = 0, lost = 0;
   while (!g.done && g.t < (o.secs ?? 240) * 60) {
     if (g.heroes[0].st === 'dead') { step(g, [{}]); continue; }
-    const now = g.open + goldOf(g).sort().join() + g.tiles.join(''); if (!ways.length || now !== sign || g.t - at > 120) { const w = planner.ways(g); if (w.length) { ways = w; sign = now; at = g.t; } }
+    const now = g.open + goldOf(g).sort().join() + g.tiles.join(''); if (!ways.length || now !== sign || g.t - at > 120) {
+      const w = planner.ways(g); if (w.length) { ways = w; sign = now; at = g.t; lost = 0; }
+      // no way left, for example because the bombs are used up: a player would start again
+      else if (g.heroes[0].st !== 'fall' && !wallTile(g.tiles[cellOf(g.heroes[0])]) && !g.bombs.length) { if (++lost > 8) return { end: 'stuck', secs: g.t / 60, left: left(g) }; for (let n = 0; n < 30 && !g.done; n++) step(g, [{}]); }
+    }
     if (left(g) !== some) { some = left(g); since = g.t; }
-    const fear = s.fear * Math.max(0.1, 1 - (g.t - since) / 1800);   // bolder when nothing has happened for a while
+    o.watch?.(g, ways); const fear = s.fear * Math.max(0.1, 1 - (g.t - since) / 1800);   // bolder when nothing has happened for a while
     act(g, ways.length ? choose(g, ways, maps, { ...s, fear }) : {});
   }
   return { end: g.done || 'time', secs: g.t / 60, left: left(g) };
