@@ -116,9 +116,9 @@ function Surang({ onEnd }: GameProps) {
     return <Play key={scr.n} level={l} no={scr.i + 1} prefs={p} show={scr.show} carry={carry.current} onQuit={() => go(scr.b === 'mine' ? { s: 'make', i: scr.i } : { s: 'pick', b: scr.b })} onRestart={() => go({ ...scr, show: false, n: Math.random() })} onShow={() => go({ ...scr, show: true, n: Math.random() })}
       onDone={(how, g) => {
         if (scr.show) { go({ ...scr, show: false, n: Math.random() }); return; }
-        if (how === 'won') { carry.current = { lives: g.lives + (g.score >= 10000 && carry.current.score < 10000 ? 1 : 0) + 1, score: g.score }; set({ done: { ...p.done, [scr.b + scr.i]: Math.max(p.done[scr.b + scr.i] ?? 0, g.score) } }); if (scr.b !== 'mine') onEnd({ won: true, score: g.score }); go({ s: 'won', b: scr.b, i: scr.i, g }); return; }
+        if (how === 'won') { carry.current = { lives: g.lives + (g.score >= 10000 && carry.current.score < 10000 ? 1 : 0) + 1, score: g.score }; set({ done: { ...p.done, [scr.b + scr.i]: Math.max(p.done[scr.b + scr.i] ?? 0, g.score) } }); if (scr.b !== 'mine') onEnd({ won: true, score: g.score, quiet: true }); go({ s: 'won', b: scr.b, i: scr.i, g }); return; }
         if (g.lives > 0) { carry.current = { lives: g.lives, score: Math.max(0, g.score - (g.lv.items.length - g.items.length) * 100) }; go({ ...scr, n: Math.random() }); return; }
-        if (scr.b !== 'mine') onEnd({ won: false, score: g.score }); go({ s: 'over', b: scr.b, i: scr.i, g });
+        if (scr.b !== 'mine') onEnd({ won: false, score: g.score, quiet: true }); go({ s: 'over', b: scr.b, i: scr.i, g });
       }} />;
   }
   if (scr.s === 'make') return <Maker prefs={p} set={set} start={scr.i} onQuit={() => go({ s: 'title' })} onPlay={(_, i) => setTimeout(() => start('mine', i), 0)} />;

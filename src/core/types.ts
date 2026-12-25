@@ -127,6 +127,8 @@ export interface EndInfo {
   lowIsBetter?: boolean;
   time?: number;
   text?: string;
+  /** only count it: the game has its own result screen and sounds */
+  quiet?: boolean;
 }
 
 export interface GameProps {

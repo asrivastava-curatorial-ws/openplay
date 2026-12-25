@@ -367,6 +367,7 @@ function ComponentScreen({ meta, game }: { meta: GameMeta; game: ComponentGame }
   };
   const onEnd = (e: EndInfo) => {
     recordResult(meta.id, e);
+    if (e.quiet) return;
     sfx.play(e.won ? 'win' : e.draw ? 'chime' : 'lose');
     setEnd(e);
   };
