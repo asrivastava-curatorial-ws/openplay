@@ -114,7 +114,7 @@ export class Session {
   act(seat: number, a: Action): boolean {
     if (this.dead || this.result || !this.acting().includes(seat)) return false;
     const key = JSON.stringify(a);
-    const m = this.engine.legal(this.state, seat).find((x) => JSON.stringify(x) === key);
+    const m = this.engine.legal(this.state, seat).find((x) => JSON.stringify(x) === key) ?? this.engine.valid?.(this.state, a, seat);
     if (!m) return false;
     this.state = this.engine.apply(this.state, m, seat);
     this.last = { seat, a: m };
@@ -145,7 +145,7 @@ export class Session {
     const speed = settings.get().botSpeed;
     if (!acting.length) {
       if (this.engine.advance) {
-        const ms = (this.engine.pause?.(this.state) ?? 700) * Math.max(0.35, speed / 550);
+        const ms = (this.engine.pause?.(this.state) ?? 700) * (this.engine.steady ? 1 : Math.max(0.35, speed / 550));
         this.timer = setTimeout(() => {
           if (ep !== this.epoch || this.dead) return;
           this.state = this.engine.advance!(this.state);

@@ -80,7 +80,7 @@ describe.each(list.map((m) => [m.id, m]))('%s', (_id, meta) => {
           botChecks++;
           const b = await E.bot(s, seat, ((botChecks % 3) + 1) as Level);
           const key = JSON.stringify(b);
-          expect(L.some((x) => JSON.stringify(x) === key), `bot move must be legal: ${key.slice(0, 200)}`).toBe(true);
+          expect(L.some((x) => JSON.stringify(x) === key) || !!E.valid?.(s, b, seat), `bot move must be legal: ${key.slice(0, 200)}`).toBe(true);
           a = b;
         }
         s = E.apply(s, a, seat);
@@ -107,7 +107,7 @@ describe.each(list.filter((m) => m.ai && m.players[1] > 1).map((m) => [m.id, m])
       const a = E.bot ? await E.bot(s, seat, 2) : E.legal(s, seat)[0];
       const key = JSON.stringify(a);
       const L = E.legal(s, seat);
-      expect(L.some((x) => JSON.stringify(x) === key), `illegal bot move at step ${steps}: ${key.slice(0, 160)}`).toBe(true);
+      expect(L.some((x) => JSON.stringify(x) === key) || !!E.valid?.(s, a, seat), `illegal bot move at step ${steps}: ${key.slice(0, 160)}`).toBe(true);
       s = E.apply(s, a, seat);
     }
     expect(E.result(s), `${meta.id}: computer players did not finish within ${steps} steps`).not.toBeNull();

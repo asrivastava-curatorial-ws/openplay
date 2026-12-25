@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { GAMES } from '../games/registry';
-import type { ComponentGame, TurnGame } from '../core/types';
+import type { FunctionComponent } from 'preact';
+import type { ComponentGame, CustomViewProps, TurnGame } from '../core/types';
 import type { LiveConn } from './live';
 import { settings, useStore } from '../core/store';
 import { SceneView } from '../ui/SceneView';
@@ -24,6 +25,7 @@ export function RemoteClient() {
   const [msg, setMsg] = useState('');
   const [lobby, setLobby] = useState<LobbyMsg | null>(null);
   const [game, setGame] = useState<TurnGame | null>(null);
+  const [Custom, setCustom] = useState<FunctionComponent<CustomViewProps> | null>(null);
   /** a real-time game draws its own view and talks over this line */
   const [live, setLive] = useState<ComponentGame | null>(null);
   const line = useRef<(LiveConn & { feed(d: any): void }) | null>(null);
@@ -79,6 +81,7 @@ export function RemoteClient() {
           break;
         }
         setGame(impl);
+        if (impl.custom?.remote && impl.custom.when(m.options ?? {})) impl.custom.load().then((c) => setCustom(() => c.default)).catch(() => {}); else setCustom(null);
         setP('game');
         sfx.play('chime');
         break;
@@ -187,7 +190,7 @@ export function RemoteClient() {
         </div>
         <div class="stage" ref={stageRef}>
           {phase === 'reconnecting' && <div class="net-banner">{msg}</div>}
-          {scene && <SceneView scene={scene} legal={state.legal} interactive={mine && !r && phase === 'game'} onAction={(a) => client.current?.send({ t: 'act', seat: state.seat, a })} />}
+          {Custom ? <Custom view={state.view} legal={state.legal} interactive={mine && !r && phase === 'game'} seat={state.seat} names={state.names} hint={null} onAction={(a) => client.current?.send({ t: 'act', seat: state.seat, a })} local={state.names.map((_: string, i: number) => i === state.seat)} /> : scene && <SceneView scene={scene} legal={state.legal} interactive={mine && !r && phase === 'game'} onAction={(a) => client.current?.send({ t: 'act', seat: state.seat, a })} />}
           {err && <div class="empty">{err}</div>}
           {r && (
             <div class="overlay" style={{ pointerEvents: 'none' }}>

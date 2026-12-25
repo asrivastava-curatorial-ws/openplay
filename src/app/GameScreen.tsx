@@ -311,7 +311,7 @@ function TurnScreen({ meta, game }: { meta: GameMeta; game: TurnGame }) {
       </div>
       {sess.net?.host instanceof LanHost && <WifiStrip host={sess.net.host} />}
       <div class="stage" ref={stageRef}>
-        {Custom && game.custom!.when(sess.options) ? <Custom view={sess.view(viewer)} legal={legal} interactive={!curtain && legal.length > 0} seat={viewer} names={names} hint={hint} onAction={(a) => sess.act(viewer, a)} />
+        {Custom && game.custom!.when(sess.options) ? <Custom view={sess.view(viewer)} legal={legal} interactive={!curtain && legal.length > 0} seat={viewer} names={names} hint={hint} onAction={(a) => sess.act(viewer, a)} local={sess.seats.map((s) => s.kind === 'human')} />
           : scene && <SceneView scene={scene} legal={legal} interactive={!curtain && legal.length > 0} onAction={(a) => sess.act(viewer, a)} hint={hint} />}
         {sceneErr && <div class="empty">Display error: {sceneErr}</div>}
         {curtain && (

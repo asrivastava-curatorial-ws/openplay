@@ -55,6 +55,9 @@ export interface TurnEngine<S = any, A extends Action = Action, V = any> {
   /** seats that must act now; empty while an automatic step is pending or when the game is over */
   toAct(s: S): number[];
   legal(s: S, seat: number): A[];
+  /** games with free choices (any angle, any power) list only samples in legal(); this decides about
+   *  everything else: the cleaned-up action, or null */
+  valid?(s: S, a: any, seat: number): A | null;
   apply(s: S, a: A, seat: number): S;
   /** what `seat` is allowed to see; seat -1 = spectator */
   view?(s: S, seat: number): V;
@@ -63,6 +66,8 @@ export interface TurnEngine<S = any, A extends Action = Action, V = any> {
   /** automatic step (collect trick, deal next round) when toAct() is empty and the game is not over */
   advance?(s: S): S;
   pause?(s: S): number;
+  /** pause() is the length of an animation: do not shorten it for quick computer players */
+  steady?: boolean;
   status?(s: S, seat: number): string;
   /** seats still taking part (casino tables: not cashed out or broke). When none of them is a
    *  person any more, the session ends the game at once with finish(). */
@@ -99,7 +104,7 @@ export interface TurnGame<S = any, A extends Action = Action, V = any> {
   /** role of each seat shown in setup, e.g. White / Black, Goats / Tigers */
   seatLabels?(options: Record<string, any>, players: number): string[];
   /** an alternative full view (e.g. a 3D board) used instead of the scene when it says so for these options */
-  custom?: { when(options: Record<string, any>): boolean; load(): Promise<{ default: FunctionComponent<CustomViewProps<V>> }> };
+  custom?: { /** guests on WiFi see it as well */ remote?: boolean; when(options: Record<string, any>): boolean; load(): Promise<{ default: FunctionComponent<CustomViewProps<V>> }> };
 }
 
 export interface CustomViewProps<V = any> {
@@ -110,6 +115,8 @@ export interface CustomViewProps<V = any> {
   names: string[];
   hint: Action | null;
   onAction(a: Action): void;
+  /** seats played on this device */
+  local?: boolean[];
 }
 
 export interface EndInfo {
