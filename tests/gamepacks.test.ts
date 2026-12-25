@@ -57,7 +57,7 @@ describe('game packs', () => {
     expect(meta).toBeTruthy();
     expect(meta.cat).toBe('arcade');
     expect(meta.icon.img).toMatch(/^data:image\/svg\+xml;base64,/);
-    expect(allGames().length).toBeGreaterThan(143);
+    expect(allGames().length).toBeGreaterThan(144);
     expect(packMeta(gamePacks.get()[0])).toBe(meta);
     await removeGamePack('star-catcher');
     expect(findGame('pack-star-catcher')).toBeUndefined();

@@ -16,7 +16,7 @@ export function App() {
     document.documentElement.dataset.theme = st.theme;
   }, [st.theme]);
   // a phone that opened the host's address in its browser lands straight in the join screen
-  const servedByHost = !isTauri() && typeof location !== 'undefined' && (location.port === '47800' || new URLSearchParams(location.search).has('remote'));
+  const servedByHost = !isTauri() && typeof location !== 'undefined' && (/^478[0-4]0$/.test(location.port) || new URLSearchParams(location.search).has('remote'));
   if (r.startsWith('/remote') || (servedByHost && !r.startsWith('/play'))) return <RemoteClient />;
   if (r.startsWith('/play/')) return <GameScreen key={r} id={r.slice(6).split('?')[0]} />;
   if (r === '/settings') return <SettingsPage />;

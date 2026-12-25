@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Added to the app's Info.plist on macOS and iOS. -->
+<plist version="1.0">
+<dict>
+  <!-- shown once, when a WiFi game is hosted or joined -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>OpenPlay looks for games on your WiFi and connects to the players you invite. Nothing goes to the internet.</string>
+  <!-- no encryption of its own, so no export questions when uploading to TestFlight -->
+  <key>ITSAppUsesNonExemptEncryption</key>
+  <false/>
+</dict>
+</plist>

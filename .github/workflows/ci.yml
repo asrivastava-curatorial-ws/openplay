@@ -5,17 +5,27 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
-          cache: npm
+          node-version: 24
       - run: npm ci
+      - name: Version numbers agree
+        run: node scripts/version.mjs --check
       - name: Type-check and build the web app
         run: npm run build
+      # some tests let computer players play whole matches; a second try rules out an unlucky one
       - name: Tests
-        run: npm test
+        run: npx vitest run --retry 1

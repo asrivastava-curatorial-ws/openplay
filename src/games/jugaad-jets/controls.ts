@@ -22,12 +22,23 @@ export function pads(w: number, h: number, safe: [number, number, number, number
 export interface Stick { id: number; x0: number; y0: number; x: number; y: number }
 export type Device = 'mouse' | 'keys' | 'pad' | 'touch';
 
+/** what the menus were used with, and where the mouse was last seen: a match starts with the right
+ *  controls, and with the aiming cross under the pointer and not in a corner */
+let last = '', seen: [number, number] | null = null;
+export function watchPointer() {
+  const f = (e: PointerEvent) => { if (e.type === 'pointerdown') last = e.pointerType; if (e.pointerType === 'mouse') seen = [e.clientX, e.clientY]; };
+  addEventListener('pointermove', f, { passive: true }); addEventListener('pointerdown', f, { passive: true });
+  return () => { removeEventListener('pointermove', f); removeEventListener('pointerdown', f); };
+}
+
 export class Controls {
   held = new Set<string>();
   /** presses that must not be missed even if they were shorter than a frame */
   private taps = new Set<string>();
   device: Device = 'mouse';
   mx = 0; my = 0; mouse = new Set<number>();
+  /** do we know where the mouse is? */
+  known = false;
   left: Stick | null = null; right: Stick | null = null; press = new Map<number, BtnId>();
   size: [number, number] = [800, 600]; safe: [number, number, number, number] = [0, 0, 0, 0];
   /** aim for the player: 0 off, 1 a little help with sticks, 2 always */
@@ -36,7 +47,7 @@ export class Controls {
   /** is a match running? otherwise the menus get the keys */
   live = false;
   constructor(private el: HTMLElement, private onPause: () => void) {
-    try { if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.device = 'touch'; } catch { /* old browser */ }
+    try { if (last ? last !== 'mouse' : matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.device = 'touch'; } catch { /* old browser */ }
     const on = (t: EventTarget, k: string, f: (e: any) => void, o?: any) => { t.addEventListener(k, f, o); this.off.push(() => t.removeEventListener(k, f, o)); };
     on(window, 'keydown', (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
@@ -54,7 +65,7 @@ export class Controls {
     on(el, 'pointerdown', (e: PointerEvent) => {
       if (!this.live) return;
       const [x, y] = at(e);
-      if (e.pointerType === 'mouse') { this.device = 'mouse'; this.mx = x; this.my = y; this.mouse.add(e.button); this.taps.add('M' + e.button); e.preventDefault(); return; }
+      if (e.pointerType === 'mouse') { this.device = 'mouse'; this.mx = x; this.my = y; this.known = true; this.mouse.add(e.button); this.taps.add('M' + e.button); e.preventDefault(); return; }
       e.preventDefault(); this.device = 'touch';
       try { this.el.setPointerCapture(e.pointerId); } catch { /* not supported */ }
       const P = pads(this.size[0], this.size[1], this.safe), b = P.btns.filter((q) => Math.hypot(q.x - x, q.y - y) < q.r + 11).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y))[0];
@@ -64,7 +75,7 @@ export class Controls {
     });
     on(el, 'pointermove', (e: PointerEvent) => {
       const [x, y] = at(e);
-      if (e.pointerType === 'mouse') { if (Math.hypot(x - this.mx, y - this.my) > 2 && this.live) this.device = 'mouse'; this.mx = x; this.my = y; return; }
+      if (e.pointerType === 'mouse') { if (this.known && Math.hypot(x - this.mx, y - this.my) > 2 && this.live) this.device = 'mouse'; this.mx = x; this.my = y; this.known = true; return; }
       for (const s of [this.left, this.right]) if (s && s.id === e.pointerId) { s.x = x; s.y = y; const R = pads(this.size[0], this.size[1], this.safe).l.r, d = Math.hypot(x - s.x0, y - s.y0); if (d > R * 1.35) { const k = (d - R * 1.35) / d; s.x0 += (x - s.x0) * k; s.y0 += (y - s.y0) * k; } }
     });
     const up = (e: PointerEvent) => { if (e.pointerType === 'mouse') { this.mouse.delete(e.button); return; } this.press.delete(e.pointerId); if (this.left?.id === e.pointerId) this.left = null; if (this.right?.id === e.pointerId) this.right = null; };
@@ -87,7 +98,10 @@ export class Controls {
     i.reload = D('KeyR'); i.swap = D('KeyQ', 'Tab', 'wheel'); i.pick = D('KeyE', 'KeyF', 'Enter'); i.dash = D('ShiftLeft', 'ShiftRight');
     if (this.taps.has('KeyT') || this.taps.has('KeyB')) gad();
     let stick = false, free = false;
-    if (this.device === 'mouse') i.aim = Math.atan2(this.my - hand[1], this.mx - hand[0]);
+    if (this.device === 'mouse') {
+      if (!this.known && seen) { const r = this.el.getBoundingClientRect(); this.mx = seen[0] - r.left; this.my = seen[1] - r.top; this.known = true; }
+      if (this.known) i.aim = Math.atan2(this.my - hand[1], this.mx - hand[0]); else free = true;
+    }
     // gamepad
     const p = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].find((q) => q && q.connected) : null;
     if (p) {

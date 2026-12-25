@@ -17,6 +17,8 @@ listed here.
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | MIT | WiFi join QR codes |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (via `@fontsource/jetbrains-mono`) | SIL OFL 1.1 | interface font |
 | [Noto Sans Devanagari](https://fonts.google.com/noto) (via `@fontsource/noto-sans-devanagari`) | SIL OFL 1.1 | Hindi text |
+| [Modak](https://github.com/EkType/Modak) (via `@fontsource/modak`) | SIL OFL 1.1 | titles and comic words in Jugaad Jets |
+| [Baloo 2](https://github.com/EkType/Baloo2) (via `@fontsource/baloo-2`) | SIL OFL 1.1 | text in Jugaad Jets |
 | Noto Serif CJK, Noto Sans Symbols 2 (subsets made by `scripts/make-fonts.py`) | SIL OFL 1.1 | mahjong, shogi and xiangqi pieces, symbols |
 | [SCOWL](http://wordlist.aspell.net) English word lists (via `wordlist-english`) | permissive (Kevin Atkinson et al.) | word games' dictionaries |
 | [WordNet 3.1](https://wordnet.princeton.edu) (via `wordnet-db`) | WordNet licence (permissive) | crossword clues |

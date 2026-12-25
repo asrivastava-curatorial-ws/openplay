@@ -1,0 +1,64 @@
+name: Web app
+
+# Puts the web app on GitHub Pages whenever main changes, once Pages is switched on:
+#   gh api -X POST repos/OWNER/REPO/pages -f build_type=workflow
+# (or Settings → Pages → Source: GitHub Actions). Until then this only says so and does nothing.
+# The page can be installed on an iPhone from Safari: Share → Add to Home Screen.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  look:
+    name: Is Pages switched on?
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.pages.outputs.on }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then
+            echo "on=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages is not switched on, so the web app was not published. Settings → Pages → Source: GitHub Actions."
+          fi
+
+  publish:
+    name: Publish
+    needs: look
+    if: needs.look.outputs.on == 'yes'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Build
+        env:
+          VITE_WEB: 1
+        run: |
+          npm run build
+          node scripts/web-release.mjs
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          include-hidden-files: true
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,7 @@
+# the same line endings on every system, also on Windows
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.zip binary
+*.wasm binary

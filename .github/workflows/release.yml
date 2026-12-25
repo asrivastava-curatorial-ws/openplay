@@ -1,116 +1,348 @@
 name: Release
 
-# Push a tag such as v1.0.0 to build every package and publish a GitHub release.
+# Push a tag such as v1.1.0 to build every package and publish them as a GitHub release.
+# "Run workflow" on the Actions page builds the same files without publishing them: they are attached
+# to that run instead, which is a good way to try things out.
+#
+# Every platform is a job of its own. If one of them fails, the others are still published, and that
+# job can be run again later: "Re-run failed jobs" adds the missing files to the same release.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_VERSION: 24
+  CARGO_TERM_COLOR: always
 
 jobs:
-  desktop:
+  check:
+    name: Version numbers agree
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/version.mjs --check "$GITHUB_REF_NAME"
+
+  # ------------------------------------------------------------------ Linux
+  linux:
+    name: Linux ${{ matrix.arch }}
+    needs: check
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
-            bundles: deb,rpm,appimage
-          - os: windows-latest
-            bundles: nsis,msi
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: arm64, os: ubuntu-24.04-arm }
     runs-on: ${{ matrix.os }}
+    # Built inside Ubuntu 22.04, so the packages also run on older systems, whichever version GitHub's
+    # own machines have. (GitHub removes its ubuntu-22.04 machines in April 2027.)
+    container: ubuntu:22.04
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Tools and libraries
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl wget git file xz-utils pkg-config patchelf rpm xdg-utils \
+            libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
-          cache: npm
+          node-version: ${{ env.NODE_VERSION }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - name: Linux libraries
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+          key: jammy-${{ matrix.arch }}
       - run: npm ci
-      - name: Build and upload
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        run: npx tauri build --no-bundle
+      - name: .deb and .rpm
+        run: |
+          npx tauri bundle --bundles deb,rpm
+          mkdir -p out
+          cp src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm out/
+      - name: .AppImage
+        continue-on-error: true
+        run: |
+          npx tauri bundle --bundles appimage
+          cp src-tauri/target/release/bundle/appimage/*.AppImage out/
+      - uses: actions/upload-artifact@v7
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: OpenPlay ${{ github.ref_name }}
-          releaseBody: |
-            143 free, offline card, board, puzzle, word and arcade games. No ads, no accounts, no tracking.
+          name: linux-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
 
-            - **Linux:** `.deb` (Debian, Ubuntu, Mint), `.rpm` (Fedora, openSUSE) or `.AppImage` (any distribution)
-            - **Windows:** the `-setup.exe` installer (or the `.msi`)
-            - **Android:** the `.apk` — allow installs from your browser or file manager when asked
-
-            See docs/GAMES.md for the list of games and docs/WIFI.md for playing over WiFi.
-          releaseDraft: false
-          prerelease: false
-          args: --bundles ${{ matrix.bundles }}
-
-  android:
-    runs-on: ubuntu-latest
-    env:
-      NDK_VERSION: 27.0.12077973
-      BUILD_TOOLS: 34.0.0
+  # ------------------------------------------------------------------ Windows
+  windows:
+    name: Windows
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
-          cache: npm
-      - uses: actions/setup-java@v4
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Build
+        run: npx tauri build --no-bundle
+      - name: Portable .zip (needs no installation)
+        run: |
+          mkdir -p out portable
+          cp src-tauri/target/release/openplay.exe portable/OpenPlay.exe
+          cp LICENSE portable/LICENSE.txt
+          cd portable && 7z a -tzip "../out/OpenPlay_$(node -p "require('../package.json').version")_x64_portable.zip" .
+      - name: Installer (.exe)
+        run: |
+          npx tauri bundle --bundles nsis
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe out/
+      - name: Installer (.msi)
+        continue-on-error: true
+        run: |
+          npx tauri bundle --bundles msi
+          cp src-tauri/target/release/bundle/msi/*.msi out/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: out/*
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ macOS
+  macos:
+    name: macOS
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      # With an Apple developer certificate in the repository secrets the app is signed and notarised.
+      # Without one it gets a local signature, which Apple chips insist on; see docs/BUILDING.md.
+      - name: Signature
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          ID: ${{ secrets.APPLE_ID }}
+          ID_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$CERT" ]; then
+            {
+              echo "APPLE_CERTIFICATE=$(printf %s "$CERT" | tr -d '\r\n')"
+              echo "APPLE_CERTIFICATE_PASSWORD=$CERT_PASSWORD"
+              echo "APPLE_SIGNING_IDENTITY=$IDENTITY"
+              if [ -n "$ID" ]; then echo "APPLE_ID=$ID"; echo "APPLE_PASSWORD=$ID_PASSWORD"; echo "APPLE_TEAM_ID=$TEAM"; fi
+            } >> "$GITHUB_ENV"
+          else
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+          fi
+      - name: Build one app for Apple and Intel Macs
+        run: npx tauri build --target universal-apple-darwin --no-bundle
+      - name: .dmg
+        run: |
+          # now and then macOS still holds on to the disk image while it is being made: try again
+          for try in 1 2 3; do
+            if npx tauri bundle --target universal-apple-darwin --bundles app,dmg; then break; fi
+            if [ "$try" = 3 ]; then exit 1; fi
+            sleep 20
+          done
+          mkdir -p out
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg out/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: out/*
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ Android
+  android:
+    name: Android
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      # version 28 and later also work on phones with 16 KB memory pages
+      NDK_VERSION: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
-      - uses: android-actions/setup-android@v3
-      - name: Android NDK and build tools
-        run: sdkmanager "ndk;${NDK_VERSION}" "build-tools;${BUILD_TOOLS}" "platforms;android-34"
+          java-version: 21
+      - name: Android NDK
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$SDK" --licenses > /dev/null
+          "$SDK" "platform-tools" "build-tools;36.0.0" "ndk;${NDK_VERSION}" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
       - run: npm ci
-      - name: Build the APK
+      - name: Android project
         run: |
-          export NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
-          npx tauri android init --ci
-          npx tauri android build --apk --ci
-      - name: Sign the APK
+          npx tauri android init --ci --skip-targets-install
+          node scripts/mobile-setup.mjs android
+      - name: Build
+        run: |
+          APK=src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+          mkdir -p built
+          npx tauri android build --apk --ci --target aarch64
+          cp "$APK" built/android_arm64.apk
+          npx tauri android build --apk --aab --ci --target aarch64 armv7 x86_64
+          cp "$APK" built/android.apk
+          cp src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab built/play-store.aab
+      - name: Sign
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          BT="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
-          APK=$(ls src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk | head -1)
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.jks
-          else
-            echo "::warning::No signing key in the repository secrets — signing with a throw-away key. See docs/BUILDING.md."
-            export ANDROID_KEYSTORE_PASSWORD=openplay ANDROID_KEY_PASSWORD=openplay ANDROID_KEY_ALIAS=openplay
-            keytool -genkeypair -keystore release.jks -alias openplay -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass openplay -keypass openplay -dname "CN=OpenPlay"
-          fi
-          "$BT/zipalign" -p -f 4 "$APK" aligned.apk
-          OUT="OpenPlay_${GITHUB_REF_NAME#v}_android.apk"
-          "$BT/apksigner" sign --ks release.jks --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$OUT" aligned.apk
-          "$BT/apksigner" verify "$OUT"
-          rm -f release.jks
-          echo "APK=$OUT" >> "$GITHUB_ENV"
-      - name: Attach to the release
-        uses: softprops/action-gh-release@v2
+        run: bash scripts/sign-android.sh built out
+      - uses: actions/upload-artifact@v7
         with:
-          tag_name: ${{ github.ref_name }}
-          files: ${{ env.APK }}
+          name: android
+          path: out/*
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ iPhone and iPad
+  ios:
+    name: iPhone and iPad
+    needs: check
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Xcode project
+        env:
+          APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          [ -n "$APPLE_DEVELOPMENT_TEAM" ] || unset APPLE_DEVELOPMENT_TEAM
+          xcodebuild -version
+          npx tauri ios init --ci --skip-targets-install
+          node scripts/mobile-setup.mjs ios
+      # Apple only lets signed apps run. With a certificate and a provisioning profile in the secrets the
+      # app is signed here; without them the .ipa is unsigned, and whoever installs it signs it with
+      # their own free Apple account (AltStore, SideStore or Sideloadly). See docs/BUILDING.md.
+      - name: Build
+        env:
+          CERT: ${{ secrets.IOS_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_MOBILE_PROVISION }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          mkdir -p out
+          if [ -n "$CERT" ] && [ -n "$PROFILE" ]; then
+            export IOS_CERTIFICATE="$CERT" IOS_CERTIFICATE_PASSWORD="$CERT_PASSWORD" IOS_MOBILE_PROVISION="$PROFILE" APPLE_DEVELOPMENT_TEAM="$TEAM"
+            npx tauri ios build --ci --export-method release-testing
+            cp src-tauri/gen/apple/build/arm64/*.ipa "out/OpenPlay_${V}_ios.ipa"
+          else
+            npx tauri ios build --ci --no-sign
+            cp src-tauri/gen/apple/build/arm64/*.ipa "out/OpenPlay_${V}_ios_unsigned.ipa"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios
+          path: out/*
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ web
+  web:
+    name: Web app
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci
+      - name: Build
+        env:
+          VITE_WEB: 1
+        run: |
+          npm run build
+          node scripts/web-release.mjs
+          mkdir -p out
+          cd dist && zip -qr "../out/OpenPlay_$(node -p "require('../package.json').version")_web.zip" .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: out/*
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ the release itself
+  publish:
+    name: Publish
+    needs: [check, linux, windows, macos, android, ios, web]
+    if: ${{ !cancelled() && needs.check.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Checksums and notes
+        run: |
+          mkdir -p files && cd files
+          if [ -z "$(ls -A)" ]; then echo "::error::No platform could be built, so there is nothing to publish."; exit 1; fi
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd .. && node scripts/release-notes.mjs files > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" files/* --clobber
+            gh release edit "$TAG" --title "OpenPlay ${TAG#v}" --notes-file notes.md
+          else
+            gh release create "$TAG" files/* --verify-tag --title "OpenPlay ${TAG#v}" --notes-file notes.md
+          fi

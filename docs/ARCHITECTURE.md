@@ -1,7 +1,7 @@
 # How OpenPlay is put together
 
 OpenPlay is one web app (TypeScript + Preact, built with Vite) wrapped by Tauri 2 into desktop and
-Android apps. Every game runs in the app's web view; the small Rust side only adds what a browser
+phone apps, and published on its own as an installable web app. Every game runs in the app's web view; the small Rust side only adds what a browser
 cannot do — the WiFi server and network discovery. Nothing needs the internet.
 
 ```
@@ -20,11 +20,14 @@ src/
   kits/                    reusable game parts: cards, chess rules + UCI engines, sudoku solver,
                            crossword generator, word lists, arcade helpers, puzzle helpers …
   games/<id>/              one folder per game; registry.ts lists them all with their metadata
-  net/                     WiFi play: lan.ts (host + clients), HostLobby, JoinPage, RemoteClient
+  net/                     WiFi play: lan.ts (turn games: host + clients), live.ts (real-time games),
+                           HostLobby, JoinPage, RemoteClient
   ui/                      SceneView and other shared widgets
 src-tauri/                 the Rust app: window, WiFi server (lan.rs), bundling config, icons
 public/                    static files: chess engines and word data (made by scripts/prepare-assets.mjs)
 packs/                     sample puzzle packs and their format
+web/                       what only the web release needs: service worker, manifest, icons
+scripts/                   assets, version numbers, phone projects, signing, release notes
 tests/                     Vitest tests, plus tests/e2e for the screenshot tour
 ```
 
@@ -52,6 +55,20 @@ components that own their screen and loop. They get `GameProps` (options, seed, 
 The bigger ones keep their rules in a plain `engine.ts` (no DOM) with a separate `view.ts`
 renderer, so the rules can be tested headless: Pinball, Brick Blitz, Snake Arena 3D, Mithai Match,
 Gem Ruins, Zone Cutter 3D and Highway Brawl all work this way.
+
+A component game can also be played over WiFi in real time: `Component` hosts with a `LiveHost`, and the
+optional `Remote` component is what a guest sees. **Jugaad Jets** is the example, and the biggest game
+of this kind:
+
+| file | what it does |
+|---|---|
+| `data.ts` | robots, launchers, tapes, creatures and house rules as plain tables |
+| `field.ts`, `maps.ts` | arenas from polygons, a signed-distance field for collisions, way-finding |
+| `engine.ts` | all rules, 60 steps a second, no drawing; leaves a list of events behind |
+| `bots.ts`, `lesson.ts` | computer players, creatures and the tutorial |
+| `net.ts` | inputs, pictures of the match, prediction and correction on a guest |
+| `art.ts`, `scenery.ts`, `stage.ts`, `fx.ts`, `view.ts` | robots and parts, arenas in tiles, moving scenery, effects, camera and instruments |
+| `sound.ts`, `controls.ts`, `match.ts`, `index.tsx` | sounds and generated music, input devices, the loop, the screens |
 
 ## Graphics and sound
 

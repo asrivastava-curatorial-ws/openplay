@@ -8,6 +8,7 @@ import { KINDS, addPack, packs, parsePack, removePack } from '../core/packs';
 import { addGamePack, checkFiles, gamePacks, installGamePack, packGameId, removeGamePack, type PackFiles } from '../core/gamepacks';
 import { GameIcon } from './GameIcon';
 import { go } from './nav';
+import { WEB, installed, isIos, offline } from './offline';
 
 /** the example packs in packs/games/, bundled so they can be installed with one tap */
 const SAMPLES = import.meta.glob('../../packs/games/*/*', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
@@ -124,6 +125,22 @@ function PacksBox() {
   );
 }
 
+/** only in the web release: is everything on the device, and how to put it on the Home Screen */
+function OfflineBox() {
+  const o = useStore(offline);
+  const how = isIos()
+    ? <>On an iPhone or iPad, open this page in <b>Safari</b>, tap <b>Share</b> (the square with the arrow) and choose <b>Add to Home Screen</b>.</>
+    : <>In Chrome or Edge, open the browser menu and choose <b>Install OpenPlay</b> or <b>Add to Home screen</b>.</>;
+  return (
+    <div class="box">
+      <h3>On this device</h3>
+      <p style={{ marginTop: 0 }}>{o.state === 'ready' ? 'All games are saved on this device and work without the internet.' : o.state === 'busy' ? `Saving the games for offline play: ${o.done} of ${o.all} files…` : o.state === 'stopped' ? `Saving stopped at ${o.done} of ${o.all} files. It goes on the next time you open OpenPlay with a connection.` : 'This browser does not keep the games for offline play here.'}</p>
+      {!installed() && <p class="muted">{how} It then opens like an app, full screen.</p>}
+      <p class="muted">A browser cannot join a WiFi game from here. Scan the code on the host's screen instead, or use the OpenPlay app.</p>
+    </div>
+  );
+}
+
 function Seg<T extends string | number | boolean>({ v, opts, on }: { v: T; opts: [T, string][]; on(v: T): void }) {
   return (
     <div class="seg">
@@ -172,6 +189,7 @@ export function SettingsPage() {
         <div class="field"><label>Computer speed</label><Seg v={s.botSpeed} opts={[[950, 'Relaxed'], [550, 'Normal'], [180, 'Quick']]} on={(v) => set({ botSpeed: v })} /></div>
         <div class="field"><label>Hint button</label><input type="checkbox" checked={s.hints} onChange={(e) => set({ hints: (e.target as HTMLInputElement).checked })} /></div>
       </div>
+      {WEB && <OfflineBox />}
       <GamePacksBox />
       <PacksBox />
       <div class="box">

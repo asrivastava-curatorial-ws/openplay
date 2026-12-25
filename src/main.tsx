@@ -7,8 +7,10 @@ import '@fontsource/noto-sans-devanagari/400.css';
 import '@fontsource/noto-sans-devanagari/700.css';
 import './styles.css';
 import { App } from './app/App';
+import { WEB, keepOffline } from './app/offline';
 
 render(<App />, document.getElementById('app')!);
+if (WEB) keepOffline();
 
 // warm up the bundled symbol/CJK fonts (used by icons, chess, shogi, xiangqi and mahjong)
 if ((document as any).fonts?.load) {

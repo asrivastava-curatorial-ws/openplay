@@ -169,6 +169,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet · missions and ranks, the old typed codes | ✅ |
 | Air Hockey | air-hockey | AI · two players on one screen | ✅ |
 | Operation Bichhu | bichhu | 3D light-gun rail shooter (inspired by Virtua Cop 2) · bazaar, docks and tower, each with a fork and a boss · clean shots, hostages, explosives, gun crates, continues | ✅ |
+| Jugaad Jets | jugaad-jets | flying arena shooter with scrap robots, 1–8 players (inspired by Mini Militia) · free for all, teams, Catch the Kite, Night Siege · six arenas, ten launchers, seven tapes · AI · WiFi in real time | ✅ |
 | Mutant City | mutant-city | run-and-gun platformer (inspired by Bio Menace) · seven levels of streets, sewers and labs · hostages and keycards · crouch and fire low | ✅ |
 | Swarm Strike | swarm-strike | vertical shoot 'em up (inspired by Battle Insects) · five stages, giant bug bosses | ✅ |
 | Sun Temple | sun-temple | marble shooter (inspired by Zuma) · eight tracks, power marbles | ✅ |

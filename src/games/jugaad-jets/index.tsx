@@ -14,6 +14,7 @@ import { LiveHost } from '../../net/live';
 import { CREATURES, GADGETS, GK, LAUNCHERS, LK, MODES, PAINTS, ROBOTS, RULES, TAPES, TEAM, TK, CK, type LauncherK, type ModeK, type Rules } from './data';
 import { newGame, titles, type Game, type Seat } from './engine';
 import { MAPS, mapById } from './maps';
+import { watchPointer } from './controls';
 import { Match } from './match';
 import { Guest, HostNet } from './net';
 import { Pic, ItemPic, MapPic, RobotPic, fontsReady } from './pics';
@@ -24,7 +25,16 @@ import { Title } from './title';
 // ------------------------------------------------------------------ what is remembered
 interface Prefs { look: number; paint: number; mode: Exclude<ModeK, 'workshop'>; map: string; players: number; level: 1 | 2 | 3; teams: boolean; target: number; minutes: number; kite: number; gravity: number; steam: number; damage: number; crates: number; start: LauncherK; tapes: boolean; batsOnly: boolean; friendly: boolean; music: boolean; musicVol: number; assist: number; shake: boolean; taught: boolean; best: number }
 const BASE: Prefs = { look: 0, paint: 0, mode: 'dangal', map: 'chhat', players: 6, level: 2, teams: false, target: 15, minutes: 5, kite: 60, gravity: 1, steam: 1, damage: 1, crates: 1, start: 'goti', tapes: true, batsOnly: false, friendly: false, music: true, musicVol: 0.6, assist: 1, shake: true, taught: false, best: 0 };
-const load = (): Prefs => ({ ...BASE, ...disk.get<Partial<Prefs>>('jugaad-jets', {}) });
+/** the saved choices, without anything this version does not know */
+const load = (): Prefs => {
+  const q: Prefs = { ...BASE, ...disk.get<Partial<Prefs>>('jugaad-jets', {}) };
+  if (!MODES[q.mode] || (q.mode as string) === 'workshop') q.mode = BASE.mode;
+  if (!MAPS.some((m) => m.id === q.map)) q.map = BASE.map;
+  if (!LAUNCHERS[q.start]) q.start = BASE.start;
+  if (!ROBOTS[q.look]) q.look = 0;
+  if (!PAINTS[q.paint]) q.paint = 0;
+  return q;
+};
 const BOTS = ['Bijli', 'Chintu', 'Golu', 'Munni', 'Tiku', 'Babli', 'Guddu', 'Chutki'];
 const TIPS = ['Steam comes back faster when you stand still — and fastest of all under water.', 'A cricket bat sends bombs and marbles straight back. A knockout that way is a SIXER.', 'Every tape changes every launcher. A Soda Popper with a Spring clears a room.', 'Dash with the whistle: ramming somebody hurts them, not you.', 'The Diwali Rocket hurts you too. Aim it at their feet, not at yours.', 'Smoke from a Dhuan pot hides you from the computer players as well.', 'Listen for the bell at Jhumri Junction. The express does not brake.', 'Shoot the gong in Taara Bagh and everybody flies.', 'You drop your best launcher when you go down. So do they.', 'Hold the Long Pichkari to see further.'];
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -139,7 +149,7 @@ function JugaadJets({ seed }: GameProps) {
   const g = useRef<Game | null>(null), net = useRef<HostNet | null>(null), pr = useRef(p); pr.current = p;
   const set = (q: Partial<Prefs>) => { const n = { ...pr.current, ...q }; pr.current = n; setP(n); disk.set('jugaad-jets', n); };
   const show = (s: Scr) => { sound.ui(s === 'title' ? 'back' : 'tap'); setScr(s); };
-  useEffect(() => () => { sound.stop(); net.current?.live.stop(); }, []);
+  useEffect(() => { const off = watchPointer(); return () => { off(); sound.stop(); net.current?.live.stop(); }; }, []);
   useEffect(() => { if (scr !== 'match' && scr !== 'results') sound.tune('title'); }, [scr === 'match' || scr === 'results']);
   // guests see what is being chosen
   useEffect(() => { const h = net.current; if (h && scr !== 'match') { h.me = { name: myName(), look: p.look, paint: p.paint }; h.lobby({ host: myName(), map: p.map, text: `${MODES[p.mode].name}${p.teams && p.mode !== 'siege' ? ' in teams' : ''} at ${mapById(p.map).name}` }); } }, [p, scr, st.name]);
@@ -258,7 +268,7 @@ function Remote({ conn }: RemoteProps) {
   const guest = useMemo(() => new Guest(conn), []), shown = useRef<Game | null>(null);
   useEffect(() => {
     guest.onChange = () => { if (guest.g !== shown.current) { shown.current = guest.g; setDone(false); if (guest.g) setRun((r) => r + 1); } tick((n) => n + 1); };
-    guest.onChange(); guest.wish(p.look, p.paint); return () => { guest.dispose(); sound.stop(); };
+    guest.onChange(); guest.wish(p.look, p.paint); const off = watchPointer(); return () => { off(); guest.dispose(); sound.stop(); };
   }, []);
   const g = guest.g;
   if (g && guest.me >= 0) {

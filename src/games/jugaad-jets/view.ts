@@ -23,6 +23,9 @@ const txt = (c: C, s: string, x: number, y: number, size: number, col: string, a
 const inked = (c: C, s: string, x: number, y: number, size: number, col: string, align: CanvasTextAlign = 'left', font = FONT, weight = 800, edge = INK) => { c.font = `${weight} ${size}px ${font}`; c.textAlign = align; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = Math.max(3, size * 0.26); c.strokeStyle = edge; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); };
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+/** how far the camera may look past the sides of an arena, so that nobody at the edge is cut off */
+const EDGE = 46;
+
 export class View {
   c: C | null; sh = new Sheet(2); ui = new Sheet(2); fx = new Fx(this.sh);
   w = 800; h = 600; dpr = 1; safe: [number, number, number, number] = [0, 0, 0, 0];
@@ -188,7 +191,7 @@ export class View {
     }
     const zmin = Math.max(this.w / def.w, this.h / (def.h + 140)), z = Math.max(zmin, this.zb / zoom); this.cam.z += (z - this.cam.z) * (1 - Math.exp(-dt * 4.5));
     const k = 1 - Math.exp(-dt * (who ? 9 : 2)); this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k;
-    const hw = this.w / 2 / this.cam.z, hh = this.h / 2 / this.cam.z, foot = s.ctl?.device === 'touch' ? 70 : 0; this.cam.x = hw * 2 >= def.w ? def.w / 2 : Math.max(hw, Math.min(def.w - hw, this.cam.x)); this.cam.y = hh * 2 >= def.h + 140 ? def.h - hh : Math.max(hh - 140, Math.min(def.h - hh + foot, this.cam.y));
+    const hw = this.w / 2 / this.cam.z, hh = this.h / 2 / this.cam.z, foot = s.ctl?.device === 'touch' ? 70 : 0; this.cam.x = hw * 2 >= def.w ? def.w / 2 : Math.max(hw - EDGE, Math.min(def.w - hw + EDGE, this.cam.x)); this.cam.y = hh * 2 >= def.h + 140 ? def.h - hh : Math.max(hh - 140, Math.min(def.h - hh + foot, this.cam.y));
   }
 
   // ------------------------------------------------------------ things
@@ -298,7 +301,7 @@ export class View {
     let ty = touch ? H * (H > W ? 0.6 : 0.68) : H - sb - 30 * u; for (const b of [...this.toasts].reverse()) { c.globalAlpha = b.t > 1.7 ? (2.1 - b.t) / 0.4 : 1; inked(c, b.s, W / 2, ty - Math.min(1, b.t * 8) * 4, Math.max(13, 18 * u), b.col, 'center'); ty -= 25 * u; } c.globalAlpha = 1;
     if (g.phase === 'ready') { const n = Math.ceil(g.phaseT - 0.1), k = 1 - ((g.phaseT - 0.1) % 1); if (n > 0 && n <= 3 && !g.lesson) { c.save(); c.translate(W / 2, H * 0.4); c.scale(1.5 - k * 0.6, 1.5 - k * 0.6); c.globalAlpha = Math.min(1, 1.6 - k * 1.3); shout(c, String(n), 110 * u, '#ffd43b'); c.restore(); } }
     if (s.note) { const z = Math.max(12.5, 16 * u); c.font = `800 ${z}px ${FONT}`; const lines = s.note.split('\n'), w = Math.min(W - 24, Math.max(...lines.map((q) => c.measureText(q).width)) + 34), h = lines.length * z * 1.4 + 16, yy = st + (H > W ? 150 : 74) * u; card(c, W / 2 - w / 2, yy, w, h, 10, CREAM, 3); lines.forEach((q, i) => txt(c, q, W / 2, yy + 8 + z * 0.75 + i * z * 1.4, z, INK, 'center')); }
-    if (s.ctl && s.ctl.device === 'mouse' && !s.paused) this.cross(c, me, s.ctl, dt, u);
+    if (s.ctl && s.ctl.device === 'mouse' && s.ctl.known && !s.paused) this.cross(c, me, s.ctl, dt, u);
   }
   private gauge(c: C, g: Game, r: Robot, x: number, y: number, R: number) {
     const hp = Math.max(0, r.hp / maxHp(r)), st = r.steam / maxSteam(g, r), A0 = Math.PI * 0.75, A = Math.PI * 1.5, free = r.boost > 0 || g.rules.steam === 0;
@@ -358,7 +361,7 @@ export class View {
   }
   private fallen(c: C, g: Game, r: Robot, u: number) {
     const W = this.w, H = this.h, k = this.koBy, by = k && k.by >= 0 && k.by !== r.id ? g.crew[k.by] : null, out = g.rules.mode === 'siege' && r.dead > 60; c.fillStyle = 'rgba(20,8,30,.34)'; c.fillRect(0, 0, W, H);
-    c.save(); c.translate(W / 2, H * 0.42); if (by) { c.save(); c.translate(0, -62 * u); c.scale(1.7 * u, 1.7 * u); face(c, by.look, by.paint, 'cross'); c.restore(); } shout(c, out ? 'Out of spares!' : by ? `${by.name} got you` : k?.how === 'train' ? 'Mind the train' : k?.how === 'beast' ? 'Scrapped!' : 'Oops!', Math.min(44 * u, W / 11), '#ff8fa3'); if (k) inked(c, by ? `with ${howName(k.how)}` : out ? 'you are back after this wave' : '', 0, 40 * u, Math.max(12, 17 * u), CREAM, 'center'); if (!out) inked(c, `Back in ${Math.max(1, Math.ceil(r.dead))}`, 0, 70 * u, Math.max(13, 21 * u), '#ffffff', 'center'); c.restore();
+    c.save(); c.translate(W / 2, H * 0.42); if (by) { c.save(); c.translate(0, -62 * u); c.scale(1.7 * u, 1.7 * u); face(c, by.look, by.paint, 'cross'); c.restore(); } shout(c, out ? 'Out of spares!' : by ? `${by.name} got you` : k?.how === 'train' ? 'Mind the train' : k?.how === 'beast' ? 'Scrapped!' : 'Oops!', Math.min(44 * u, W / 11), '#ef3f56'); if (k) inked(c, by ? `with ${howName(k.how)}` : out ? 'you are back after this wave' : '', 0, 40 * u, Math.max(12, 17 * u), CREAM, 'center'); if (!out) inked(c, `Back in ${Math.max(1, Math.ceil(r.dead))}`, 0, 70 * u, Math.max(13, 21 * u), '#ffffff', 'center'); c.restore();
   }
   private scores(c: C, g: Game, me: Robot | undefined, u: number, st: number) {
     const W = this.w, y = st + 10 * u, h = 40 * u, left = timeLeft(g), chip = (x: number, w: number, col: string, dark: boolean) => { card(c, x + 2, y + 4, w, h, 10 * u, 'rgba(20,8,30,.35)', 0); card(c, x, y, w, h, 10 * u, col, 3); void dark; };
