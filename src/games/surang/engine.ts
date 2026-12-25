@@ -57,7 +57,7 @@ export function fromText(name: string, s: string): Level {
 }
 
 export type Pose = 'stand' | 'run' | 'climb' | 'rope' | 'fall' | 'dig' | 'stuck' | 'birth' | 'dead';
-export interface Actor { x: number; y: number; face: 1 | -1; st: Pose; t: number; go: number; gold: number; dir: Dir; hole: number; wait: number; glued: number; lead: number }
+export interface Actor { x: number; y: number; face: 1 | -1; st: Pose; t: number; go: number; gold: number; dir: Dir; hole: number; wait: number; glued: number; lead: number; /** the last tile where he looked for gold */ last: number }
 export interface Hero extends Actor { bombs: number; glue: number; keys: number; cloak: number; back: number; dug: number }
 export type Dir = 0 | 1 | 2 | 3 | 4;   // none, left, right, up, down
 export interface Input { left?: boolean; right?: boolean; up?: boolean; down?: boolean; digL?: boolean; digR?: boolean; use?: boolean; glue?: boolean }
@@ -67,13 +67,13 @@ export interface Game extends Seeded {
 }
 export const DIG = 14, OPEN = 470, FILL = 60, STUCK = 165, BIRTH = 45, FUSE = 75, CLOAK = 480, GLUED = 260;
 const at = (x: number, y: number) => y * W + x, cell = (v: number) => Math.round(v / T);
-const hero = (x: number, y: number): Hero => ({ x: x * T, y: y * T, face: 1, st: 'stand', t: 0, go: 0, gold: 0, dir: 0, hole: -1, wait: 0, glued: 0, lead: 0, bombs: 0, glue: 0, keys: 0, cloak: 0, back: 0, dug: 0 });
+const hero = (x: number, y: number): Hero => ({ x: x * T, y: y * T, face: 1, st: 'stand', t: 0, go: 0, gold: 0, dir: 0, hole: -1, wait: 0, glued: 0, lead: 0, last: -1, bombs: 0, glue: 0, keys: 0, cloak: 0, back: 0, dug: 0 });
 
 export function newGame(lv: Level, seed: number, o: { lives?: number; score?: number; coop?: boolean; pace?: number } = {}): Game {
   const s = { seed } as Seeded, start = lv.heroes[0] ?? [0, H - 1], g = { ...s, lv, tiles: lv.tiles.slice(), items: lv.items.map((i) => ({ ...i })), holes: [], heroes: [hero(start[0], start[1])], guards: [], bombs: [], puddles: [], blasts: [], t: 0, open: false, done: '', score: o.score ?? 0, lives: o.lives ?? 5, coop: !!o.coop, pace: o.pace ?? 1, ev: [] } as unknown as Game;
   g.r = rng(g);
   if (o.coop) { const b = lv.heroes[1] ?? start; g.heroes.push(hero(b[0], b[1])); }
-  g.guards = lv.guards.map(([x, y]) => ({ x: x * T, y: y * T, face: 1, st: 'stand', t: 0, go: 0, gold: 0, dir: 0, hole: -1, wait: 0, glued: 0, lead: 0 }));
+  g.guards = lv.guards.map(([x, y]) => ({ x: x * T, y: y * T, face: 1, st: 'stand', t: 0, go: 0, gold: 0, dir: 0, hole: -1, wait: 0, glued: 0, lead: 0, last: -1 }));
   if (!left(g)) openExit(g);
   return g;
 }
@@ -197,14 +197,23 @@ function guardStep(g: Game, e: Actor, n: number) {
   void here;
   const mid = e.x === cx * T && e.y === cy * T;
   if (mid) {
-    const i = g.items.findIndex((q) => q.k === 'gold' && q.x === cx && q.y === cy);
-    if (i >= 0 && !e.gold && g.r.f() < 0.6) { g.items.splice(i, 1); e.gold = 1; e.wait = 0; }
-    else if (e.gold && i < 0 && ++e.wait > 9 && g.r.f() < 0.1 && floor(g, cx, cy) && !g.items.some((q) => q.x === cx && q.y === cy) && tile(g, cx, cy) === ' ' && !over) { e.gold = 0; g.items.push({ k: 'gold', x: cx, y: cy }); }
+    // once on every tile: he may take gold, and after a while he drops it again
+    if (e.last !== at(cx, cy)) {
+      e.last = at(cx, cy); const i = g.items.findIndex((q) => q.k === 'gold' && q.x === cx && q.y === cy);
+      if (i >= 0 && !e.gold && g.r.f() < 0.6) { g.items.splice(i, 1); e.gold = 1; e.wait = 0; }
+      else if (e.gold && i < 0 && ++e.wait > 9 && g.r.f() < 0.1 && floor(g, cx, cy) && !g.items.some((q) => q.x === cx && q.y === cy) && tile(g, cx, cy) === ' ' && !over) { e.gold = 0; g.items.push({ k: 'gold', x: cx, y: cy }); }
+    }
     if (!over) { const h = target(g, e); e.dir = h ? think(g, e, h) : g.r.f() < 0.5 ? 1 : 2; }
   }
-  // guards do not walk through each other, but do not wait for ever either
-  const dx = e.dir === 1 ? -1 : e.dir === 2 ? 1 : 0, dy = e.dir === 3 ? -1 : e.dir === 4 ? 1 : 0;
-  if (e.lead < 40 && g.guards.some((o, k) => k !== n && o.st !== 'birth' && (o.st !== 'stuck' || dy !== 0) && Math.abs(o.x + 0 - (e.x + dx * T * 0.8)) < T * 0.55 && Math.abs(o.y - (e.y + dy * T * 0.8)) < T * 0.55)) { e.lead++; return; }
+  // guards queue up behind each other; two that meet head-on pass after a moment
+  const dx = e.dir === 1 ? -1 : e.dir === 2 ? 1 : 0, dy = e.dir === 3 ? -1 : e.dir === 4 ? 1 : 0, near = (o: Actor, x: number, y: number) => Math.abs(o.x - x) < T * 0.55 && Math.abs(o.y - y) < T * 0.55;
+  if (g.guards.some((o, k) => {
+    if (k === n || o.st === 'birth') return false;
+    if (k < n && o.st !== 'stuck' && o.dir && e.lead < 60 && near(o, e.x, e.y)) return true;   // both in one place: the first one goes first
+    if ((o.st === 'stuck' && !dy) || !near(o, e.x + dx * T * 0.8, e.y + dy * T * 0.8)) return false;
+    if (!o.dir || o.dir === e.dir) return true;
+    return e.lead < ((o.dir + 1) >> 1 === (e.dir + 1) >> 1 ? 40 : 400);   // head-on, or crossing his way
+  })) { e.lead++; return; }
   e.lead = Math.max(0, e.lead - 0.25);
   const slow = g.pace; e.wait += 0; e.go += 0;
   if (slow < 1 && g.t % Math.round(1 / (1 - slow)) === 0) return;

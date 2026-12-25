@@ -3,6 +3,7 @@ import { BOOKS } from '../src/games/surang/levels';
 import { FILL, OPEN, W, fromText, holeAt, left, newGame, parse, step, toText, type Input } from '../src/games/surang/engine';
 import { Guide, asleep } from '../src/games/surang/guide';
 import { solve } from '../src/games/surang/solve';
+import { play } from './tools/surang-bot';
 
 const run = (g: ReturnType<typeof newGame>, n: number, i: Input = {}) => { for (let k = 0; k < n && !g.done; k++) step(g, [i]); };
 
@@ -35,4 +36,13 @@ describe('Surang', () => {
     g = newGame(parse('t', 's15:0-27 g14:5 $14:25 p14:4 e14:14 ^2:0-14'), 1); run(g, 12, { right: true }); step(g, [{ glue: true }]); run(g, 40, { left: true }); run(g, 170); expect(g.guards[0].glued).toBeGreaterThan(0);
   });
   it('two players share the lives and come back', () => { const g = newGame(BOOKS[0].levels[1], 4, { coop: true }); for (let n = 0; n < 1500 && !g.done; n++) step(g, [{}, {}]); expect(g.heroes.length).toBe(2); expect(g.lives).toBeLessThan(5); });
+  it('the first levels can be won while the watchmen are awake', () => { for (const i of [0, 1, 3, 5]) expect(play(BOOKS[0].levels[i], 101, { wide: 14, deep: 18 }), BOOKS[0].levels[i].name).toMatchObject({ end: 'won' }); }, 120000);
+  it('watchmen queue up instead of melting into one', () => {
+    const g = newGame(parse('t', 's15:0-27 s11:0-27 $10:1 p10:14 e14:2 e14:5 e14:9 e14:27'), 5); run(g, 60 * 20);
+    const x = g.guards.map((e) => e.x / 20).sort((a, b) => a - b); for (let i = 1; i < x.length; i++) expect(x[i] - x[i - 1]).toBeGreaterThan(0.7);
+  });
+  it('a watchman who stands still does not juggle with gold', () => {
+    const g = newGame(parse('t', 's15:0-27 s11:0-27 $10:1 $14:14 p10:14 e14:9'), 5); let last = g.items.length, changes = 0;
+    for (let n = 0; n < 60 * 30; n++) { step(g, [{}]); if (g.items.length !== last) { changes++; last = g.items.length; } } expect(changes).toBeLessThan(2);
+  });
 });

@@ -62,6 +62,9 @@ Gem Ruins, Zone Cutter 3D, Highway Brawl, Surang, Bhed Chaal, Kalpurza, Kismat a
 
 Levels that come with a solution carry it as data: Surang's solver finds one, Bhed Chaal, Kalpurza and
 Tilism keep a `plan`. *Show me* plays it, and the tests play it as well, so no level can be impossible.
+Whether a Surang level is also fair while the watchmen are awake is a question for a bot that looks a few
+seconds ahead, as a player does: `npx vite-node tests/tools/surang-bot.ts` plays all of them, and
+`npx vite-node tests/tools/surang-bot.ts old4,new10 5` plays two of them five times.
 
 A component game can also be played over WiFi in real time: `Component` hosts with a `LiveHost`, and the
 optional `Remote` component is what a guest sees. **Jugaad Jets** is the example, and the biggest game
