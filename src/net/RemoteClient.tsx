@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { GAMES } from '../games/registry';
-import type { TurnGame } from '../core/types';
+import type { ComponentGame, TurnGame } from '../core/types';
+import type { LiveConn } from './live';
 import { settings, useStore } from '../core/store';
 import { SceneView } from '../ui/SceneView';
 import { sfx } from '../core/audio';
@@ -23,6 +24,9 @@ export function RemoteClient() {
   const [msg, setMsg] = useState('');
   const [lobby, setLobby] = useState<LobbyMsg | null>(null);
   const [game, setGame] = useState<TurnGame | null>(null);
+  /** a real-time game draws its own view and talks over this line */
+  const [live, setLive] = useState<ComponentGame | null>(null);
+  const line = useRef<(LiveConn & { feed(d: any): void }) | null>(null);
   const [title, setTitle] = useState('');
   const [state, setState] = useState<StateMsg | null>(null);
   const [portrait, setPortrait] = useState(innerHeight > innerWidth);
@@ -55,8 +59,25 @@ export function RemoteClient() {
         const meta = GAMES.find((g) => g.id === m.game);
         if (!meta) { setMsg('This game is not available in this version of OpenPlay.'); setP('error'); return; }
         setTitle(meta.name);
+        // messages can arrive while the game is still loading: keep them
+        if (m.live && !line.current) {
+          const subs = new Set<(d: any) => void>(), early: any[] = [];
+          line.current = {
+            id: m.seat, name: name.trim(), lost: false,
+            send: (d) => client.current?.send({ t: 'live', d }),
+            on: (f) => { subs.add(f); for (const d of early.splice(0)) f(d); return () => { subs.delete(f); }; },
+            feed: (d) => { if (subs.size) subs.forEach((f) => f(d)); else if (early.length < 400) early.push(d); },
+            leave: () => leave(),
+          };
+        }
         const impl = (await meta.load()).default;
-        if (impl.kind !== 'turn') return;
+        if (impl.kind !== 'turn') {
+          if (!m.live || !impl.Remote) { setMsg('This game cannot be played over WiFi in this version of OpenPlay.'); setP('error'); return; }
+          if (line.current) line.current.lost = false;
+          setLive(impl);
+          setP('game');
+          break;
+        }
         setGame(impl);
         setP('game');
         sfx.play('chime');
@@ -71,7 +92,12 @@ export function RemoteClient() {
         }
         setState(m);
         break;
+      case 'live':
+        line.current?.feed(m.d);
+        break;
       case 'end':
+        line.current = null;
+        setLive(null);
         setMsg(m.reason || 'The game has ended.');
         setP('ended');
         break;
@@ -82,6 +108,7 @@ export function RemoteClient() {
   const retry = () => {
     if (tries.current >= 12) { setMsg('Connection to the host was lost.'); setP('error'); return; }
     tries.current++;
+    if (line.current) line.current.lost = true;
     if (phaseRef.current !== 'reconnecting') setP('reconnecting');
     setMsg(`Connection lost — reconnecting (${tries.current})…`);
     setTimeout(() => { if (phaseRef.current === 'reconnecting') connect(true); }, 2500);
@@ -128,7 +155,19 @@ export function RemoteClient() {
     return () => ro.disconnect();
   }, [phase]);
 
-  const leave = () => { client.current?.close(); setP('ended'); if (isTauri()) go('/'); };
+  const leave = () => { client.current?.close(); line.current = null; setLive(null); setMsg('You left the game.'); setP('ended'); if (isTauri()) go('/'); };
+
+  if ((phase === 'game' || phase === 'reconnecting') && live?.Remote && line.current) {
+    const V = live.Remote;
+    return (
+      <div class="screen">
+        <div class="stage">
+          {phase === 'reconnecting' && <div class="net-banner">{msg}</div>}
+          <div class="comp"><V conn={line.current} settings={st} sfx={sfx} /></div>
+        </div>
+      </div>
+    );
+  }
 
   if ((phase === 'game' || phase === 'reconnecting') && game && state) {
     let scene, err = '';

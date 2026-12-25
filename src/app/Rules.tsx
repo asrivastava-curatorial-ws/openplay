@@ -6,7 +6,7 @@ function fmt(s: string) {
   return parts.map((p, i) => (p.startsWith('**') ? <b key={i}>{p.slice(2, -2)}</b> : p));
 }
 
-/** tiny markdown subset: "## heading", "- bullet", **bold**, blank-line paragraphs */
+/** tiny markdown subset: "## heading", "- bullet" or "* bullet", **bold**, blank-line paragraphs */
 export function RulesText({ text }: { text: string }) {
   const out: any[] = [];
   let list: string[] = [];
@@ -19,7 +19,7 @@ export function RulesText({ text }: { text: string }) {
     const l = raw.trim();
     if (!l) { flush(); continue; }
     if (l.startsWith('## ')) { flush(); out.push(<h3 key={out.length}>{l.slice(3)}</h3>); continue; }
-    if (l.startsWith('- ')) { if (para.length) { out.push(<p key={out.length}>{fmt(para.join(' '))}</p>); para = []; } list.push(l.slice(2)); continue; }
+    if (l.startsWith('- ') || l.startsWith('* ')) { if (para.length) { out.push(<p key={out.length}>{fmt(para.join(' '))}</p>); para = []; } list.push(l.slice(2)); continue; }
     if (list.length) flush();
     para.push(l);
   }

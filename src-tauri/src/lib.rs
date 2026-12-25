@@ -17,6 +17,7 @@ pub fn run() {
             lan::lan_host_stop,
             lan::lan_host_info,
             lan::lan_send,
+            lan::lan_cast,
             lan::lan_kick,
             lan::lan_client_connect,
             lan::lan_client_send,

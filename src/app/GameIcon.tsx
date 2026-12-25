@@ -633,6 +633,23 @@ function motif(s: IconSpec) {
           <rect x="38" y="29.5" width="3" height="3" fill="#ffff55" /><rect x="41.5" y="28.5" width="3" height="3" fill="#ffff55" />
         </g>
       );
+    case 'jets':
+      return (
+        <>
+          <rect x="7" y="7" width="50" height="50" rx="6" fill="#e4572e" />
+          {Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2, b = a + 0.35; return <path key={i} d={`M32 34L${32 + Math.cos(a) * 44} ${34 + Math.sin(a) * 44}L${32 + Math.cos(b) * 44} ${34 + Math.sin(b) * 44}Z`} fill="#f7b538" clip-path="inset(0)" opacity=".85" />; })}
+          <path d="M0 0H64V64H0Z M13 7H51Q57 7 57 13V51Q57 57 51 57H13Q7 57 7 51V13Q7 7 13 7Z" fill="#21262d" fill-rule="evenodd" />
+          {[[17, 47, 4], [13, 52, 3], [22, 51, 3]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" stroke="#1d1128" stroke-width="1" />)}
+          <g stroke="#1d1128" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-9 33 32)">
+            <rect x="14" y="25" width="8" height="14" rx="3" fill="#8c96a5" /><path d="M14 39h8l2 5H12z" fill="#3b3148" />
+            <path d="M29 44h7v5h-9zM38 44h7l2 5h-9z" fill="#ffd166" />
+            <path d="M22 28h25v9q0 8-8 8H30q-8 0-8-8z" fill="#d7263d" /><path d="M23 27q1-9 11.500-9t11.500 9z" fill="#dfe7ee" /><rect x="21" y="25.500" width="27" height="3.500" rx="1.700" fill="#c3ced8" />
+            <path d="M32 18v-3h5v3z" fill="#ffd166" /><circle cx="37" cy="25" r="4.300" fill="#fff" /><circle cx="44" cy="25" r="4.100" fill="#fff" />
+            <path d="M31 34h20v4.500H37l-1.500 5h-3.500z" fill="#2a9d8f" /><rect x="51" y="34.700" width="5" height="3" fill="#e2a72e" />
+          </g>
+          <circle cx="37.500" cy="24" r="2" fill="#1d1128" /><circle cx="44.500" cy="23" r="2" fill="#1d1128" />
+        </>
+      );
     case 'shmup':
       return (
         <>

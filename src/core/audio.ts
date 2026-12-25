@@ -63,6 +63,9 @@ function noise(c: AudioContext, dur: number, vol: number, at = 0, hp = 1000) {
   s.start(c.currentTime + at);
 }
 
+/** the shared audio context for games that make their own sounds and music (null without audio) */
+export const audioContext = (): AudioContext | null => ac();
+
 let lastAt: Record<string, number> = {};
 
 export const sfx: Sfx = {

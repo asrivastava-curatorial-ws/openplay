@@ -16,6 +16,7 @@ use axum::{
     http::{header, HeaderValue, StatusCode, Uri},
     response::{IntoResponse, Response},
     routing::get,
+    serve::ListenerExt,
     Router,
 };
 use futures_util::{SinkExt, StreamExt};
@@ -24,7 +25,7 @@ use std::{
     collections::HashMap,
     net::{IpAddr, Ipv4Addr, SocketAddr},
     sync::{
-        atomic::{AtomicBool, AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
         Arc, Mutex,
     },
     time::Duration,
@@ -40,7 +41,24 @@ pub const HTTP_PORT: u16 = 47800;
 pub const UDP_PORT: u16 = 47801;
 const PROBE: &[u8] = b"OPENPLAY?";
 
-type Outbox = Arc<Mutex<HashMap<u64, mpsc::UnboundedSender<Option<String>>>>>;
+/// The queue of messages waiting for one player, and how many are still in it.
+struct Out {
+    tx: mpsc::UnboundedSender<Option<String>>,
+    waiting: Arc<AtomicUsize>,
+}
+
+impl Out {
+    fn push(&self, msg: String) -> bool {
+        self.waiting.fetch_add(1, Ordering::Relaxed);
+        self.tx.send(Some(msg)).is_ok()
+    }
+}
+
+type Outbox = Arc<Mutex<HashMap<u64, Out>>>;
+
+/// Real-time games send many small pictures of the match. A phone that cannot keep up skips some
+/// instead of falling further and further behind.
+const MAX_WAITING: usize = 6;
 
 #[derive(Clone, Serialize, Deserialize, Default, Debug)]
 pub struct Info {
@@ -181,14 +199,17 @@ async fn ws_upgrade(ws: WebSocketUpgrade, AxState(ctx): AxState<Ctx>) -> Respons
 async fn client_loop(socket: WebSocket, ctx: Ctx) {
     let id = ctx.next.fetch_add(1, Ordering::SeqCst);
     let (tx, mut rx) = mpsc::unbounded_channel::<Option<String>>();
-    ctx.outbox.lock().unwrap().insert(id, tx);
+    let waiting = Arc::new(AtomicUsize::new(0));
+    ctx.outbox.lock().unwrap().insert(id, Out { tx, waiting: waiting.clone() });
     let _ = ctx.app.emit("lan-host", HostEvent { kind: "join", client: id, data: None });
     let (mut sink, mut stream) = socket.split();
     let writer = tokio::spawn(async move {
         while let Some(m) = rx.recv().await {
             match m {
                 Some(text) => {
-                    if sink.send(Message::Text(text.into())).await.is_err() {
+                    let sent = sink.send(Message::Text(text.into())).await;
+                    waiting.fetch_sub(1, Ordering::Relaxed);
+                    if sent.is_err() {
                         break;
                     }
                 }
@@ -240,7 +261,10 @@ pub async fn lan_host_start(app: AppHandle, state: State<'_, Lan>, name: String,
             break;
         }
     }
-    let listener = listener.ok_or("Could not open a network port for WiFi play.")?;
+    // small messages must leave at once: no waiting to fill a packet
+    let listener = listener.ok_or("Could not open a network port for WiFi play.")?.tap_io(|s| {
+        let _ = s.set_nodelay(true);
+    });
     let info = Arc::new(Mutex::new(Info { app: "openplay".into(), version: env!("CARGO_PKG_VERSION").into(), name, game, title, players, open, port }));
     let outbox: Outbox = Arc::new(Mutex::new(HashMap::new()));
     let ctx = Ctx { app: app.clone(), outbox: outbox.clone(), next: Arc::new(AtomicU64::new(1)), info: info.clone() };
@@ -262,8 +286,8 @@ pub async fn lan_host_start(app: AppHandle, state: State<'_, Lan>, name: String,
 fn stop_host(state: &Lan) {
     if let Some(mut h) = state.host.lock().unwrap().take() {
         h.udp_stop.store(true, Ordering::Relaxed);
-        for (_, tx) in h.outbox.lock().unwrap().drain() {
-            let _ = tx.send(None);
+        for (_, out) in h.outbox.lock().unwrap().drain() {
+            let _ = out.tx.send(None);
         }
         if let Some(s) = h.shutdown.take() {
             let _ = s.send(());
@@ -291,18 +315,34 @@ pub fn lan_host_info(state: State<'_, Lan>, players: u32, open: u32, title: Opti
 #[tauri::command]
 pub fn lan_send(state: State<'_, Lan>, client: u64, msg: String) -> bool {
     if let Some(h) = state.host.lock().unwrap().as_ref() {
-        if let Some(tx) = h.outbox.lock().unwrap().get(&client) {
-            return tx.send(Some(msg)).is_ok();
+        if let Some(out) = h.outbox.lock().unwrap().get(&client) {
+            return out.push(msg);
         }
     }
     false
 }
 
+/// One message to several players. `lossy` messages are skipped for anybody who is behind.
+#[tauri::command]
+pub fn lan_cast(state: State<'_, Lan>, clients: Vec<u64>, msg: String, lossy: bool) {
+    if let Some(h) = state.host.lock().unwrap().as_ref() {
+        let outbox = h.outbox.lock().unwrap();
+        for id in clients {
+            if let Some(out) = outbox.get(&id) {
+                if lossy && out.waiting.load(Ordering::Relaxed) > MAX_WAITING {
+                    continue;
+                }
+                out.push(msg.clone());
+            }
+        }
+    }
+}
+
 #[tauri::command]
 pub fn lan_kick(state: State<'_, Lan>, client: u64) {
     if let Some(h) = state.host.lock().unwrap().as_ref() {
-        if let Some(tx) = h.outbox.lock().unwrap().remove(&client) {
-            let _ = tx.send(None);
+        if let Some(out) = h.outbox.lock().unwrap().remove(&client) {
+            let _ = out.tx.send(None);
         }
     }
 }
@@ -312,7 +352,7 @@ pub async fn lan_client_connect(app: AppHandle, state: State<'_, Lan>, url: Stri
     if let Some(old) = state.client.lock().unwrap().take() {
         let _ = old.tx.send(None);
     }
-    let (ws, _) = tokio::time::timeout(Duration::from_secs(6), tokio_tungstenite::connect_async(url.as_str()))
+    let (ws, _) = tokio::time::timeout(Duration::from_secs(6), tokio_tungstenite::connect_async_with_config(url.as_str(), None, true))
         .await
         .map_err(|_| "Timed out connecting to the host.".to_string())?
         .map_err(|e| format!("Could not connect: {e}"))?;

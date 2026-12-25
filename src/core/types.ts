@@ -2,6 +2,7 @@ import type { FunctionComponent } from 'preact';
 import type { Scene } from './scene';
 import type { Settings } from './store';
 import type { Sfx, SfxName } from './audio';
+import type { LiveConn } from '../net/live';
 
 export type Category =
   | 'cards' | 'solitaire' | 'casino' | 'board' | 'traditional'
@@ -142,6 +143,13 @@ export interface ComponentGame {
   rules: string;
   /** supports local multi-human seats (air hockey, carrom) */
   localPlayers?: boolean;
+  /** real-time WiFi play: what a guest sees. The host's side is part of Component (see net/live.ts) */
+  Remote?: FunctionComponent<RemoteProps>;
+}
+export interface RemoteProps {
+  conn: LiveConn;
+  settings: Settings;
+  sfx: Sfx;
 }
 
 export type GameImpl = TurnGame | ComponentGame;
