@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { AWAY, COST, PACE, bagSize, birth, bless, catchUp, challenge, fx, need, prank, revive, sane, tick, today, useWonder, whisper, wonder, type Life } from '../src/games/kismat/engine';
+import { LINES, THINGS, MONSTERS, BOSSES } from '../src/games/kismat/text';
+
+const T0 = Date.UTC(2026, 11, 25, 6), born = (seed: number, name = 'Test') => birth(name, 0, T0, seed), live = (s: Life, n: number) => { for (let i = 0; i < n; i++) tick(s, s.last + PACE); fx.length = 0; return s; };
+const until = (s: Life, ok: (s: Life) => boolean, max = 6000) => { for (let i = 0; i < max && !ok(s); i++) tick(s, s.last + PACE); expect(ok(s)).toBe(true); return s; };
+
+describe('Kismat', () => {
+  it('a long life stays healthy: nothing gets stuck, breaks or overflows', () => {
+    for (const seed of [1, 2, 3, 4, 5]) { const s = born(seed), seen = new Set<string>(); let same = 0, was = ''; for (let i = 0; i < 9000; i++) {
+      tick(s, s.last + PACE); seen.add(s.doing); same = s.doing === was ? same + 1 : 0; was = s.doing; if (same > 400) throw new Error(`stuck: ${s.doing}`);
+      if (!(s.hp >= 0 && s.hp <= s.max && s.energy >= 0 && s.energy <= 100 && s.coins >= 0 && s.kos >= 0 && s.kos <= 125 && s.xp < need(s.lv))) throw new Error(JSON.stringify({ ...s, log: 0, used: 0 }));
+      if (s.bag.length > bagSize(s) + 4 || s.log.length > 260) throw new Error('too full'); if (s.foe && !['fight', 'duel'].includes(s.doing)) throw new Error('foe left over: ' + s.doing); }
+      fx.length = 0; expect([...seen].sort()).toEqual(['dead', 'duel', 'fight', 'rest', 'road', 'town']); expect(s.lv).toBeGreaterThan(20); expect(s.lv).toBeLessThan(45); expect(s.count.quests).toBeGreaterThan(30); expect(s.gear.weapon.n).toBeGreaterThan(10); expect(s.pet).not.toBeNull(); }
+  });
+  it('the diary has no gaps and no leftovers', () => { const s = born(9, 'Bholu'), all: string[] = []; for (let i = 0; i < 5000; i++) { const n = s.log.length, l = s.log.at(-1); tick(s, s.last + PACE); if (i % 40 === 0) whisper(s, 'hello there'); if (s.log.at(-1) !== l || s.log.length !== n) all.push(s.log.at(-1)!.s); } for (const l of all) { expect(l).not.toMatch(/%|undefined|null|NaN|the the /); expect(l[0]).toBe(l[0].toUpperCase()); } expect(new Set(all).size).toBeGreaterThan(900); });
+  it('texts only use blanks that are filled in', () => { for (const [k, v] of Object.entries(LINES)) for (const l of Array.isArray(v) ? v : Object.values(v)) for (const m of (l as string).match(/%./g) ?? []) expect('nwtpqkmrisv', `${k}: ${l}`).toContain(m[1]); expect(new Set(THINGS).size).toBe(THINGS.length); for (const m of [...MONSTERS, ...BOSSES]) expect(m.split('|').length).toBe(3); });
+  it('Fate can heal, tease, whisper and bring back, and pays for it', () => {
+    const s = live(born(4), 50); s.doing = 'road'; s.foe = null; s.hp = 20; s.energy = 100; expect(bless(s)).toBe(true); expect(s.hp).toBeGreaterThan(40); expect(s.energy).toBe(100 - COST.bless); s.energy = 10; expect(bless(s)).toBe(false); expect(prank(s)).toBe(false); expect(s.energy).toBe(10);
+    s.energy = 100; const m = s.mood; prank(s); expect(s.mood).toBeLessThan(m); expect(whisper(s, '   ')).toBe(false); s.hp = 0; until(s, (q) => q.doing === 'fight'); s.hp = 0; tick(s, s.last + PACE); expect(s.doing).toBe('dead'); expect(whisper(s, 'hello')).toBe(false); expect(revive(s)).toBe(true); expect(s.hp).toBeGreaterThan(30); expect(revive(s)).toBe(false);
+  });
+  it('some whispers work', () => {
+    const tries = (w: string, set: (s: Life) => void, ok: (s: Life, was: Life) => boolean) => { let n = 0; for (let i = 0; i < 60; i++) { const s = live(born(100 + i), 260); s.trust = 90; s.energy = 100; s.foe = null; s.doing = 'road'; s.goal = -1; s.hp = Math.min(s.hp || 30, 30); s.quest ??= { s: 'x', p: 5, epic: false }; s.quest.p = 5; set(s); const was = structuredClone(s); whisper(s, w); if (ok(s, was)) n++; } return n; };
+    expect(tries('jaldi karo', () => 0, (s) => s.quest!.p > 5)).toBeGreaterThan(40); expect(tries('Go home!', () => 0, (s) => s.goal >= 0)).toBeGreaterThan(40); expect(tries('please rest', () => 0, (s, w) => s.hp > w.hp)).toBeGreaterThan(40); expect(tries('khodo', () => 0, (s, w) => s.coins > w.coins || s.bag.length > w.bag.length)).toBeGreaterThan(25); expect(tries('forget it', () => 0, (s) => !s.quest)).toBeGreaterThan(40);
+    expect(tries('bhago', (s) => { s.lv = 3; until(s, (q) => q.doing === 'fight'); s.hp = 60; s.energy = 100; }, (s) => s.doing === 'road')).toBeGreaterThan(40); expect(tries('a nice day', () => 0, (s, w) => s.goal >= 0 || s.coins !== w.coins)).toBe(0);
+  });
+  it('every special thing does something', () => { for (const [thing, e] of wonder) { const s = live(born(33), 400); s.doing = 'road'; s.foe = null; s.goal = -1; s.hp = 20; s.quest = { s: 'x', p: 5, epic: false }; s.bricks = 0; s.bag = [thing]; s.energy = 100; const was = structuredClone(s); expect(useWonder(s, 0), thing).toBe(true); expect(s.bag).toHaveLength(0); expect(s.energy).toBe(100 - COST.wonder); const doing: string = s.doing, c: Record<string, boolean> = { heal: s.hp === s.max, feast: s.strong === 1, brick: s.bricks === 1, town: doing === 'town', xp: s.xp !== was.xp, coins: s.coins > was.coins, boss: !!s.foe?.boss, quest: s.quest?.p === 50, pet: !!s.pet && (!was.pet || s.pet.lv > was.pet.lv), bang: true }; expect(c[e], thing).toBe(true); } });
+  it('life goes on while the game is closed, but not for ever', () => {
+    const s = born(12), now = T0 + 5 * 3600e3, r = catchUp(s, now); expect(r.n).toBe(1500); expect(s.last).toBe(now); expect(s.log.every((l) => l.t <= now)).toBe(true); expect(r.kills).toBeGreaterThan(20); expect(catchUp(s, now).n).toBe(0); expect(catchUp(s, now + 90 * 86400e3).n).toBe(AWAY); expect(catchUp(s, now).n).toBe(0);
+    const back = sane(JSON.parse(JSON.stringify(s)))!; expect(live(back, 200).log.at(-1)).toEqual(live(s, 200).log.at(-1)); for (const bad of [null, {}, { v: 1 }, { ...s, hp: 'x' }, { ...s, v: 2 }]) expect(sane(bad)).toBeNull();
+  });
+  it('duels are won and lost but never deadly', () => { let won = 0, lost = 0; for (let i = 0; i < 60; i++) { const s = live(born(500 + i), 500); s.foe = null; s.doing = 'road'; s.energy = 100; const d = s.count.deaths ?? 0, w = s.count.duels ?? 0; expect(challenge(s)).toBe(true); expect(challenge(s)).toBe(false); until(s, (q) => q.doing !== 'duel', 400); expect(s.count.deaths ?? 0).toBe(d); if ((s.count.duels ?? 0) > w) won++; else lost++; } expect(won).toBeGreaterThan(12); expect(lost).toBeGreaterThan(6); });
+  it('the paper is the same all day', () => { expect(today(20000)).toEqual(today(20000)); expect(new Set(Array.from({ length: 40 }, (_, i) => today(20000 + i).wanted)).size).toBeGreaterThan(15); for (let i = 0; i < 200; i++) { const p = today(i); expect(p.news[0]).not.toBe(p.news[1]); } });
+});
