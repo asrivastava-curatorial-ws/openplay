@@ -1,4 +1,5 @@
 //! OpenPlay native shell: window + the WiFi (LAN) hub used for multiplayer games.
+mod addr;
 mod lan;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

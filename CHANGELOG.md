@@ -26,6 +26,11 @@ All are written from scratch, with their own characters, levels, pictures and so
 
 Surang, Bhed Chaal, Kalpurza and Tilism can all show you a solution.
 
+### Better
+
+- WiFi games can be hosted in networks that use public addresses inside, as some offices do, and on two
+  computers joined by one cable.
+
 ### Also new since 1.0.0
 
 Version 1.1.0 is part of this one: Jugaad Jets, the flying arena battle for up to eight players over WiFi;

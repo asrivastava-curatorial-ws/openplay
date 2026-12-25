@@ -116,29 +116,13 @@ struct Ctx {
     info: Arc<Mutex<Info>>,
 }
 
-/// Private IPv4 addresses of this device, most likely WiFi/LAN first.
+/// IPv4 addresses of this device, most likely WiFi/LAN first.
 fn local_ipv4() -> Vec<Ipv4Addr> {
-    let mut v: Vec<(u8, Ipv4Addr)> = Vec::new();
-    if let Ok(ifs) = if_addrs::get_if_addrs() {
-        for i in ifs {
-            if i.is_loopback() {
-                continue;
-            }
-            if let IpAddr::V4(ip) = i.ip() {
-                if !ip.is_private() {
-                    continue;
-                }
-                let name = i.name.to_lowercase();
-                let o = ip.octets();
-                // prefer real WiFi/Ethernet over virtual bridges (docker, vbox, wsl)
-                let virt = name.contains("docker") || name.contains("br-") || name.contains("veth") || name.contains("vbox") || name.contains("vmnet") || name.contains("virbr") || name.contains("wsl") || name.contains("vethernet");
-                let rank = if virt { 3 } else if o[0] == 192 && o[1] == 168 { 0 } else if o[0] == 10 { 1 } else { 2 };
-                v.push((rank, ip));
-            }
-        }
-    }
-    v.sort_by_key(|x| x.0);
-    v.into_iter().map(|x| x.1).collect()
+    let all = if_addrs::get_if_addrs().unwrap_or_default().into_iter().filter_map(|i| match i.ip() {
+        IpAddr::V4(ip) => Some((i.name.clone(), ip)),
+        _ => None,
+    });
+    crate::addr::sorted(all.collect())
 }
 
 #[tauri::command]
@@ -427,7 +411,8 @@ async fn http_probe(ip: Ipv4Addr, port: u16) -> Option<Info> {
 #[tauri::command]
 pub async fn lan_discover(ms: Option<u64>) -> Vec<Found> {
     let wait = Duration::from_millis(ms.unwrap_or(1800).clamp(300, 6000));
-    let mine = local_ipv4();
+    // only home and office ranges are searched address by address; elsewhere the broadcast has to do
+    let mine: Vec<Ipv4Addr> = local_ipv4().into_iter().filter(|i| i.is_private()).collect();
     let results: Arc<Mutex<HashMap<String, Info>>> = Arc::new(Mutex::new(HashMap::new()));
 
     let udp_res = results.clone();
