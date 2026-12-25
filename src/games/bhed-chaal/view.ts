@@ -23,8 +23,10 @@ export class View {
   private side: { r: Img[]; l: Img[] }[] = []; private front: Img[] = [];
   constructor() { for (const b of [BODY, BARE]) { const r = LEGS.map((l) => pic(b + '\n' + l)); this.side.push({ r: r.map((p) => stamp(p, PAL, 1, '#2a1f28')), l: r.map((p) => stamp(flip(p), PAL, 1, '#2a1f28')) }); } this.front = [FRONT, FBARE].map((p) => stamp(pic(p), PAL, 1, '#2a1f28')); }
   open(g: Game) { this.g = g; this.land = document.createElement('canvas'); this.land.width = g.w; this.land.height = g.h; this.back = null; this.paint(0, 0, g.w - 1, g.h - 1); this.bits = []; this.words = []; }
-  size(w: number, h: number) { this.w = w; this.h = h; this.back = null; const g = this.g; if (!g) return; const fit = h / g.h, wide = w / g.w; this.k = Math.max(fit, Math.min(wide, fit * 1.4)); this.look(this.cam.x, this.cam.y); }
-  look(x: number, y: number) { const g = this.g; if (!g) return; const vw = this.w / this.k, vh = this.h / this.k; this.cam.x = vw >= g.w ? (g.w - vw) / 2 : Math.max(0, Math.min(g.w - vw, x)); this.cam.y = vh >= g.h ? g.h - vh : Math.max(0, Math.min(g.h - vh, y)); }
+  /** extra sky where a crate hangs high, so that its balloons are not cut off */
+  private sky() { return Math.max(0, 74 - Math.min(...this.g!.lv.in.map((q) => q[1]))); }
+  size(w: number, h: number) { this.w = w; this.h = h; this.back = null; const g = this.g; if (!g) return; const fit = h / (g.h + this.sky()), wide = w / g.w; this.k = Math.max(fit, Math.min(wide, fit * 1.4)); this.look(this.cam.x, this.cam.y); }
+  look(x: number, y: number) { const g = this.g; if (!g) return; const vw = this.w / this.k, vh = this.h / this.k; this.cam.x = vw >= g.w ? (g.w - vw) / 2 : Math.max(0, Math.min(g.w - vw, x)); this.cam.y = vh >= g.h + this.sky() ? g.h - vh : Math.max(-this.sky(), Math.min(g.h - vh, y)); }
   /** paints a part of the land: earth with stones and roots in it, a green edge on top, darker below */
   private paint(x0: number, y0: number, x1: number, y1: number) {
     const g = this.g, c = this.land?.getContext('2d'); if (!g || !c) return; x0 = Math.max(0, x0 - 6); y0 = Math.max(0, y0 - 3); x1 = Math.min(g.w - 1, x1 + 6); y1 = Math.min(g.h - 1, y1 + 9); if (x1 < x0 || y1 < y0) return; const W = x1 - x0 + 1, H = y1 - y0 + 1, im = c.createImageData(W, H), d = im.data, th = THEMES[g.lv.theme], E = th.earth.map(rgb), G = th.grass.map(rgb), S = th.stone.map(rgb), B = th.brick.map(rgb), at = (x: number, y: number) => (x < 0 || x >= g.w || y >= g.h ? 1 : y < 0 ? 0 : g.m[y * g.w + x]);
