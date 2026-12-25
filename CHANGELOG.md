@@ -28,6 +28,8 @@ steam jets and knock each other to pieces, for one to eight players:
 
 - WiFi games: small messages are sent at once, and a phone that falls behind catches up.
 - "How to play" pages show their lists properly.
+- Tambola, marking by hand: a prize claimed a moment too early can be claimed again as soon as the missing
+  number is marked.
 
 ## 1.0.0 — 1 December 2026
 

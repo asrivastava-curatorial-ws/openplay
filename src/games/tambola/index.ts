@@ -101,7 +101,8 @@ Tap a prize button to claim it. The player with the most points wins.`,
     },
     apply: (s0, a, seat) => {
       const s: S = { ...s0, marks: s0.marks.map((m) => m.slice()), ready: s0.ready.slice(), prizes: s0.prizes.slice(), points: s0.points.slice(), tried: s0.tried.slice() };
-      if (a.k === 'mark') { s.marks[seat][a.i] = true; return s; }
+      // a claim that came too early may be right once the number is marked, so it can be tried again
+      if (a.k === 'mark') { s.marks[seat][a.i] = true; s.tried = s.tried.filter((x) => x.split(':')[0] !== String(seat)); return s; }
       if (a.k === 'next') { s.ready[seat] = true; return s; }
       if (qualifies(s, seat, a.prize)) { s.prizes[a.prize] = [seat]; s.points[seat] += PRIZE_PTS[a.prize]; s.msg = `${PRIZES[a.prize]} claimed!`; }
       else { s.tried.push(seat + ':' + a.prize); s.msg = 'That claim is not complete yet'; }
@@ -119,7 +120,7 @@ Tap a prize button to claim it. The player with the most points wins.`,
     status: (s) => { const n = s.called[s.called.length - 1]; return isOver(s) ? '' : `Number ${n}${s.msg ? ' · ' + s.msg : ''}`; },
     bot: (s, seat) => {
       if (!s.auto) { const i = s.tickets[seat].findIndex((n, k) => n && !s.marks[seat][k] && s.called.includes(n)); if (i >= 0) return { k: 'mark', i, path: ['t' + i] }; }
-      for (let k = 0; k < 6; k++) if (!s.prizes[k] && qualifies(s, seat, k)) return { k: 'claim', prize: k, path: ['@p' + k], label: PRIZES[k] };
+      for (let k = 0; k < 6; k++) if (!s.prizes[k] && !s.tried.includes(seat + ':' + k) && qualifies(s, seat, k)) return { k: 'claim', prize: k, path: ['@p' + k], label: PRIZES[k] };
       return { k: 'next', path: ['@next'], label: 'Next number' };
     },
   },
