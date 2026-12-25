@@ -66,9 +66,11 @@ const CRY = ['Arre!', 'Oye!', 'Hai!', 'Uff!', 'Baap re!', 'Bas!'], BIG = ['DHOOM
 export class Stage {
   private back: HTMLCanvasElement | null = null; private backKey = ''; private earth: HTMLCanvasElement | null = null; private earthOf: number[] | null = null; private earthK = 1;
   bits: Bit[] = []; t = 0; shake = 0; cam = { x: W / 2, y: H / 2, z: 1 }; k = 1; private seen = 0; f: Flight | null = null; ft = 0; private fired = { hits: 0, bangs: 0, moves: 0 }; private angs: number[] = []; private xs: number[] = []; private roll: number[] = []; private flash = 0; private fallen: number[] = []; private recoil: { i: number; t: number } = { i: -1, t: 0 };
-  private sky(land: LandK, k: number) {
-    const key = land + k.toFixed(2); if (key === this.backKey) return; this.backKey = key; const e = newCanvas(W * k, H * k), c = e.getContext('2d'); if (!c) return; c.scale(k, k);
-    for (const l of themeOf(land).layers) { c.save(); l.draw(c, W, H); c.restore(); } c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(0, 0, W, H); this.back = e;
+  private tall = H;
+  /** the picture behind the land; `tall` is as high as the window needs */
+  private sky(land: LandK, k: number, tall: number) {
+    const key = `${land} ${k.toFixed(2)} ${tall}`; if (key === this.backKey) return; this.backKey = key; this.tall = tall; const e = newCanvas(W * k, tall * k), c = e.getContext('2d'); if (!c) return; c.scale(k, k);
+    for (const l of themeOf(land).layers) { c.save(); l.draw(c, W, tall); c.restore(); } c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(0, 0, W, tall); this.back = e;
   }
   private soil(g: number[], land: LandK, k: number) {
     if (this.earthOf === g && this.earth && this.earthK === k) return; this.earthOf = g; this.earthK = k; if (!this.earth || this.earth.width !== Math.ceil(W * k)) this.earth = newCanvas(W * k, H * k); const c = this.earth.getContext('2d'); if (!c) return;
@@ -108,7 +110,8 @@ export class Stage {
     for (const q of f.grounds) if (q.t <= this.ft) { if (last) g = last.g; last = q; } if (!last) return g; const m = Math.min(1, (this.ft - last.t) / 0.28); if (m >= 1) return last.g; const e = m * m, a = g, b = last.g; return a.map((v, i) => v + (b[i] - v) * e);
   }
   view(cw: number, ch: number, css: number, focus: [number, number] | null, dt: number) {
-    const fit = Math.max(Math.min(cw / W, ch / H), 0.0001), cover = Math.max(cw / W, Math.min(ch / H, (cw / W) * 1.15)), near = css < 760 && focus ? 1.75 : 1, z = Math.max(fit, cover === 0 ? fit : Math.min(cover, fit * 1.12)) * near, k = 1 - Math.exp(-dt * 4);
+    // a wide window may hide a little sky, but both ends of the land stay in sight
+    const fit = Math.max(Math.min(cw / W, ch / H), 0.0001), near = css < 760 && focus ? 1.75 : 1, z = Math.max(fit, Math.min(cw / W, fit * 1.12)) * near, k = 1 - Math.exp(-dt * 4);
     this.cam.z += (z - this.cam.z) * (this.cam.z === 1 ? 1 : k); const hw = cw / 2 / this.cam.z, hh = ch / 2 / this.cam.z, tx = focus && near > 1 ? focus[0] : W / 2, ty = focus && near > 1 ? focus[1] : hh; this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k; this.cam.x = hw * 2 >= W ? W / 2 : Math.max(hw, Math.min(W - hw, this.cam.x)); this.cam.y = Math.max(hh, Math.min(Math.max(hh, H + 260 - hh), this.cam.y));
   }
   toWorld(x: number, y: number, cw: number, ch: number): [number, number] { return [(x - cw / 2) / this.cam.z + this.cam.x, this.cam.y - (y - ch / 2) / this.cam.z]; }
@@ -118,12 +121,16 @@ export class Stage {
     const g = this.ground(s), at = (i: number) => { let x = guns0[i].x; if (f) for (const m of f.moves) if (m.seat === i && m.t <= this.ft) x = m.x; return x; };
     if (head) { const i = Math.min(head.pts.length / 2 - 1, Math.floor((this.ft - head.t0) * 30)); focus = [head.pts[i * 2], head.pts[i * 2 + 1]]; } else if (f && f.bangs.length && this.ft > 0.4) { const b = f.bangs[f.bangs.length - 1]; focus = [b.x, b.y + 40]; } else if (s.phase === 'aim') { const u = s.guns[s.turn]; focus = [u.x, top(s.ground, u.x) + 90]; }
     this.view(cw, ch, css, focus, dt); const k = this.cam.z, sx = Math.sin(this.t * 61) * this.shake * 7, sy = Math.cos(this.t * 53) * this.shake * 7, X = cw / 2 - this.cam.x * k + sx * k, Y = ch / 2 + this.cam.y * k + sy * k; this.k = k;
-    const q = Math.min(1.6, Math.max(0.6, Math.ceil(k * 4) / 4)); this.sky(s.land, Math.min(1, q)); this.soil(g, s.land, q);
+    const q = Math.min(1.6, Math.max(0.6, Math.ceil(k * 4) / 4)); this.sky(s.land, Math.min(1, q), Math.max(H, Math.ceil((ch * W) / Math.max(cw, W * k) / 40) * 40)); this.soil(g, s.land, q);
     c.setTransform(1, 0, 0, 1, 0, 0); const T = themeOf(s.land) as any; c.fillStyle = (T.sky && T.sky[0]) || '#2b2333'; c.fillRect(0, 0, cw, ch);
-    if (this.back) { const bw = Math.max(cw, W * k), bh = (bw / W) * H, by = Math.max(-(bh - ch) * 0.3, Y - bh); if (by > 0) { c.drawImage(this.back, 0, 0, this.back.width, 6, (cw - bw) / 2, 0, bw, by + 1); } c.drawImage(this.back, (cw - bw) / 2, by, bw, bh); }
+    if (this.back) { const bw = Math.max(cw, W * k), bh = (bw / W) * this.tall, by = Math.max(-(bh - ch) * 0.3, Y - bh); if (by > 0) { c.drawImage(this.back, 0, 0, this.back.width, 6, (cw - bw) / 2, 0, bw, by + 1); } c.drawImage(this.back, (cw - bw) / 2, by, bw, bh); }
     // world: y goes up, so everything is drawn at -y
     c.setTransform(k, 0, 0, k, X, Y);
-    if (this.earth) c.drawImage(this.earth, 0, -H, W, H); c.fillStyle = EARTH[s.land][1]; c.fillRect(-600, -2, W + 1200, 700); c.fillRect(-600, -g[0], 600, 900); c.fillRect(W, -g[N - 1], 600, 900);
+    c.fillStyle = EARTH[s.land][1]; c.fillRect(-600, -2, W + 1200, 700);
+    // the land goes on to both sides, as high as it is at its ends
+    const [m, d, e] = EARTH[s.land], deep = c.createLinearGradient(0, -H * 0.65, 0, 0); deep.addColorStop(0, m); deep.addColorStop(1, d);
+    for (const [x, y] of [[-600, g[0]], [W - 1, g[N - 1]]]) { for (const [fill, top, high] of [[deep, 0, y], [shade(e, -0.14), 0, 13], [e, 0, 8.5], [INK, -1.7, 3.4]] as [string | CanvasGradient, number, number][]) { c.fillStyle = fill; c.fillRect(x, top - y, 601, high); } }
+    if (this.earth) c.drawImage(this.earth, 0, -H, W, H);
     if (s.walls === 'bounce') for (const x of [0, W]) { c.fillStyle = '#ffffff44'; c.fillRect(x - 3, -H * 2, 6, H * 2); }
     // hp as it is right now
     const hp = guns0.map((u) => u.hp), sh = guns0.map((u) => u.shield); if (f) { for (const h of f.hits) if (h.t <= this.ft) hp[h.seat] -= h.dmg; if (this.ft > 0.1 && s.shot!.w === 'chai') hp[s.shot!.seat] = f.guns[s.shot!.seat].hp; f.guns.forEach((u, i) => { if (u.shield !== guns0[i].shield && f.hits.some((h) => h.seat === i && h.t <= this.ft)) sh[i] = u.shield; }); if (s.shot!.w === 'dhaal' && this.ft > 0.1) sh[s.shot!.seat] = 45; }
