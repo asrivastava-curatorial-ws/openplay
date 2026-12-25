@@ -17,6 +17,9 @@ web browser — a phone does not need anything installed.
 WiFi* while setting up a match. Up to seven others can join, before the match or in the middle of it; the
 computer plays the robots nobody has taken.
 
+**Topchi** is played turn by turn from the usual lobby, but everybody sees every shot fly and every hole it
+makes on their own screen.
+
 During the game a strip under the title bar shows each WiFi player with a green dot while they
 are connected and a blinking red one if they drop out. Their seat is kept while they reconnect.
 

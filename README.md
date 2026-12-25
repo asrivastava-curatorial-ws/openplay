@@ -1,6 +1,6 @@
 # OpenPlay
 
-A free, offline, open-source collection of **144 games** — card, board, casino, puzzle, word,
+A free, offline, open-source collection of **151 games** — card, board, casino, puzzle, word,
 traditional Indian and arcade games — for **Linux, Windows, macOS, Android, iPhone and the web**.
 
 - Play against the computer (three strengths), pass-and-play on one device, or connect players
@@ -15,15 +15,19 @@ traditional Indian and arcade games — for **Linux, Windows, macOS, Android, iP
 - **Cards:** Hearts, Spades, Bridge, Euchre, Rummy, Gin Rummy, Canasta, Cribbage, Crazy Eights …
 - **Casino:** Blackjack, Texas Hold'em, Omaha, Seven-Card Stud, Teen Patti, Baccarat, Video Poker, Pai Gow
 - **Board and strategy:** Chess (with a 3D board), Go, Shogi, Xiangqi, Checkers, Reversi,
-  Backgammon, Mahjong, Dominoes, Hex, Business Bharat, and Senapati, a 3D village to build and defend …
+  Backgammon, Mahjong, Dominoes, Hex, Business Bharat, Senapati, a 3D village to build and defend, and
+  Kismat, a hero who plays himself and writes a diary while you play Fate …
 - **Traditional Indian games:** Pachisi, Ashta Chamma, Bagh-Chal, Pallanguzhi, Tambola,
   Snakes and Ladders, Carrom …
 - **Puzzles:** Sudoku, Killer Sudoku, Kakuro, Nonogram, Mines, 2048, Magic Cube, Jigsaw, Godown,
-  Traffic Jam, Pipe Link, Dot Link, Gulal, Jodi …
+  Traffic Jam, Pipe Link, Dot Link, Gulal, Jodi, Kalpurza (build silly machines), Bhed Chaal (lead a
+  herd of sheep home) …
 - **Words:** Crossword, Hindi Crossword (शब्द पहेली), Word Guess, Word Tiles, Word Grid, Word Search,
   Cryptogram, Hangman
-- **Arcade:** Jugaad Jets (scrap robots on steam jets: a flying arena battle for up to eight, also over
-  WiFi), Operation Bichhu (a 3D light-gun rail shooter), Highway Brawl, Mutant City, Swarm Strike,
+- **Arcade:** Tilism (leap, climb and fence your way out of an enchanted fort), Surang (dig, run and grab
+  the gold, with a level maker), Jugaad Jets (scrap robots on steam jets: a flying arena battle for up to
+  eight, also over WiFi), Topchi (artillery duels for two to eight, also over WiFi), Ulka (break rocks in
+  space), Operation Bichhu (a 3D light-gun rail shooter), Highway Brawl, Mutant City, Swarm Strike,
   Zone Cutter 3D, Snake Arena 3D, Gem Ruins, Brick Blitz, Bazaar Dash, Pinball: Nebula Patrol,
   Sun Temple, Gulel, Qila Defence, Bhoot Chase, Turbo Tracks, Mithai Match, Blockfall, Bubble Burst,
   Air Hockey
@@ -40,20 +44,20 @@ Get the latest version from the
 
 | System | File |
 |---|---|
-| Android 7 and newer | `OpenPlay_1.1.0_android.apk` (or the smaller `…_android_arm64.apk` for phones from about 2017 on) |
-| iPhone and iPad | the web app, see below; or `OpenPlay_1.1.0_ios_unsigned.ipa` with AltStore, SideStore or Sideloadly |
-| Windows 10 and 11 | `OpenPlay_1.1.0_x64-setup.exe`, or `…_x64_portable.zip` without installing |
-| Mac, Apple and Intel | `OpenPlay_1.1.0_universal.dmg` — the first time, allow it in *System Settings → Privacy & Security* |
-| Debian, Ubuntu, Mint | `OpenPlay_1.1.0_amd64.deb` — `sudo apt install ./OpenPlay_1.1.0_amd64.deb` |
-| Fedora, openSUSE | `OpenPlay-1.1.0-1.x86_64.rpm` |
-| Any Linux | `OpenPlay_1.1.0_amd64.AppImage` — `chmod +x` it and run |
+| Android 7 and newer | `OpenPlay_1.2.0_android.apk` (or the smaller `…_android_arm64.apk` for phones from about 2017 on) |
+| iPhone and iPad | the web app, see below; or `OpenPlay_1.2.0_ios_unsigned.ipa` with AltStore, SideStore or Sideloadly |
+| Windows 10 and 11 | `OpenPlay_1.2.0_x64-setup.exe`, or `…_x64_portable.zip` without installing |
+| Mac, Apple and Intel | `OpenPlay_1.2.0_universal.dmg` — the first time, allow it in *System Settings → Privacy & Security* |
+| Debian, Ubuntu, Mint | `OpenPlay_1.2.0_amd64.deb` — `sudo apt install ./OpenPlay_1.2.0_amd64.deb` |
+| Fedora, openSUSE | `OpenPlay-1.2.0-1.x86_64.rpm` |
+| Any Linux | `OpenPlay_1.2.0_amd64.AppImage` — `chmod +x` it and run |
 | Raspberry Pi and other 64-bit ARM Linux | the same three with `arm64` or `aarch64` in the name |
 
 For example, on Debian or Ubuntu:
 
 ```
-wget https://github.com/asrivastava-curatorial-ws/openplay/releases/download/v1.1.0/OpenPlay_1.1.0_amd64.deb
-sudo apt install ./OpenPlay_1.1.0_amd64.deb
+wget https://github.com/asrivastava-curatorial-ws/openplay/releases/download/v1.2.0/OpenPlay_1.2.0_amd64.deb
+sudo apt install ./OpenPlay_1.2.0_amd64.deb
 ```
 
 The Debian package is called `open-play` (`sudo apt remove open-play` uninstalls it).

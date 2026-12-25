@@ -47,14 +47,21 @@ tests/                     Vitest tests, plus tests/e2e for the screenshot tour
 `scene(view, ctx)` turns a view into a list of shapes (cards, pieces, squares, text) that
 `SceneView` draws and animates. Because rules and drawing are separate, the same game works for
 pass-and-play, against the computer and over WiFi, and is easy to test. A turn game can also
-offer a `custom` view — chess uses this for its 3D board.
+offer a `custom` view — chess uses this for its 3D board. With `custom.remote` WiFi guests get that view,
+too; Topchi does this. Actions that cannot be listed, such as an angle and a force, are checked by
+`valid(state, action, seat)`, and `steady` says that `pause` is the length of an animation and must not be
+shortened.
 
 **Component games** (`ComponentGame`) — the arcade games and a few puzzles — are Preact
 components that own their screen and loop. They get `GameProps` (options, seed, settings, sound,
-`onEnd`) and call `onEnd` when a game finishes so the shell can record it and offer *Play again*.
+`onEnd`) and call `onEnd` when a game finishes so the shell can record it and offer *Play again*. A game
+with a result screen of its own passes `quiet: true`.
 The bigger ones keep their rules in a plain `engine.ts` (no DOM) with a separate `view.ts`
 renderer, so the rules can be tested headless: Pinball, Brick Blitz, Snake Arena 3D, Mithai Match,
-Gem Ruins, Zone Cutter 3D and Highway Brawl all work this way.
+Gem Ruins, Zone Cutter 3D, Highway Brawl, Surang, Bhed Chaal, Kalpurza, Kismat and Tilism all work this way.
+
+Levels that come with a solution carry it as data: Surang's solver finds one, Bhed Chaal, Kalpurza and
+Tilism keep a `plan`. *Show me* plays it, and the tests play it as well, so no level can be impossible.
 
 A component game can also be played over WiFi in real time: `Component` hosts with a `LiveHost`, and the
 optional `Remote` component is what a guest sees. **Jugaad Jets** is the example, and the biggest game
@@ -75,7 +82,8 @@ of this kind:
 All art is drawn in code — SVG for scenes and icons, canvas 2D for most arcade games, three.js for
 the 3D ones (Snake Arena 3D, Zone Cutter 3D, Bazaar Dash, the 3D chess board). Textures such as
 wood, grass and sky are painted onto canvases at start-up. Sounds are synthesised on the fly. The
-only bundled binaries are fonts and the open-source chess engines.
+only bundled binaries are fonts and the open-source chess engines. Two small kits help: `kits/pixels.ts` turns
+pictures written as text into sprites, `kits/chip.ts` plays short sounds and tunes written as notes.
 
 ## Computer players
 

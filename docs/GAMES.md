@@ -107,6 +107,7 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Kingdom Tiles | kingdom-tiles | 2–5 | inspired by Carcassonne · AI · WiFi | ✅ |
 | Codebreaker | codebreaker | 1–2 | inspired by Mastermind · WiFi | ✅ |
 | Senapati | senapati | 1 | 3D village building and raiding (inspired by Clash of Clans) · 25 bandit camps, rival villages, bandit raids on you | ✅ |
+| Kismat | kismat | 1 | zero-player adventure (inspired by Godville) · the hero travels, fights, shops and writes a diary alone, also while the game is closed · you are Fate: kindness, tricks, whispers · pets, medals, a daily paper | ✅ |
 
 ## Dice and party
 | Game | id | Players | Notes | Status |
@@ -140,6 +141,8 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Dot Link | dot-link | join matching dots with lines that fill the grid (inspired by Flow / Numberlink) · sizes, daily · hints | ✅ |
 | Gulal | gulal | flood the courtyard with one colour (inspired by Flood-It) · four sizes, daily | ✅ |
 | Jodi | jodi | memory pairs · 6 to 18 pairs · alone, against the computer or with friends | ✅ |
+| Kalpurza | kalpurza | contraption puzzles (inspired by The Incredible Machine) · 30 puzzles with balls, belts, bombs and a hen · hints, solutions · free building, machines and puzzles shared as text | ✅ |
+| Bhed Chaal | bhed-chaal | lead the herd home (inspired by Lemmings) · 24 levels in four places, eight jobs · solutions | ✅ |
 
 ## Word
 | Game | id | Notes | Status |
@@ -169,6 +172,10 @@ Legend: **AI** computer opponents · **WiFi** play with other devices on the sam
 | Pinball: Nebula Patrol | pinball | inspired by 3D Pinball Space Cadet · missions and ranks, the old typed codes | ✅ |
 | Air Hockey | air-hockey | AI · two players on one screen | ✅ |
 | Operation Bichhu | bichhu | 3D light-gun rail shooter (inspired by Virtua Cop 2) · bazaar, docks and tower, each with a fork and a boss · clean shots, hostages, explosives, gun crates, continues | ✅ |
+| Tilism | tilism | cinematic adventure in an enchanted fort (inspired by Prince of Persia) · ten rooms, one hour of lamp oil · leaps, ledges, traps, sword fights · solutions | ✅ |
+| Surang | surang | dig-and-run treasure hunt (inspired by Lode Runner) · 30 classic levels, 10 with gateways, keys, bombs and glue · 1983 and modern look · two players · level maker | ✅ |
+| Topchi | topchi | artillery duel for 2–8 (inspired by Scorched Earth) · 18 weapons, wind, ground that crumbles · teams · AI · WiFi | ✅ |
+| Ulka | ulka | rock-breaking space shooter (inspired by Asteroids) · glowing lines or painted rocks · two players | ✅ |
 | Jugaad Jets | jugaad-jets | flying arena shooter with scrap robots, 1–8 players (inspired by Mini Militia) · free for all, teams, Catch the Kite, Night Siege · six arenas, ten launchers, seven tapes · AI · WiFi in real time | ✅ |
 | Mutant City | mutant-city | run-and-gun platformer (inspired by Bio Menace) · seven levels of streets, sewers and labs · hostages and keycards · crouch and fire low | ✅ |
 | Swarm Strike | swarm-strike | vertical shoot 'em up (inspired by Battle Insects) · five stages, giant bug bosses | ✅ |

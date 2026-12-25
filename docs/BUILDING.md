@@ -50,7 +50,7 @@ npx tauri build --target universal-apple-darwin --bundles dmg    # on a Mac, for
 The results are in `src-tauri/target/release/bundle/`, for example:
 
 ```
-sudo apt install ./src-tauri/target/release/bundle/deb/OpenPlay_1.1.0_amd64.deb
+sudo apt install ./src-tauri/target/release/bundle/deb/OpenPlay_1.2.0_amd64.deb
 ```
 
 A `.deb` runs on the Ubuntu or Debian version it was built on and on newer ones. The releases are built

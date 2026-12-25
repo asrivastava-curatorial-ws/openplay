@@ -987,6 +987,62 @@ function motif(s: IconSpec) {
         </>
       );
     }
+    case 'surang':
+      return (
+        <>
+          <rect x="6" y="6" width="52" height="52" rx="8" fill="#0b0e14" />
+          {[0, 1, 2, 3, 4, 5].flatMap((i) => [0, 1].map((j) => (i === 2 && j === 0 ? null : <rect key={i + '-' + j} x={8 + i * 8.1} y={41 + j * 8} width="7" height="6.6" rx="1" fill={j ? '#9c3f1f' : '#c9532b'} />)))}
+          <path d="M44 14V41M51 14V41M44 19H51M44 25H51M44 31H51M44 37H51" stroke="#ece4d0" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M8 14H44" stroke="#8a7a5a" stroke-width="1.6" /><rect x="10" y="34" width="8" height="6.5" rx="1.4" fill="#ffd23f" /><path d="M10 36.6H18" stroke="#b8860b" stroke-width="1" />
+          <circle cx="32" cy="21.5" r="3.6" fill="#f0c9a0" /><path d="M32 25V32M32 32L27.5 39.5M32 32L37 39M32 27L26 30M32 27L37.5 29.5" stroke="#58c4ff" stroke-width="3" stroke-linecap="round" fill="none" />
+        </>
+      );
+    case 'topchi':
+      return (
+        <>
+          <path d="M4 60V44Q14 34 24 43T44 47T60 38V60Z" fill="#4f8f4a" /><path d="M4 60V50Q18 42 30 51T60 47V60Z" fill="#3a6e3a" />
+          <path d="M21 32Q32 4 48 27" fill="none" stroke="#ffd166" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" /><path d="M48 24l2.4 5 5.4.6-4 3.8 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.8 5.4-.6z" fill="#ff7b3d" stroke="#7a2a10" stroke-width="1" />
+          <g transform="rotate(-42 16 37)"><rect x="13" y="32.6" width="20" height="8" rx="3" fill="#3d4757" stroke="#11151d" stroke-width="1.6" /><rect x="29" y="31.4" width="4" height="10.4" rx="1.6" fill="#d9a441" /></g><circle cx="16" cy="40" r="7.4" fill="#b5652b" stroke="#3a1d0c" stroke-width="1.8" /><path d="M16 33V47M9 40H23M11 35L21 45M21 35L11 45" stroke="#3a1d0c" stroke-width="1.3" /><circle cx="16" cy="40" r="2" fill="#ffd166" />
+        </>
+      );
+    case 'ulka':
+      return (
+        <>
+          {[[12, 12], [50, 18], [54, 50], [24, 8], [8, 42], [36, 56]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1" fill="#8b949e" />)}
+          <path d="M42 8l10 3 4 9-6 9-11 1-7-7 2-10z" fill="#5b6472" stroke="#dfe6ee" stroke-width="1.6" stroke-linejoin="round" /><circle cx="42" cy="17" r="2.6" fill="#3f4752" /><circle cx="49" cy="23" r="1.8" fill="#3f4752" /><path d="M10 22l6-3 6 3 1 6-5 4-7-2z" fill="#5b6472" stroke="#dfe6ee" stroke-width="1.4" stroke-linejoin="round" />
+          <circle cx="33" cy="33" r="1.7" fill="#ffd23f" /><circle cx="37.5" cy="28.4" r="1.7" fill="#ffd23f" /><g transform="rotate(43 23 45)"><path d="M23 33L32 56L23 51L14 56Z" fill="#0d1117" stroke="#58c4ff" stroke-width="2.6" stroke-linejoin="round" /><path d="M20 54L23 62L26 54" fill="#ff8c3d" /></g>
+        </>
+      );
+    case 'sheep':
+      return (
+        <>
+          <rect x="6" y="6" width="52" height="52" rx="8" fill="#7cc4ea" /><path d="M6 44H40V52Q40 58 34 58H14Q6 58 6 50Z" fill="#8a5a32" /><path d="M6 42H41V46H6Z" fill="#62b04a" />
+          <path d="M41 24Q41 14 49 14T57 24Q55 22.4 53 24Q51 22.4 49 24Q47 22.4 45 24Q43 22.4 41 24Z" fill="#e5534b" stroke="#6e1f1b" stroke-width="1.2" /><path d="M49 23V31" stroke="#5b4030" stroke-width="1.6" />
+          {[[17, 35, 1], [49, 36.5, 0.86]].map(([x, y, k]) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`}><path d="M-5 4V8M-1 5V8M4 5V8" stroke="#20242c" stroke-width="2" stroke-linecap="round" /><circle cx="-5" cy="0" r="4.6" fill="#fffdf5" /><circle cx="0" cy="-2.6" r="5" fill="#fffdf5" /><circle cx="0" cy="2" r="5" fill="#fffdf5" /><circle cx="4" cy="0" r="4" fill="#fffdf5" /><ellipse cx="8.4" cy="-1.6" rx="3.6" ry="3.2" fill="#2b2f38" /><circle cx="9.4" cy="-2.4" r=".9" fill="#fff" /></g>)}
+        </>
+      );
+    case 'kalpurza':
+      return (
+        <>
+          <g transform="translate(42 21)">{[0, 45, 90, 135].map((a) => <rect key={a} x="-3" y="-14.5" width="6" height="29" rx="1.6" fill="#e3b341" transform={`rotate(${a})`} />)}<circle r="10.4" fill="#e3b341" /><circle r="4.6" fill="#21262d" /></g>
+          <rect x="6" y="28" width="30" height="5" rx="1.6" fill="#c98d4c" stroke="#5a3515" stroke-width="1.2" transform="rotate(19 21 30)" /><circle cx="13" cy="19" r="6" fill="#d4232f" stroke="#5e0d14" stroke-width="1.2" /><path d="M11 13.4Q14.6 19 11.6 24.7M14.4 13.2Q18 19 15 24.6" stroke="#fff3e0" stroke-width="1" fill="none" />
+          <path d="M34 43H56L53 58H37Z" fill="#b9793c" stroke="#5a3515" stroke-width="1.4" /><path d="M35 48H55M36 53H54M40 43L42 58M45 43V58M50 43L48 58" stroke="#5a3515" stroke-width="1" /><rect x="32.5" y="40.6" width="25" height="4.4" rx="2" fill="#f0c27e" stroke="#5a3515" stroke-width="1.2" /><path d="M12 58V47M12 47Q8 43 12 38Q16 43 12 47" stroke="#8a5a2a" stroke-width="1.6" fill="#ffb52e" /><path d="M6 56H18L16 60H8Z" fill="#b8552b" />
+        </>
+      );
+    case 'kismat':
+      return (
+        <>
+          <path d="M32 20Q22 13 9 16V52Q22 49 32 55Q42 49 55 52V16Q42 13 32 20Z" fill="#fbf4e4" stroke="#8a6f8f" stroke-width="1.6" stroke-linejoin="round" /><path d="M32 20V55" stroke="#cbb9a5" stroke-width="1.6" /><path d="M14 24Q21 22.6 27 26M14 30Q21 28.6 27 32M14 36Q21 34.6 27 38M14 42Q21 40.6 27 44" stroke="#8b7a94" stroke-width="1.5" fill="none" stroke-linecap="round" />
+          <path d="M44 23l2.6 6 6.4.6-4.8 4.3 1.4 6.3-5.6-3.3-5.6 3.3 1.4-6.3-4.8-4.3 6.4-.6z" fill="#7b2ff7" /><circle cx="44" cy="45.5" r="1.4" fill="#ffb703" /><circle cx="38.6" cy="44" r="1" fill="#ffb703" /><circle cx="49.4" cy="44" r="1" fill="#ffb703" /><path d="M32 4V13M24 6L28 13M40 6L36 13" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round" />
+        </>
+      );
+    case 'tilism':
+      return (
+        <>
+          <path d="M8 58V24Q8 12 20 9Q28 8 32 4Q36 8 44 9Q56 12 56 24V58Z" fill="#1d2650" stroke="#d9b45a" stroke-width="2" /><circle cx="43" cy="20" r="6" fill="#fff1c0" /><circle cx="45.6" cy="18.2" r="5" fill="#1d2650" /><path d="M8 46H21V58H8ZM44 46H56V58H44Z" fill="#8d9bca" /><path d="M8 44.6H22V47.6H8ZM43 44.6H56V47.6H43Z" fill="#eef2ff" />
+          <circle cx="33.6" cy="22.6" r="3.5" fill="#d39a6a" /><path d="M30.4 21Q24 21 20.4 26.4" stroke="#1a1018" stroke-width="2.4" fill="none" stroke-linecap="round" /><path d="M32.6 26L30.4 34" stroke="#1fb5ad" stroke-width="5.4" stroke-linecap="round" /><path d="M32 28L39.6 25.4M32 28L25.6 31" stroke="#d39a6a" stroke-width="2.3" stroke-linecap="round" /><path d="M30.6 35.6L39.6 37.6L45.4 41.8M30 35.6L22.4 37L16.4 34.8" stroke="#f7eed8" stroke-width="3.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M29.4 34Q24 32.4 18.6 41" stroke="#ef476f" stroke-width="2.1" fill="none" stroke-linecap="round" />
+        </>
+      );
     default:
       return <text x="32" y="42" text-anchor="middle" font-size="26" font-weight="800" font-family={FONT_MONO} fill={c2}>{t || '?'}</text>;
   }

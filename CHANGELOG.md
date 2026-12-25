@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.2.0 — 25 December 2026
+
+### Seven new games
+
+All are written from scratch, with their own characters, levels, pictures and sounds.
+
+- **Tilism.** Zoya, a rope-walker, wakes up in an enchanted fort with one hour of oil in her lamp. Run, leap,
+  hang on ledges, climb, tread softly between spikes, and fence with sentries of baked clay. Ten rooms, three
+  parts of the fort, and floors that only show in lamplight.
+- **Surang.** Dig holes to trap the watchmen, take all the gold and get out over the top. Thirty classic
+  levels and ten with gateways, keys, bombs, glue and a cloak. It can look like 1983, in colour or on a green,
+  amber or white screen, or modern. Two players on one keyboard, and a workshop to build and share levels.
+- **Topchi.** Artillery duels for two to eight across Indian landscapes that crumble: angle, force, wind and
+  eighteen kinds of ammunition. Everybody for themselves or in teams, against the computer, on one screen or
+  over WiFi.
+- **Ulka.** Break rocks in space, in glowing lines or painted, alone or two together.
+- **Bhed Chaal.** The sheep follow each other, off a cliff if need be. Give a few of them a job and bring the
+  herd home: 24 levels in four places.
+- **Kalpurza.** Thirty machines with something missing: balls, belts, charpais, dominoes, magnets, bombs and
+  a hen that runs from noise. In free building you make your own machines and puzzles and share them as a line
+  of text.
+- **Kismat.** A hero who needs no player: travels, fights, shops and writes a diary, also while the game is
+  closed. You are Fate: be kind, play tricks, or whisper something and see what comes of it.
+
+Surang, Bhed Chaal, Kalpurza and Tilism can all show you a solution.
+
+### Also new since 1.0.0
+
+Version 1.1.0 is part of this one: Jugaad Jets, the flying arena battle for up to eight players over WiFi;
+packages for Android, Windows, Mac, Raspberry Pi and more; and the web app for iPhones. See below.
+
 ## 1.1.0 — 25 December 2026
 
 ### New game: Jugaad Jets
