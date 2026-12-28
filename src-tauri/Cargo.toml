@@ -1,6 +1,6 @@
 [package]
 name = "openplay"
-version = "1.2.0"
+version = "1.2.1"
 description = "OpenPlay — free, offline, open-source game collection with WiFi multiplayer"
 authors = ["Abhisht Srivastava <abhishtsrivastava@gmail.com>"]
 license = "GPL-3.0-or-later"

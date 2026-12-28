@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, LAG } from '../../kits/arcade';
 import { AREAS, WORLD, area, type Area, type Course } from './terrain';
 import { drawBase, drawCourse, PURPLE } from './mapdraw';
 import { fmt, newRun, results, step, type Input, type Run } from './engine';
@@ -70,7 +70,7 @@ function RunView({ ai, ci, level, seed, sfx, prog, setProg, onDone, onQuit }: { 
   };
 
   useEffect(() => {
-    let w: Forest | null = null, ro: ResizeObserver | null = null, gone = false;
+    let w: Forest | null = null, ro: (() => void) | null = null, gone = false;
     base.current = drawBase(r.A, 1);
     import('./scene').then(({ Forest }) => {
       if (gone) return;
@@ -79,10 +79,10 @@ function RunView({ ai, ci, level, seed, sfx, prog, setProg, onDone, onQuit }: { 
       const el = box.current!;
       el.prepend(w.renderer.domElement); w.renderer.domElement.className = 'ud-gl';
       const fit = () => { w!.resize(el.clientWidth || 300, el.clientHeight || 300); if (fullRef.current) { fullRef.current.width = el.clientWidth; fullRef.current.height = el.clientHeight; } };
-      ro = new ResizeObserver(fit); ro.observe(el); fit();
+      ro = onFit(el, fit);
     }).catch(() => setNoGL(true));
     if (typeof localStorage !== 'undefined' && localStorage.getItem('openplay:e2e')) (window as any).__wm = { r, step: (sec: number, inp: Input = { fwd: 0, turn: 0, walk: false }) => { for (let k = 0; k < sec * 120; k++) step(r, STEP, inp); r.events.length = 0; } };
-    return () => { gone = true; ro?.disconnect(); if (w) { w.renderer.domElement.remove(); w.dispose(); } world.current = null; };
+    return () => { gone = true; ro?.(); if (w) { w.renderer.domElement.remove(); w.dispose(); } world.current = null; };
   }, []);
 
   useLoop((dt) => {
@@ -116,7 +116,7 @@ function RunView({ ai, ci, level, seed, sfx, prog, setProg, onDone, onQuit }: { 
     if (full && fullRef.current && base.current) paintMap(fullRef.current, base.current, c, st.view, r.next, easy ? { x: r.x, y: r.y, yaw: r.yaw } : null, easy ? [{ pts: r.track, col: 'rgba(229,83,75,.7)', w: 2 }] : []);
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.1; const m = r.msgs[r.msgs.length - 1]; setHud({ t: r.t, next: r.next, msg: m && r.t - m.t < 3.5 ? m.text : '', ready: Math.ceil(r.readyT), state: r.state, yaw: r.yaw }); }
-  });
+  }, [], LAG);
 
   const drag = {
     onPointerDown: (e: PointerEvent) => {

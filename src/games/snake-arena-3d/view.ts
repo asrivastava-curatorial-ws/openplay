@@ -3,6 +3,7 @@
  *  fruit, mushrooms, stones, prizes, bees, dragonflies, the key and the friendly bird. */
 import * as THREE from 'three';
 import { SNAKES, SPACING, STEP, gate, type Bug, type Food, type Game, type Ob, type Prize, type Theme } from './engine';
+import { sharp } from '../../kits/arcade';
 
 const THEMES: Record<Theme, { sky: string; fog: string; ground: [string, string, string]; leaf: string[]; wood: string; sun: number; hemi: number }> = {
   meadow: { sky: '#9fd3f5', fog: '#cfe8f7', ground: ['#5c9e3c', '#6fb64a', '#4c8a30'], leaf: ['#3f8f2f', '#57a83c'], wood: '#8d6e63', sun: 2.4, hemi: 1.1 },
@@ -138,7 +139,6 @@ export class SnakeView {
   mode: CamMode = 0;
   constructor(public el: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(this.renderer.domElement); this.renderer.domElement.style.display = 'block';
@@ -284,7 +284,7 @@ export class SnakeView {
     if (this.fireflies) { const a = this.fireflies.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) a.setY(i, 0.4 + ((Math.sin(t * 0.8 + i * 1.7) + 1) / 2) * 1.6); a.needsUpdate = true; (this.fireflies.material as THREE.PointsMaterial).opacity = 0.5 + 0.4 * Math.sin(t * 3); }
     // camera
     const el = this.el, w = el.clientWidth || 1, h = el.clientHeight || 1, aspect = w / h;
-    this.renderer.setSize(w, h, false);
+    this.renderer.setPixelRatio(sharp(w, h)); this.renderer.setSize(w, h, false);
     this.camera.aspect = aspect; this.camera.updateProjectionMatrix();
     const lv = g.lv, cx = lv.w / 2, cz = lv.h / 2, fov = (this.camera.fov * Math.PI) / 180;
     const want = new THREE.Vector3(), look = new THREE.Vector3();

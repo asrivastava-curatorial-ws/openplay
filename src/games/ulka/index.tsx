@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import './style.css';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk, settings } from '../../core/store';
-import { useLoop } from '../../kits/arcade';
+import { useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { blip, hush, run, Tune, type Song } from '../../kits/chip';
 import { newGame, pilot, step, type Game, type Input } from './engine';
 import { View, type Look } from './view';
@@ -21,7 +21,7 @@ const KEYS: Record<string, [number, keyof Input]> = { a: [0, 'left'], d: [0, 'ri
 function Ulka({ onEnd }: GameProps) {
   const [p, setP] = useState(load), [scr, setScr] = useState<'title' | 'play' | 'over'>('title'), [paused, setPaused] = useState(false), [last, setLast] = useState<{ g: Game; rank: number } | null>(null);
   const set = (q: Partial<Prefs>) => setP((o) => { const n = { ...o, ...q }; disk.set('ulka', n); return n; });
-  const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), view = useMemo(() => new View(), []), g = useRef<Game>(newGame(7, { modern: p.modern })), keys = useRef(new Set<string>()), /** pressed since the last step, so that no short tap is lost */ taps = useRef(new Set<string>()), touch = useRef<Input>({}), knob = useRef<HTMLElement>(null), tune = useMemo(() => new Tune(), []), S = useRef({ acc: 0, beat: 0, lo: false }).current;
+  const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), view = useMemo(() => new View(), []), g = useRef<Game>(newGame(7, { modern: p.modern })), keys = useRef(new Set<string>()), /** pressed since the last step, so that no short tap is lost */ taps = useRef(new Set<string>()), touch = useRef<Input>({}), knob = useRef<HTMLElement>(null), tune = useMemo(() => new Tune(), []), S = useRef({ acc: 1 / 120, beat: 0, lo: false }).current;
   useEffect(() => () => tune.stop(), []); useEffect(() => { tune.vol = 0.45; tune.play(p.music && p.modern && scr === 'play' && !paused ? SONG : null); }, [p.music, p.modern, scr, paused]);
   const start = () => { g.current = newGame((Math.random() * 1e9) | 0, { modern: p.modern, co: p.co }); touch.current = {}; taps.current.clear(); setPaused(false); setScr('play'); };
   const live = useRef({ scr, paused }); live.current = { scr, paused };
@@ -29,7 +29,7 @@ function Ulka({ onEnd }: GameProps) {
     const d = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (live.current.scr !== 'play') return; if (KEYS[k]) e.preventDefault(); if ((k === 'p' || k === 'escape') && !e.repeat) setPaused((q) => !q); keys.current.add(k); if (!e.repeat) taps.current.add(k); };
     const u = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase()), b = () => { keys.current.clear(); touch.current = {}; }; addEventListener('keydown', d); addEventListener('keyup', u); addEventListener('blur', b); return () => { removeEventListener('keydown', d); removeEventListener('keyup', u); removeEventListener('blur', b); };
   }, []);
-  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = Math.min(2, devicePixelRatio || 1); c.width = Math.max(1, Math.round(el.clientWidth * q)); c.height = Math.max(1, Math.round(el.clientHeight * q)); }; const r = new ResizeObserver(fit); r.observe(el); fit(); return () => r.disconnect(); }, []);
+  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = sharp(el.clientWidth, el.clientHeight); c.width = Math.max(1, Math.round(el.clientWidth * q)); c.height = Math.max(1, Math.round(el.clientHeight * q)); }; return onFit(el, fit); }, []);
   const read = (): Input[] => {
     const o: Input[] = [{ ...touch.current }, {}]; for (const k of [...keys.current, ...taps.current]) { const a = KEYS[k]; if (a) (o[p.co ? a[0] : 0] as any)[a[1]] = true; } for (const k of ['fire', 'hyper'] as const) if (taps.current.has('@' + k)) o[0][k] = true; taps.current.clear();
     const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter((q) => q && q.connected) : []; pads.slice(0, 2).forEach((q, n) => { const i = o[p.co ? (pads.length > 1 ? n : 1) : 0], x = q!.axes[0] ?? 0, y = q!.axes[1] ?? 0, b = (k: number) => !!q!.buttons[k]?.pressed; if (Math.hypot(x, y) > 0.35) i.to = Math.atan2(y, x); if (b(14)) i.left = true; if (b(15)) i.right = true; if (b(7) || b(12) || b(1)) i.thrust = true; if (b(0) || b(5)) i.fire = true; if (b(2) || b(3)) i.hyper = true; }); return o;
@@ -37,14 +37,14 @@ function Ulka({ onEnd }: GameProps) {
   const look: Look = { modern: p.modern, ink: p.ink };
   useLoop((dt) => {
     const c = cv.current, q = c?.getContext('2d'); if (!c || !q) return; const G = g.current, play = scr === 'play';
-    if (!paused) { S.acc = Math.min(0.1, S.acc + dt); while (S.acc >= 1 / 60) { S.acc -= 1 / 60; step(G, play ? read() : [pilot(G, 0), pilot(G, 1)]); } }
+    if (!paused) { S.acc += dt; while (S.acc >= 1 / 60) { S.acc -= 1 / 60; step(G, play ? read() : [pilot(G, 0), pilot(G, 1)]); } }
     for (const e of G.ev) { view.event(e, look); if (play) SND[e.k]?.(e.n, e.c); } G.ev.length = 0;
     // the old game had two notes, faster and faster
     if (play && !paused && (!p.modern || !p.music) && !G.over && G.rocks.length) { S.beat -= dt; if (S.beat <= 0) { S.beat = 0.28 + Math.min(0.75, G.rocks.reduce((n, r) => n + r.s + 1, 0) * 0.035); S.lo = !S.lo; blip(S.lo ? 55 : 62, 0.11, { type: 'triangle', vol: 0.32 }); } }
     view.draw(q, c.width, c.height, G, paused ? 0 : dt, look, play);
     if (G.done && !play) g.current = newGame((Math.random() * 1e9) | 0, { modern: p.modern });
     if (G.done && play) { const s = Math.max(...G.ships.map((x) => x.score)), k = `${p.modern ? 'new' : 'old'}${p.co ? 2 : 1}`, total = p.co ? G.ships.reduce((n, x) => n + x.score, 0) : s, me = { n: settings.get().name.trim().slice(0, 10) || 'You', s: total }, list = [...(p.best[k] ?? []), me].sort((a, b) => b.s - a.s).slice(0, 5), rank = list.indexOf(me); set({ best: { ...p.best, [k]: list } }); onEnd({ score: total, won: rank === 0 && total > 0, quiet: true }); setLast({ g: G, rank }); setScr('over'); g.current = newGame((Math.random() * 1e9) | 0, { modern: p.modern }); }
-  });
+  }, [], LAG);
   if (typeof localStorage !== 'undefined' && localStorage.getItem('openplay:e2e')) (window as any).__uk = g;
   const stick = (e: PointerEvent, on: boolean) => { const el = e.currentTarget as HTMLElement, r = el.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = Math.hypot(x, y), m = r.width / 2; if (!on || d < 10) { delete touch.current.to; touch.current.thrust = false; } else { touch.current.to = Math.atan2(y, x); touch.current.thrust = d > m * 0.62; } if (knob.current) knob.current.style.transform = on ? `translate(${(x / Math.max(1, d / Math.min(d, m))).toFixed(0)}px, ${(y / Math.max(1, d / Math.min(d, m))).toFixed(0)}px)` : ''; };
   const hold = (k: 'fire' | 'hyper') => ({ onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); touch.current[k] = true; taps.current.add('@' + k); }, onPointerUp: () => { touch.current[k] = false; }, onPointerCancel: () => { touch.current[k] = false; }, onContextMenu: (e: Event) => e.preventDefault() });

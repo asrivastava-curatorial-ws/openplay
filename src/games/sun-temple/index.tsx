@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { beep, type SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { H, LEVELS, TRACKS, W, aimAt, danger, fire, newGame, step, swap, type Game } from './engine';
 import { View, wheel } from './view';
 
@@ -14,9 +14,9 @@ const SND: Record<string, [SfxName, number]> = { shoot: ['shoot', 0.25], swap: [
 function useFit(box: { current: HTMLDivElement | null }, ref: { current: HTMLCanvasElement | null }) {
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 600, h = el.clientHeight || 400; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || 600, h = el.clientHeight || 400; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
 }
 
@@ -44,7 +44,7 @@ function Play({ start, diff, seed, sfx, hi, onOver, onQuit, onReach }: { start: 
       if (l || r) g.aim += (r ? 1 : -1) * dt * 2.6;
       st.acc += dt;
       let n = 0;
-      while (st.acc >= STEP && n++ < 12) { st.acc -= STEP; step(g, STEP); }
+      while (st.acc >= STEP && n++ < 40) { st.acc -= STEP; step(g, STEP); }
       for (const e of g.events) {
         if (e === 'match' || e === 'combo') { const lv = Math.min(6, g.combo); beep(520 + lv * 110, 0.12, 0.08); if (e === 'combo') setTimeout(() => beep(760 + lv * 120, 0.14, 0.07), 90); continue; }
         const s = SND[e]; if (s) sfx.play(s[0], s[1]);
@@ -60,7 +60,7 @@ function Play({ start, diff, seed, sfx, hi, onOver, onQuit, onReach }: { start: 
       if (sig !== st.sig) { st.sig = sig; setTick((t) => t + 1); }
     }
     view.draw(ctx, c.width, c.height, g, now);
-  });
+  }, [], LAG);
   const pt = (e: PointerEvent) => { const c = ref.current!, r = c.getBoundingClientRect(), dpr = c.width / r.width; return view.toWorld((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr); };
   const move = (e: PointerEvent) => { if (paused) return; const p = pt(e); aimAt(g, p.x, p.y); };
   const down = (e: PointerEvent) => {

@@ -6,6 +6,7 @@ import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
 import { LEVELS, SNAKES, newGame, nextLevel, step, type Game, type Kind } from './engine';
 import { CAM_NAMES, SnakeView, type CamMode } from './view';
+import { Clock, LAG } from '../../kits/arcade';
 
 const SAVE = 'snake-arena-3d:progress';
 type Prog = { unlocked: number; endless: number; kind: Kind; cam: CamMode };
@@ -39,11 +40,11 @@ function Play({ kind, mode, level, sfx, prog, save, onQuit, onDone }: { kind: Ki
     const up = (e: KeyboardEvent) => st.keys.delete(e.key.toLowerCase());
     const blur = () => st.keys.clear();
     addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur);
-    let raf = 0, prev = performance.now(), hudT = 0, alive = true;
+    let raf = 0, hudT = 0, alive = true; const clock = new Clock(LAG);
     const frame = (now: number) => {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      const dt = clock.next(now);
       const g = st.g, k = st.keys;
       if (!st.paused && !document.hidden) {
         // behind the snake, ← → turn it; with the garden in view the arrows (or a drag) point the way to go

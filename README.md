@@ -44,20 +44,20 @@ Get the latest version from the
 
 | System | File |
 |---|---|
-| Android 7 and newer | `OpenPlay_1.2.0_android.apk` (or the smaller `…_android_arm64.apk` for phones from about 2017 on) |
-| iPhone and iPad | the web app, see below; or `OpenPlay_1.2.0_ios_unsigned.ipa` with AltStore, SideStore or Sideloadly |
-| Windows 10 and 11 | `OpenPlay_1.2.0_x64-setup.exe`, or `…_x64_portable.zip` without installing |
-| Mac, Apple and Intel | `OpenPlay_1.2.0_universal.dmg` — the first time, allow it in *System Settings → Privacy & Security* |
-| Debian, Ubuntu, Mint | `OpenPlay_1.2.0_amd64.deb` — `sudo apt install ./OpenPlay_1.2.0_amd64.deb` |
-| Fedora, openSUSE | `OpenPlay-1.2.0-1.x86_64.rpm` |
-| Any Linux | `OpenPlay_1.2.0_amd64.AppImage` — `chmod +x` it and run |
+| Android 7 and newer | `OpenPlay_1.2.1_android.apk` (or the smaller `…_android_arm64.apk` for phones from about 2017 on) |
+| iPhone and iPad | the web app, see below; or `OpenPlay_1.2.1_ios_unsigned.ipa` with AltStore, SideStore or Sideloadly |
+| Windows 10 and 11 | `OpenPlay_1.2.1_x64-setup.exe`, or `…_x64_portable.zip` without installing |
+| Mac, Apple and Intel | `OpenPlay_1.2.1_universal.dmg` — the first time, allow it in *System Settings → Privacy & Security* |
+| Debian, Ubuntu, Mint | `OpenPlay_1.2.1_amd64.deb` — `sudo apt install ./OpenPlay_1.2.1_amd64.deb` |
+| Fedora, openSUSE | `OpenPlay-1.2.1-1.x86_64.rpm` |
+| Any Linux | `OpenPlay_1.2.1_amd64.AppImage` — `chmod +x` it and run |
 | Raspberry Pi and other 64-bit ARM Linux | the same three with `arm64` or `aarch64` in the name |
 
 For example, on Debian or Ubuntu:
 
 ```
-wget https://github.com/asrivastava-curatorial-ws/openplay/releases/download/v1.2.0/OpenPlay_1.2.0_amd64.deb
-sudo apt install ./OpenPlay_1.2.0_amd64.deb
+wget https://github.com/asrivastava-curatorial-ws/openplay/releases/download/v1.2.1/OpenPlay_1.2.1_amd64.deb
+sudo apt install ./OpenPlay_1.2.1_amd64.deb
 ```
 
 The Debian package is called `open-play` (`sudo apt remove open-play` uninstalls it).

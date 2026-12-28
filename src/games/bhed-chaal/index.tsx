@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import './style.css';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk } from '../../core/store';
-import { useLoop } from '../../kits/arcade';
+import { useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { blip, hush, run, Tune, type Song } from '../../kits/chip';
 import { JOB, JOBS, Plan, TICK, give, newGame, step, surrender, type Game, type Job } from './engine';
 import { LEVELS, PLACES } from './levels';
@@ -29,17 +29,17 @@ function Play({ no, show, music, onDone, onQuit, onAgain, onShow }: { no: number
   const first = JOBS.find((j) => lv.jobs[j]) ?? null, [job, setJob] = useState<Job | null>(first), [paused, setPaused] = useState(false), [fast, setFast] = useState(show ? 2 : 1), [intro, setIntro] = useState(!show), [sure, setSure] = useState(false), [, tick] = useState(0);
   const S = useRef({ acc: 0, mx: -99, my: -99, over: false, drag: null as null | { x: number; y: number; cx: number; cy: number; far: boolean }, hud: 0, told: false, end: 0 }).current, st = useRef({ job, paused, fast, intro }); st.current = { job, paused, fast, intro }; const keys = useRef(new Set<string>());
   useEffect(() => { tune.vol = 0.4; tune.play(music && !intro ? SONGS[lv.theme] : null); }, [music, intro]); useEffect(() => () => tune.stop(), []);
-  useEffect(() => { const el = box.current!, c = cv.current!; let once = false; const fit = () => { const q = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 640, h = el.clientHeight || 320; c.width = Math.max(1, Math.round(w * q)); c.height = Math.max(1, Math.round(h * q)); view.size(w, h); if (!once) { once = true; view.look(lv.in[0][0] - w / view.k / 3, 0); } }; const r = new ResizeObserver(fit); r.observe(el); fit(); return () => r.disconnect(); }, []);
+  useEffect(() => { const el = box.current!, c = cv.current!; let once = false; const fit = () => { const q = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || 640, h = el.clientHeight || 320; c.width = Math.max(1, Math.round(w * q)); c.height = Math.max(1, Math.round(h * q)); view.size(w, h); if (!once) { once = true; view.look(lv.in[0][0] - w / view.k / 3, 0); } }; return onFit(el, fit); }, []);
   useEffect(() => { const d = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.tagName === 'INPUT') return; const own = JOBS.filter((j) => lv.jobs[j]); keys.current.add(e.key); if (e.key >= '1' && e.key <= '8') { const j = own[+e.key - 1]; if (j) setJob(j); } else if (e.key === ' ' || e.key === 'p') { e.preventDefault(); if (!e.repeat) { if (st.current.intro) setIntro(false); else setPaused((p) => !p); } } else if (e.key === 'f') setFast((f) => (f === 1 ? 3 : 1)); else if (e.key.startsWith('Arrow')) e.preventDefault(); }, u = (e: KeyboardEvent) => keys.current.delete(e.key); addEventListener('keydown', d); addEventListener('keyup', u); return () => { removeEventListener('keydown', d); removeEventListener('keyup', u); }; }, []);
   useLoop((dt) => {
     const c = cv.current, q = c?.getContext('2d'); if (!c || !q) return; const z = st.current, live = !z.paused && !z.intro && !g.done;
-    if (live) { S.acc = Math.min(8, S.acc + dt * TICK * z.fast); while (S.acc >= 1 && !g.done) { S.acc--; plan?.step(g); step(g); } }
+    if (live) { S.acc += dt * TICK * z.fast; while (S.acc >= 1 && !g.done) { S.acc--; plan?.step(g); step(g); } }
     for (const e of g.ev) { view.event(e, g); if (z.fast < 6) SND[e.k]?.(e.r); } g.ev.length = 0; const K = keys.current, v = (K.has('ArrowRight') || K.has('d') ? 1 : 0) - (K.has('ArrowLeft') || K.has('a') ? 1 : 0); if (v) view.look(view.cam.x + v * dt * 260, view.cam.y); const y = (K.has('ArrowDown') ? 1 : 0) - (K.has('ArrowUp') ? 1 : 0); if (y) view.look(view.cam.x, view.cam.y + y * dt * 200);
     if (show && live && g.sheep.length) { const s = g.sheep.find((x) => !['gone', 'saved', 'stop'].includes(x.do)); if (s) view.look(view.cam.x + (s.x - view.w / view.k / 2 - view.cam.x) * Math.min(1, dt * 2), view.cam.y); }
     view.draw(q, c.width, c.height, live ? S.acc : 1, z.paused || z.intro ? 0 : dt, { job: z.job, mx: S.mx, my: S.my, over: S.over && !show });
     if ((S.hud -= dt) <= 0) { S.hud = 0.15; tick((n) => n + 1); const m = mp.current?.getContext('2d'); if (m) view.map(m, mp.current!.width, mp.current!.height); }
     if (g.done && !S.told) { S.end += dt; if (S.end > 0.9) { S.told = true; onDone(g); } }
-  });
+  }, [], LAG);
   if (typeof localStorage !== 'undefined' && localStorage.getItem('openplay:e2e')) (window as any).__bh = { g, view };
   const pos = (e: PointerEvent) => { const r = box.current!.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as [number, number]; }, order = (x: number, y: number) => { const j = st.current.job; if (!j || show) return; const [wx, wy] = view.toWorld(x, y), s = view.pick(g, wx, wy, j); if (s && give(g, s, j)) tick((n) => n + 1); else if (s) blip(160, 0.08, { vol: 0.06 }); };
   const go = (e: PointerEvent) => { const el = mp.current!, r = el.getBoundingClientRect(); view.look(((e.clientX - r.left) / r.width) * g.w - view.w / view.k / 2, ((e.clientY - r.top) / r.height) * g.h - view.h / view.k / 2); };

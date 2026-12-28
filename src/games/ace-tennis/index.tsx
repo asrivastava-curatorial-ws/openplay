@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { SURF, newGame, scoreText, step, type Game, type Pad, type Surface } from './engine';
 import { View } from './view';
 
@@ -25,9 +25,9 @@ function Court({ prefs, level, seed, sfx, onEnd, onMenu }: { prefs: Prefs; level
   const keys = useKeys((k) => { if (k === 'Escape' || k === 'p' || k === 'P') setPaused((p) => !p); });
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
   const read = (): Pad => {
     const k = keys.current, has = (l: string[]) => l.some((x) => k.has(x));
@@ -45,7 +45,7 @@ function Court({ prefs, level, seed, sfx, onEnd, onMenu }: { prefs: Prefs; level
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.1; setHud({ pts: scoreText(g), games: [...g.games], sets: [...g.sets], server: g.server, second: g.second, tb: g.tiebreak, stick: st.stick ? { ...st.stick } : null }); }
     if (g.phase === 'over' && !st.reported && g.phaseT > 1.5) { st.reported = true; onEnd(g); }
-  });
+  }, [], LAG);
   const down = (e: PointerEvent) => { const r = box.current!.getBoundingClientRect(); if (e.clientX - r.left > r.width * 0.55 || st.stick) return; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); st.stick = { id: e.pointerId, x: e.clientX - r.left, y: e.clientY - r.top, dx: 0, dy: 0 }; };
   const move = (e: PointerEvent) => { const s = st.stick; if (!s || s.id !== e.pointerId) return; const r = box.current!.getBoundingClientRect(), dx = e.clientX - r.left - s.x, dy = e.clientY - r.top - s.y, d = Math.hypot(dx, dy), k = d > 8 ? Math.min(1, d / 46) / d : 0; s.dx = dx * k; s.dy = dy * k; };
   const up = (e: PointerEvent) => { if (st.stick?.id === e.pointerId) st.stick = null; };

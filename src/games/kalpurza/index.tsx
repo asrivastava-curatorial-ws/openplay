@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import './style.css';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk } from '../../core/store';
-import { useLoop } from '../../kits/arcade';
+import { useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { blip, hush, run, Tune, type Song } from '../../kits/chip';
 import { ALL_GOALS, COLOURS, H, KINDS, PARTS, STEP, W, build, def, fits, fromText, settle, size, step, toText, type Goal, type Kind, type Level, type Machine, type Part } from './engine';
 import { LEVELS } from './levels';
@@ -42,7 +42,7 @@ function Bench({ level, title, theme, maker, next, onSolved, onSave, onTry, onQu
   const S = useRef({ parts: (maker ? level.parts.concat(level.plan) : []).map((p) => ({ ...p })) as Part[], given: new Set<Part>(), sel: null as Part | null, drag: null as Drag | null, arm: null as Kind | null, M: null as Machine | null, acc: 0, n: 0, speed: 1, hint: 0, quiet: 0, shown: false, told: false, won: 0, zoom: 1, px: W / 2, py: H / 2, pan: null as null | { x: number; y: number; px: number; py: number; moved: boolean }, tip: '', tipT: 0, got: '', io: null as string | null, undo: [] as string[], show: 0, last: {} as Record<string, number> }).current;
   useMemo(() => { if (maker) S.parts.slice(level.parts.length).forEach((p) => S.given.add(p)); }, []);
   const fixed = maker ? [] : level.parts, all = () => [...fixed, ...S.parts], left = (k: Kind) => (maker ? 99 : (level.tray[k] ?? 0) - S.parts.filter((p) => p.k === k).length), tip = (t: string, sec = 4) => { S.tip = t; S.tipT = sec; draw(); };
-  const dpr = () => Math.min(2, devicePixelRatio || 1), at = (e: { clientX: number; clientY: number }): [number, number] => { const r = cv.current!.getBoundingClientRect(); return view.world((e.clientX - r.left) * (cv.current!.width / r.width), (e.clientY - r.top) * (cv.current!.height / r.height)); };
+  const at = (e: { clientX: number; clientY: number }): [number, number] => { const r = cv.current!.getBoundingClientRect(); return view.world((e.clientX - r.left) * (cv.current!.width / r.width), (e.clientY - r.top) * (cv.current!.height / r.height)); };
   const keep = () => { S.undo.push(JSON.stringify(S.parts.map((p) => [p, S.given.has(p)]))); if (S.undo.length > 60) S.undo.shift(); }, undo = () => { const u = S.undo.pop(); if (!u) return; S.given.clear(); S.parts = (JSON.parse(u) as [Part, boolean][]).map(([p, g]) => { if (g) S.given.add(p); return p; }); S.sel = null; draw(); };
   const spawn = (k: Kind): Part => { const plan = level.plan.filter((p) => p.k === k), i = S.parts.filter((p) => p.k === k).length; return { k, x: 0, y: 0, a: 0, c: maker ? (k === 'button' || k === 'lamp' ? 1 : 0) : plan[i]?.c ?? plan[0]?.c ?? 0, ...(k === 'wall' ? { w: 3, h: 0.3 } : {}) }; };
   const stop = () => { S.M = null; S.won = 0; S.quiet = 0; view.bits.length = 0; view.flash = 0; draw(); };
@@ -75,7 +75,7 @@ function Bench({ level, title, theme, maker, next, onSolved, onSave, onTry, onQu
   };
   const slide = (e: PointerEvent) => { const p = S.pan; if (!p || S.zoom <= 1) return; const k = cv.current!.width / cv.current!.getBoundingClientRect().width / view.S, half = cv.current!.width / view.S / 2, hv = cv.current!.height / view.S / 2; S.px = Math.max(half, Math.min(W - half, p.px - (e.clientX - p.x) * k)); S.py = Math.max(Math.min(hv, H / 2) - 0.8, Math.min(Math.max(H - hv, H / 2), p.py + (e.clientY - p.y) * k)); };
   useEffect(() => () => cancel(), []);
-  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { c.width = Math.max(1, Math.round(el.clientWidth * dpr())); c.height = Math.max(1, Math.round(el.clientHeight * dpr())); }; const r = new ResizeObserver(fit); r.observe(el); fit(); return () => r.disconnect(); }, []);
+  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = sharp(el.clientWidth, el.clientHeight); c.width = Math.max(1, Math.round(el.clientWidth * q)); c.height = Math.max(1, Math.round(el.clientHeight * q)); }; return onFit(el, fit); }, []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.closest?.('input,textarea')) return; const q = e.key.toLowerCase(), p = S.sel, d: Record<string, [number, number]> = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, 1], arrowdown: [0, -1] };
       if (q === ' ' || (q === 'enter' && !(e.target as HTMLElement)?.closest?.('button'))) { e.preventDefault(); start(); } else if (q === 'escape') { if (S.M) stop(); else if (S.arm || S.sel) { S.arm = null; S.sel = null; draw(); } else return; e.preventDefault(); } else if ((e.ctrlKey || e.metaKey) && q === 'z') { e.preventDefault(); if (!S.M) undo(); } else if (p && !S.M) { if (d[q]) { e.preventDefault(); const s = e.shiftKey ? 1 : 0.1; change({ x: +(p.x + d[q][0] * s).toFixed(3), y: +(p.y + d[q][1] * s).toFixed(3) }); } else if (q === 'r' || q === '.' || q === ',') turn(q === ',' || e.shiftKey ? 1 : -1); else if (q === 'c' && def(p.k).power) colour(); else if (q === 'delete' || q === 'backspace') { e.preventDefault(); keep(); drop(p); } } };
@@ -86,7 +86,7 @@ function Bench({ level, title, theme, maker, next, onSolved, onSave, onTry, onQu
     if (S.show > 0) { S.show += dt; const n = Math.floor((S.show - 0.25) / 0.4); while (S.parts.length < Math.min(n, level.plan.length)) { S.parts.push({ ...level.plan[S.parts.length] }); SND.set(); draw(); } if (n > level.plan.length + 0) { S.show = 0; start(); S.shown = true; } }
     if (S.tipT > 0 && (S.tipT -= dt) <= 0) { S.tip = ''; draw(); }
     const M = S.M; if (M) {
-      S.acc = Math.min(0.2, S.acc + Math.min(dt, 0.1) * S.speed); let fast = 0; while (S.acc >= STEP) { S.acc -= STEP; step(M); if (++S.n % 4 === 0) for (const T of M.things) if (T.body && !T.gone && TRACE[T.p.k] && T.body.isAwake() && view.trail.length < 5000) { const v = T.body.getLinearVelocity(); if (v.x * v.x + v.y * v.y > 0.05) { const q = T.body.getPosition(); view.trail.push([q.x, q.y, TRACE[T.p.k]!]); } } }
+      S.acc += dt * S.speed; let fast = 0; while (S.acc >= STEP) { S.acc -= STEP; step(M); if (++S.n % 4 === 0) for (const T of M.things) if (T.body && !T.gone && TRACE[T.p.k] && T.body.isAwake() && view.trail.length < 5000) { const v = T.body.getLinearVelocity(); if (v.x * v.x + v.y * v.y > 0.05) { const q = T.body.getPosition(); view.trail.push([q.x, q.y, TRACE[T.p.k]!]); } } }
       for (const e of M.ev) { view.event(e); const n = performance.now(); if (n - (S.last[e.k] ?? 0) > (e.k === 'ring' ? 200 : 60)) { S.last[e.k] = n; SND[e.k]?.(); } } M.ev.length = 0;
       for (const T of M.things) for (const b of T.body && !T.gone ? [T.body, ...T.extra] : []) if (b.getType() === 'dynamic') { const v = b.getLinearVelocity(); fast = Math.max(fast, Math.abs(v.x) + Math.abs(v.y), T.lit > 0 || (T.p.k === 'hang' && T.joint && T.hit > 0) ? 9 : 0); } S.quiet = fast < 0.12 ? S.quiet + dt * S.speed : 0;
       if (S.quiet > 1.6 && !S.told && !M.won) { S.told = true; tip(maker ? 'Everything has stopped.' : 'Everything has stopped. Press Stop, move something and try again.', 8); }
@@ -96,7 +96,7 @@ function Bench({ level, title, theme, maker, next, onSolved, onSave, onTry, onQu
     const gh: Ghost[] = []; if (!M) { if (S.hint) { const miss = level.plan.filter((p) => !S.parts.some((q) => near(p, q))); for (const p of miss.slice(0, S.hint)) gh.push({ p, k: 'hint' }); } if (S.drag && S.drag.seen) gh.push({ p: S.drag.p, k: S.drag.ok ? 'move' : 'bad' }); }
     const hide = S.drag?.seen ? S.drag.home : null; view.draw(c, el.width, el.height, dt, { parts: hide ? all().filter((p) => p !== hide) : all(), M, theme, sel: hide ? null : S.sel, ghosts: gh.filter((g) => g.k !== 'bad' || (g.p.x > 0 && g.p.x < W && g.p.y > -0.5 && g.p.y < H)), fixed: fixed.length });
     if (maker && !M) for (const p of S.given) { const [w, h, dy] = area(p); c.fillStyle = '#ffd166'; c.font = `700 ${Math.round(view.S * 0.5)}px sans-serif`; c.textAlign = 'center'; c.fillText('★', view.X(p.x + w / 2), view.Y(p.y + dy + h / 2)); }
-  });
+  }, [], LAG);
   if (typeof localStorage !== 'undefined' && localStorage.getItem('openplay:e2e')) (window as any).__kz = { S, view, start, draw, level, px: (x: number, y: number) => { const r = cv.current!.getBoundingClientRect(), k = r.width / cv.current!.width; return [r.left + view.X(x) * k, r.top + view.Y(y) * k]; } };
   // ---- the picture around the board
   const M = S.M, sel = S.sel, rect = sel && !M && !S.drag?.seen && cv.current ? (() => { const k = cv.current!.clientWidth / cv.current!.width, [w, h, dy] = area(sel), a = (sel.a * Math.PI) / 180, hh = Math.abs(Math.sin(a)) * w + Math.abs(Math.cos(a)) * h, top = view.Y(sel.y + dy + hh / 2) * k, low = view.Y(sel.y + dy - hh / 2) * k; return { x: view.X(sel.x) * k, top, low }; })() : null, kinds = maker ? [...KINDS, 'wall' as Kind] : (Object.keys(level.tray) as Kind[]);

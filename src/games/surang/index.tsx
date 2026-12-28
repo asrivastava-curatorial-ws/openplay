@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import './style.css';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk } from '../../core/store';
-import { useLoop } from '../../kits/arcade';
+import { useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { blip, hush, run, Tune, type Song } from '../../kits/chip';
 import { BOOKS } from './levels';
 import { BOTH, H, W, fromText, left, newGame, step, tile, toText, type Game, type Input, type Level } from './engine';
@@ -12,8 +12,8 @@ import { Guide, asleep } from './guide';
 import { solve } from './solve';
 import { View, type Look, type Screen } from './view';
 
-interface Prefs { modern: boolean; screen: Screen; lines: boolean; pace: number; two: boolean; music: boolean; done: Record<string, number>; last: [string, number]; mine: { name: string; text: string }[] }
-const BASE: Prefs = { modern: false, screen: 'colour', lines: true, pace: 1, two: false, music: false, done: {}, last: ['old', 0], mine: [] };
+interface Prefs { modern: boolean; screen: Screen; lines: boolean; /** steps a second */ speed: number; pace: number; two: boolean; music: boolean; done: Record<string, number>; last: [string, number]; mine: { name: string; text: string }[] }
+const BASE: Prefs = { modern: false, screen: 'colour', lines: true, speed: 46, pace: 1, two: false, music: false, done: {}, last: ['old', 0], mine: [] };
 const SONG: Song = { bpm: 118, voices: [{ notes: 'a2 . a2 . e2 . g2 . a2 . a2 . c3 . b2 g2 f2 . f2 . c2 . e2 . g2 . g2 . d2 e2 g2 .', type: 'triangle', vol: 0.16 }, { notes: 'a4 - . c5 b4 . a4 . g4 - . e4 a4 - - . f4 - . a4 g4 . f4 . e4 - g4 . b4 - - .', type: 'square', vol: 0.028 }], drums: 'k.h.s.h.k.hks.hh' };
 const SND: Record<string, () => void> = {
   step: () => blip(150 + Math.random() * 30, 0.02, { vol: 0.03 }), dig: () => { hush(0.16, 900, { vol: 0.3, slide: 0.4 }); blip(220, 0.12, { slide: 0.5, vol: 0.05 }); }, fill: () => hush(0.5, 300, { vol: 0.16 }),
@@ -36,7 +36,7 @@ interface PlayProps { level: Level; no: number; prefs: Prefs; show?: boolean; at
 function Play({ level, no, prefs, show, attract, carry, onDone, onQuit, onShow, onRestart }: PlayProps) {
   const box = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), view = useMemo(() => new View(), []);
   const g = useMemo(() => newGame(show ? asleep(level) : level, (Math.random() * 1e9) | 0, { ...carry, coop: prefs.two && !show, pace: prefs.pace }), [level]), guide = useMemo(() => (show ? new Guide(level) : null), [level]);
-  const keys = useRef(new Set<string>()), taps = useRef(new Set<string>()), touch = useRef<Input>({}), st = useRef({ acc: 0, iris: 0, begun: !!show, end: 0, told: false }).current;
+  const keys = useRef(new Set<string>()), taps = useRef(new Set<string>()), touch = useRef<Input>({}), st = useRef({ acc: 0, iris: 0, begun: !!show, end: 0, told: false, was: [] as number[][] }).current;
   const [paused, setPaused] = useState(false), [msg, setMsg] = useState(show || attract ? '' : 'Press any key to begin');
   const look: Look = { modern: prefs.modern, screen: prefs.screen, lines: prefs.lines };
   useEffect(() => {
@@ -45,7 +45,7 @@ function Play({ level, no, prefs, show, attract, carry, onDone, onQuit, onShow, 
     const u = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase()), b = () => { keys.current.clear(); touch.current = {}; };
     addEventListener('keydown', d); addEventListener('keyup', u); addEventListener('blur', b); return () => { removeEventListener('keydown', d); removeEventListener('keyup', u); removeEventListener('blur', b); };
   }, []);
-  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = Math.min(2, devicePixelRatio || 1); c.width = Math.max(1, Math.round(el.clientWidth * q)); c.height = Math.max(1, Math.round(el.clientHeight * q)); }; const r = new ResizeObserver(fit); r.observe(el); fit(); return () => r.disconnect(); }, []);
+  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = sharp(el.clientWidth, el.clientHeight); c.width = Math.max(1, Math.round(el.clientWidth * q)); c.height = Math.max(1, Math.round(el.clientHeight * q)); }; return onFit(el, fit); }, []);
   const read = (): Input[] => {
     if (guide) return [guide.input(g)];
     const one: Input = { ...touch.current }, two: Input = {};
@@ -59,11 +59,18 @@ function Play({ level, no, prefs, show, attract, carry, onDone, onQuit, onShow, 
   useLoop((dt) => {
     const c = cv.current, q = c?.getContext('2d'); if (!c || !q) return;
     st.iris = Math.min(1, st.iris + dt * 1.5);
-    if (!paused && st.begun && st.iris >= 1 && !g.done) { st.acc = Math.min(0.1, st.acc + dt * (show && !attract ? 1.6 : 1)); while (st.acc >= 1 / 60) { st.acc -= 1 / 60; step(g, read()); if (g.done) break; } }
+    if (!paused && st.begun && st.iris >= 1 && !g.done) {
+      st.acc += dt * prefs.speed * (show && !attract ? 1.6 : 1);
+      while (st.acc >= 1) { st.acc--; st.was = [...g.heroes, ...g.guards].map((a) => [a.x, a.y]); step(g, read()); if (g.done) break; }
+    }
     for (const e of g.ev) { view.event(e); if (!attract) SND[e.k]?.(); if (e.k === 'exit' && !show) { setMsg(g.lv.tiles.includes('^') ? 'The way out is open: climb to the top!' : 'All the gold! Climb to the top!'); setTimeout(() => setMsg((m) => (m.includes('top') ? '' : m)), 2600); } } g.ev.length = 0;
     let iris = st.iris; if (g.done || (show && guide && !guide.ok)) { st.end += dt; iris = Math.max(0, 1 - Math.max(0, st.end - 0.5) * 1.7); if (st.end > 1.2 && !st.told) { st.told = true; onDone(g.done === 'won' ? 'won' : 'dead', g); } }
+    // between two steps everybody is drawn on the way from one place to the next, so that nobody jerks
+    const all = [...g.heroes, ...g.guards], at = all.map((a) => [a.x, a.y]), f = g.done ? 1 : Math.min(1, st.acc);
+    all.forEach((a, i) => { const w = st.was[i]; if (w && Math.abs(a.x - w[0]) + Math.abs(a.y - w[1]) < 8) { a.x = w[0] + (a.x - w[0]) * f; a.y = w[1] + (a.y - w[1]) * f; } });
     view.draw(q, c.width, c.height, g, paused ? 0 : dt, look, { iris, name: level.name, lives: g.lives, no });
-  });
+    all.forEach((a, i) => { [a.x, a.y] = at[i]; });
+  }, [], LAG);
   if (typeof localStorage !== 'undefined' && localStorage.getItem('openplay:e2e')) (window as any).__sg = { g, st };
   const hold = (k: keyof Input) => ({ onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); touch.current[k] = true; if (!st.begun) { st.begun = true; setMsg(''); } }, onPointerUp: () => { touch.current[k] = false; }, onPointerCancel: () => { touch.current[k] = false; }, onContextMenu: (e: Event) => e.preventDefault() });
   const has = (k: string) => level.items.some((i) => i.k === k);
@@ -86,7 +93,7 @@ function Maker({ prefs, set, start, onPlay, onQuit }: { prefs: Prefs; set(p: Par
   const [at, setAt] = useState(start), cur = prefs.mine[at] ?? { name: 'My level', text: BLANK }, [text, setText] = useState(cur.text), [name, setName] = useState(cur.name), [tool, setTool] = useState('#'), [note, setNote] = useState(''), [io, setIo] = useState<string | null>(null);
   const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), view = useMemo(() => new View(), []), now = useRef(text), down = useRef(false), undo = useRef<string[]>([]); now.current = text;
   const lv = useMemo(() => fromText(name, text), [text, name]), g = useMemo(() => newGame(lv, 1), [lv]);
-  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = Math.min(2, devicePixelRatio || 1); c.width = Math.max(1, el.clientWidth * q); c.height = Math.max(1, el.clientHeight * q); }; const r = new ResizeObserver(fit); r.observe(el); fit(); return () => r.disconnect(); }, []);
+  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = sharp(el.clientWidth, el.clientHeight); c.width = Math.max(1, el.clientWidth * q); c.height = Math.max(1, el.clientHeight * q); }; return onFit(el, fit); }, []);
   useLoop((dt) => { const c = cv.current, q = c?.getContext('2d'); if (c && q) view.draw(q, c.width, c.height, g, dt, { modern: prefs.modern, screen: 'colour', lines: false }, { name, lives: 0, no: at + 1, edit: true }); });
   const save = (t = text, n = name) => { const mine = prefs.mine.slice(); mine[Math.min(at, mine.length)] = { name: n.trim() || 'My level', text: t }; set({ mine }); if (at > mine.length - 1) setAt(mine.length - 1); };
   const put = (e: PointerEvent) => {
@@ -132,11 +139,12 @@ function Surang({ onEnd }: GameProps) {
         {opt('Look', p.modern, [[false, '1983'], [true, 'Modern']], (modern) => set({ modern }))}
         {!p.modern && opt('Screen', p.screen, [['colour', 'Colour'], ['green', 'Green'], ['amber', 'Amber'], ['white', 'White']], (screen) => set({ screen }))}
         {!p.modern && opt('Lines', p.lines, [[true, 'On'], [false, 'Off']], (lines) => set({ lines }))}
+        {opt('Speed', p.speed, [[36, 'Calm'], [46, 'Classic'], [58, 'Fast']], (speed) => set({ speed }))}
         {opt('Watchmen', p.pace, [[0.7, 'Sleepy'], [1, 'Normal'], [1.25, 'Quick']], (pace) => set({ pace }))}
         {opt('Players', p.two, [[false, 'One'], [true, 'Two together']], (two) => set({ two }))}
         {opt('Music', p.music, [[true, 'On'], [false, 'Off']], (music) => set({ music }))}</>}
       {scr.s === 'pick' && <><h2>{B!.name}</h2><p>Every level is open. Start anywhere.</p><div class="sg-grid">{B!.levels.map((l, i) => <button key={i} class={p.done[B!.id + i] !== undefined ? 'done' : ''} onClick={() => start(B!.id, i)}><Mini l={l} />{i + 1}. {l.name}</button>)}</div><button onClick={() => go({ s: 'title' })}>← Back</button></>}
-      {scr.s === 'won' && <><h2>{scr.i + 1 < B!.levels.length ? 'Out with the gold!' : scr.b === 'mine' ? 'Your level is beaten!' : `${B!.name} is empty!`}</h2><p>{B!.levels[scr.i].name} · {scr.g.score} points · {Math.floor(scr.g.t / 60)} seconds</p><div class="sg-row">{scr.i + 1 < B!.levels.length && <button class="hot" autoFocus onClick={() => start(scr.b, scr.i + 1, false)}>Next: {B!.levels[scr.i + 1].name}</button>}<button onClick={() => start(scr.b, scr.i)}>Play again</button><button onClick={() => go(scr.b === 'mine' ? { s: 'make', i: scr.i } : { s: 'pick', b: scr.b })}>{scr.b === 'mine' ? 'Workshop' : 'Levels'}</button></div></>}
+      {scr.s === 'won' && <><h2>{scr.i + 1 < B!.levels.length ? 'Out with the gold!' : scr.b === 'mine' ? 'Your level is beaten!' : `${B!.name} is empty!`}</h2><p>{B!.levels[scr.i].name} · {scr.g.score} points · {Math.floor(scr.g.t / p.speed)} seconds</p><div class="sg-row">{scr.i + 1 < B!.levels.length && <button class="hot" autoFocus onClick={() => start(scr.b, scr.i + 1, false)}>Next: {B!.levels[scr.i + 1].name}</button>}<button onClick={() => start(scr.b, scr.i)}>Play again</button><button onClick={() => go(scr.b === 'mine' ? { s: 'make', i: scr.i } : { s: 'pick', b: scr.b })}>{scr.b === 'mine' ? 'Workshop' : 'Levels'}</button></div></>}
       {scr.s === 'over' && <><h2>The watchmen have you</h2><p>{scr.g.score} points. The level is still there: try again with five new lives.</p><div class="sg-row"><button class="hot" autoFocus onClick={() => start(scr.b, scr.i)}>Try again</button><button onClick={() => go(scr.b === 'mine' ? { s: 'make', i: scr.i } : { s: 'pick', b: scr.b })}>Back</button></div></>}
     </div>
   </div>;

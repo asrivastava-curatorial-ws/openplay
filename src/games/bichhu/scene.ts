@@ -6,6 +6,7 @@ import { Kit } from '../../kits/kit3d';
 import type { StageDef } from './world';
 import type { Actor, Game, Ray, V3 } from './game';
 import { Atlas, addObj, GROUND, GROUND_SCALE, SKIES, skyTexture, propModel, person, lookFor, reach, HIP, type Rig, type M } from './models';
+import { sharp } from '../../kits/arcade';
 
 const glowTex = (() => { let t: THREE.Texture | null = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.65)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); t = new THREE.CanvasTexture(c); return t; }; })();
 const smokeTex = (() => { let t: THREE.Texture | null = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; for (let i = 0; i < 9; i++) { const x = 20 + Math.random() * 24, y = 20 + Math.random() * 24, r = 10 + Math.random() * 14; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); } t = new THREE.CanvasTexture(c); return t; }; })();
@@ -45,7 +46,7 @@ interface Puff { s: THREE.Sprite; v: THREE.Vector3; life: number; max: number; g
 
 export class Scene {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, 1.5, 0.1, 600);
-  el: HTMLElement; w = 1; h = 1; dpr = 1; atlas = new Atlas();
+  el: HTMLElement; w = 1; h = 1; atlas = new Atlas();
   sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; private flash: THREE.PointLight;
   private rigs = new Map<number, Rig>(); private propObjs: (THREE.Object3D | null)[] = [];
   private sparks: Points; private chips: Points; private glassP: Points; private embers: Points;
@@ -57,8 +58,6 @@ export class Scene {
   constructor(el: HTMLElement, stage: StageDef) {
     this.el = el; this.stage = stage;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.dpr = Math.min(window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2, devicePixelRatio || 1);
-    this.renderer.setPixelRatio(this.dpr);
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.appendChild(this.renderer.domElement);
@@ -145,7 +144,7 @@ export class Scene {
   resize() {
     const w = this.el.clientWidth || 800, h = this.el.clientHeight || 600;
     this.w = w; this.h = h;
-    this.renderer.setSize(w, h, false);
+    this.renderer.setPixelRatio(sharp(w, h, window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2)); this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   }
 

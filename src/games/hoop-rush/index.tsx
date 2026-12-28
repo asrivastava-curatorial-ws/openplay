@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { clockText, newGame, step, type Game, type Pad } from './engine';
 import { TEAMS, View } from './view';
 
@@ -29,9 +29,9 @@ function Arena({ prefs, level, seed, sfx, onEnd, onMenu }: { prefs: Prefs; level
   const keys = useKeys((k) => { if (k === 'Escape' || k === 'p' || k === 'P') setPaused((p) => !p); });
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
   const read = (map: typeof ONE, withTouch: boolean): Pad => {
     const k = keys.current, has = (l: string[]) => l.some((x) => k.has(x)), t = touch.current;
@@ -47,7 +47,7 @@ function Arena({ prefs, level, seed, sfx, onEnd, onMenu }: { prefs: Prefs; level
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.1; setHud({ score: [...g.score], clock: clockText(g), quarter: g.quarter, shot: Math.ceil(g.shot) }); }
     if (g.phase === 'over' && !st.reported && g.phaseT > 1.2) { st.reported = true; onEnd(g); }
-  });
+  }, [], LAG);
   const hold = (k: keyof Pad) => ({ onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); touch.current[k] = true; }, onPointerUp: () => { touch.current[k] = false; }, onPointerCancel: () => { touch.current[k] = false; }, onContextMenu: (e: Event) => e.preventDefault() });
   const timed = !FORMAT[prefs.format][1];
   return (

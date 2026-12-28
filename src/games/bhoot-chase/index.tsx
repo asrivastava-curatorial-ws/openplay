@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { beep, type SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { GHOSTS, newGame, step, type Dir, type Game, type Ghost } from './engine';
 import { MAZES } from './mazes';
 import { View, bhoot, treat } from './view';
@@ -18,9 +18,9 @@ const JINGLE = [523, 587, 659, 784, 880, 784, 659, 784, 1047, 880, 784, 659, 587
 function useFit(box: { current: HTMLDivElement | null }, ref: { current: HTMLCanvasElement | null }) {
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 400, h = el.clientHeight || 500; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || 400, h = el.clientHeight || 500; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
 }
 
@@ -56,7 +56,7 @@ function Play({ start, diff, seed, sfx, hi, onOver, onQuit }: { start: number; d
       if (g.phase === 'over' && g.phaseT > 1.5 && !st.reported) { st.reported = true; onOver(g); }
     }
     view.draw(ctx, c.width, c.height, g, hi, now);
-  });
+  }, [], LAG);
   // swipe or drag anywhere to steer
   const down = (e: PointerEvent) => { st.swipe = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); };
   const move = (e: PointerEvent) => {

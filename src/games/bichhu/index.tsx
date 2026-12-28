@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { GUNS, LIVES, bonus, accuracy, choose, chest, hostile, jump, newGame, probe, reload, step, trigger, type Game, type Ray, type V3 } from './game';
 import { STAGES } from './stages';
 import type { StageDef } from './world';
@@ -31,7 +31,7 @@ function Bichhu({ options, seed, sfx, level, onEnd }: GameProps) {
   const [, tick] = useState(0);
   const wrap = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), over = useRef<HTMLCanvasElement>(null);
   const S = useRef({
-    g: null as Game | null, st: null as StageDef | null, sc: null as Scene | null, acc: 0, sig: '', introT: 0,
+    g: null as Game | null, st: null as StageDef | null, sc: null as Scene | null, acc: 1 / 120, sig: '', introT: 0,
     mouse: { x: -99, y: -99, in: false, touch: false }, firing: false, fireAt: { x: 0, y: 0 }, marks: [] as { x: number; y: number; t: number; hit: boolean }[],
     titleT: 9, title: '', overT: -1, ended: false, continued: false, continues: 0, carry: { score: 0, lives: LIVES[diff] }, hurtT: 9, emptyT: 0, autoT: 0, clear: null as Clear | null, view: { w: 800, h: 500 }, card: 'intro' as string,
   }).current;
@@ -56,10 +56,10 @@ function Bichhu({ options, seed, sfx, level, onEnd }: GameProps) {
     let w = W, h = H;
     if (W / H < MIN_ASPECT) h = Math.round(W / MIN_ASPECT); else if (W / H > MAX_ASPECT) w = Math.round(H * MAX_ASPECT);
     b.style.width = w + 'px'; b.style.height = h + 'px';
-    const dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const dpr = sharp(w, h); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
     S.view = { w, h }; S.sc?.resize();
   };
-  useEffect(() => { const ro = new ResizeObserver(fit); if (wrap.current) ro.observe(wrap.current); fit(); return () => ro.disconnect(); }, []);
+  useEffect(() => (wrap.current ? onFit(wrap.current, () => fit()) : undefined), []);
 
   // ---- shooting
   const jitter = (r: Ray, s: number): Ray => { const d: V3 = [r.d[0] + (Math.random() - 0.5) * 2 * s, r.d[1] + (Math.random() - 0.5) * 2 * s, r.d[2] + (Math.random() - 0.5) * 2 * s], l = Math.hypot(...d); return { o: r.o, d: [d[0] / l, d[1] / l, d[2] / l] }; };
@@ -112,11 +112,11 @@ function Bichhu({ options, seed, sfx, level, onEnd }: GameProps) {
     if (running) {
       if (S.card === 'intro' && (S.introT += dt) > 2.8) setCard('none');
       S.acc += dt; let n = 0;
-      while (S.acc >= STEP && n++ < 6) {
+      while (S.acc >= STEP && n++ < 20) {
         S.acc -= STEP; step(g, st, STEP);
         if (S.firing && g.gun === 'auto' && g.cool <= 0 && g.ammo > 0) shootAt(S.fireAt.x, S.fireAt.y);
       }
-      if (S.acc > STEP * 6) S.acc = 0;
+      if (S.acc > STEP * 20) S.acc = 0;
       if (g.ammo === 0 && g.gun === 'pistol' && autoReload) { S.autoT += dt; if (S.autoT > 0.25) { doReload(); S.autoT = 0; } }
       S.titleT += dt; S.hurtT += dt; S.emptyT += dt;
       for (const e of g.events) {
@@ -141,7 +141,7 @@ function Bichhu({ options, seed, sfx, level, onEnd }: GameProps) {
     const boss = g.boss && g.boss.st !== 'dead' && g.boss.st !== 'gone' ? Math.ceil((g.boss.hp / g.boss.max) * 40) : -1;
     const sig = `${g.score}|${g.lives}|${g.combo}|${g.gun}|${g.ammo}|${boss}|${g.phase === 'choose'}`;
     if (sig !== S.sig) { S.sig = sig; tick((t) => t + 1); }
-  });
+  }, [], LAG);
 
   // ---- the layer over the picture: rings, warnings, crosshair, popups, flashes
   const draw = (g: Game, st: StageDef, sc: Scene, dt: number) => {

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { clock, newMatch, step, type Match, type Pad } from './engine';
 import { KITS, View } from './view';
 
@@ -35,11 +35,11 @@ function Pitch({ prefs, seed, level, sfx, onEnd, onMenu }: { prefs: Prefs; seed:
   const keys = useKeys((k) => { if (k === 'Escape' || k === 'p' || k === 'P') setPaused((p) => !p); });
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
+    const off2 = onFit(el, fit);
     const blur = () => setPaused(true);
     addEventListener('blur', blur);
-    return () => { ro.disconnect(); removeEventListener('blur', blur); };
+    return () => { off2(); removeEventListener('blur', blur); };
   }, []);
   const read = (map: typeof ONE, touch: boolean): Pad => {
     const k = keys.current, has = (l: string[]) => l.some((x) => k.has(x));
@@ -62,7 +62,7 @@ function Pitch({ prefs, seed, level, sfx, onEnd, onMenu }: { prefs: Prefs; seed:
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.1; setHud({ score: [...m.score], clock: clock(m), half: m.half, phase: m.phase, stick: st.stick ? { x: st.stick.x, y: st.stick.y, dx: st.stick.dx, dy: st.stick.dy } : null }); }
     if (m.phase === 'over' && !st.reported && m.phaseT > 1.5) { st.reported = true; onEnd(m); }
-  });
+  }, [], LAG);
   // touch: drag on the left half for a joystick; buttons on the right
   const down = (e: PointerEvent) => {
     const el = box.current!, r = el.getBoundingClientRect();

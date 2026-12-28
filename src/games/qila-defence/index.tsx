@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { ENEMIES, MAPS, TOWERS, TOWER_KINDS, WAVES, build, canBuild, newGame, rangeOf, sell, sellValue, stars, startWave, step, towerAt, upgrade, upgradeCost, type Aim, type EnemyKind, type Game, type Tower, type TowerKind } from './engine';
 import { View, background, enemySprite, towerSprite } from './view';
 
@@ -15,9 +15,9 @@ const AIMS: [Aim, string][] = [['first', 'First'], ['strong', 'Strongest'], ['cl
 function useFit(box: { current: HTMLDivElement | null }, ref: { current: HTMLCanvasElement | null }) {
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 600, h = el.clientHeight || 400; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || 600, h = el.clientHeight || 400; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
 }
 function Icon({ draw, size = 40 }: { draw(x: CanvasRenderingContext2D, s: number): void; size?: number }) {
@@ -40,7 +40,7 @@ function Play({ map, diff, seed, sfx, prog, setProg, onDone, onQuit }: { map: nu
   const [speed, setSpeed] = useState(prog.speed || 1);
   const [paused, setPaused] = useState(false);
   const [, setTick] = useState(0);
-  const st = useRef({ acc: 0, hover: null as [number, number] | null, hudT: 0, done: false, hp: '' }).current;
+  const st = useRef({ acc: 1 / 120, hover: null as [number, number] | null, hudT: 0, done: false, hp: '' }).current;
   const sel = selId != null ? g.towers.find((t) => t.id === selId) ?? null : null;
   const refresh = () => setTick((n) => n + 1);
   const setSpd = (v: number) => { setSpeed(v); setProg({ ...prog, speed: v }); };
@@ -61,7 +61,7 @@ function Play({ map, diff, seed, sfx, prog, setProg, onDone, onQuit }: { map: nu
     if (!paused) {
       st.acc += dt * speed;
       let n = 0;
-      while (st.acc >= STEP && n++ < 12) { st.acc -= STEP; step(g, STEP); }
+      while (st.acc >= STEP && n++ < 60) { st.acc -= STEP; step(g, STEP); }
       const seen = new Set<string>();
       for (const e of g.events) { if (seen.has(e)) continue; seen.add(e); const s = SND[e]; if (s) sfx.play(s[0], s[1]); }
       g.events.length = 0;
@@ -72,7 +72,7 @@ function Play({ map, diff, seed, sfx, prog, setProg, onDone, onQuit }: { map: nu
     st.hudT -= dt;
     const sig = `${g.gold}|${g.lives}|${g.wave}|${g.phase}|${g.queue.length > 0}`;
     if (st.hudT <= 0 && sig !== st.hp) { st.hudT = 0.12; st.hp = sig; refresh(); }
-  });
+  }, [], LAG);
   const tileOf = (e: PointerEvent) => { const r = ref.current!.getBoundingClientRect(), dpr = ref.current!.width / r.width; return view.tileAt((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr); };
   const click = (e: PointerEvent) => {
     const [tx, ty] = tileOf(e);

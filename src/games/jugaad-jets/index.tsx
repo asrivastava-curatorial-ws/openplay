@@ -21,6 +21,7 @@ import { Pic, ItemPic, MapPic, RobotPic, fontsReady } from './pics';
 import { creature, type C } from './art';
 import { Sound } from './sound';
 import { Title } from './title';
+import { Clock, LAG, onFit, sharp } from '../../kits/arcade';
 
 // ------------------------------------------------------------------ what is remembered
 interface Prefs { look: number; paint: number; mode: Exclude<ModeK, 'workshop'>; map: string; players: number; level: 1 | 2 | 3; teams: boolean; target: number; minutes: number; kite: number; gravity: number; steam: number; damage: number; crates: number; start: LauncherK; tapes: boolean; batsOnly: boolean; friendly: boolean; music: boolean; musicVol: number; assist: number; shake: boolean; taught: boolean; best: number }
@@ -95,14 +96,14 @@ function Stage({ g, me, run, host, guest, p, set, sound, onOver, onLeave, onRest
   useEffect(() => {
     const el = box.current, canvas = cv.current; if (!el || !canvas) return; document.body.classList.add('jj-bare');
     const k = new Match({ canvas, sound, host, guest, assist: p.assist, shake: p.shake, onPause: () => setPaused((v) => !v), onOver: () => over.current() }); m.current = k;
-    let raf = 0, last = 0, alive = true, shown = -1;
-    const size = () => { const s = probe.current ? getComputedStyle(probe.current) : null, n = (v?: string) => parseFloat(v || '0') || 0; k.resize(Math.max(200, el.clientWidth), Math.max(160, el.clientHeight), Math.min(2, devicePixelRatio || 1), [n(s?.paddingTop), n(s?.paddingRight), n(s?.paddingBottom), n(s?.paddingLeft)]); };
-    const loop = (t: number) => { if (!alive) return; const dt = last ? (t - last) / 1000 : 1 / 60; last = t; if (!document.hidden) { try { k.frame(dt); } catch (e) { console.error(e); alive = false; return; } const q = Math.floor(k.ready * 20); if (q !== shown) { shown = q; setPart(k.ready); } } raf = requestAnimationFrame(loop); };
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => size()) : null; size(); ro?.observe(el);
+    let raf = 0, alive = true, shown = -1; const clock = new Clock(LAG);
+    const size = () => { const s = probe.current ? getComputedStyle(probe.current) : null, n = (v?: string) => parseFloat(v || '0') || 0; k.resize(Math.max(200, el.clientWidth), Math.max(160, el.clientHeight), sharp(el.clientWidth, el.clientHeight), [n(s?.paddingTop), n(s?.paddingRight), n(s?.paddingBottom), n(s?.paddingLeft)]); };
+    const loop = (t: number) => { if (!alive) return; const dt = clock.next(t); if (!document.hidden) { try { k.frame(dt); } catch (e) { console.error(e); alive = false; return; } const q = Math.floor(k.ready * 20); if (q !== shown) { shown = q; setPart(k.ready); } } raf = requestAnimationFrame(loop); };
+    const off2 = onFit(el, size);
     fontsReady().then(() => { if (!alive) return; k.start(g, me); raf = requestAnimationFrame(loop); });
     const hide = () => { if (document.hidden && !guest && !host?.people.length) setPaused(true); }; document.addEventListener('visibilitychange', hide);
     try { if (localStorage.getItem('openplay:e2e')) (window as any).__jj = { m: k, get g() { return k.g; } }; } catch { /* no storage */ }
-    return () => { alive = false; cancelAnimationFrame(raf); ro?.disconnect(); document.removeEventListener('visibilitychange', hide); k.dispose(); m.current = null; document.body.classList.remove('jj-bare'); };
+    return () => { alive = false; cancelAnimationFrame(raf); off2(); document.removeEventListener('visibilitychange', hide); k.dispose(); m.current = null; document.body.classList.remove('jj-bare'); };
   }, [run]);
   useEffect(() => { if (m.current) { m.current.paused = paused; m.current.ctl.live = !paused; if (paused) m.current.ctl.clear(); } }, [paused]);
   useEffect(() => { if (m.current) { m.current.ctl.assist = p.assist; m.current.view.calm = !p.shake; } }, [p.assist, p.shake]);

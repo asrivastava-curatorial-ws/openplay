@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { LEVELS, SECRET, levelBonus, newGame, step, type Game } from './engine';
 import { Renderer, VH, preview } from './view';
 
@@ -67,13 +67,13 @@ function Play({ level, carry, sfx, onDone, onQuit, onRestart }: { level: number;
   useEffect(() => {
     const c = ref.current!, el = box.current!;
     const fit = () => {
-      const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 320, h = el.clientHeight || 240;
+      const dpr = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || 320, h = el.clientHeight || 240;
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px';
       r.resize((w / h) * VH);
       setInset(Math.max(0, (h - VH * Math.min(w / r.vw, h / VH)) / 2));
     };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
   const input = (): Inp => {
     const o = { ...touch.current };
@@ -100,7 +100,7 @@ function Play({ level, carry, sfx, onDone, onQuit, onRestart }: { level: number;
     }
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.1; setHud(snap(g)); setMsg(g.msgT > 0 ? g.msg : ''); }
-  });
+  }, [], LAG);
   const hold = (k: keyof Inp) => ({
     onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); touch.current[k] = true; },
     onPointerUp: () => { touch.current[k] = false; },

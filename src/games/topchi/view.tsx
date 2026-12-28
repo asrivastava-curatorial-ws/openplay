@@ -6,7 +6,7 @@ import '@fontsource/baloo-2/800.css';
 import './style.css';
 import type { CustomViewProps } from '../../core/types';
 import { disk } from '../../core/store';
-import { useLoop } from '../../kits/arcade';
+import { useLoop, onFit, sharp } from '../../kits/arcade';
 import { blip, hush, run } from '../../kits/chip';
 import { CREAM, FONT, INK, SHOUT, disc, line, mix, newCanvas, part, shade, type C } from '../jugaad-jets/art';
 import { themeOf } from '../jugaad-jets/scenery';
@@ -172,7 +172,7 @@ export default function View({ view: s, interactive, seat, names, hint, onAction
   const own = u ? WK.filter((k) => has(u, k)) : [], next = (d: number) => { const i = own.indexOf(now.current.w); set({ w: own[(i + d + own.length) % own.length] }); };
   const act = useRef({ fire, drive, next, set }); act.current = { fire, drive, next, set };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.closest?.('input,textarea')) return; const q = now.current, A = act.current, n = e.shiftKey ? 5 : 1; let hit = true; switch (e.key) { case 'ArrowLeft': A.set({ a: q.a + n }); break; case 'ArrowRight': A.set({ a: q.a - n }); break; case 'ArrowUp': A.set({ p: q.p + n }); break; case 'ArrowDown': A.set({ p: q.p - n }); break; case ' ': case 'Enter': if (!e.repeat) A.fire(); break; case 'a': case 'A': A.drive(-1); break; case 'd': case 'D': A.drive(1); break; case 'Tab': case 'e': A.next(1); break; case 'q': A.next(-1); break; default: hit = false; } if (hit) e.preventDefault(); }; if (mine) addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [mine]);
-  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = Math.min(2, devicePixelRatio || 1); c.width = Math.max(1, Math.round(el.clientWidth * q)); c.height = Math.max(1, Math.round(el.clientHeight * q)); }; const r = new ResizeObserver(fit); r.observe(el); fit(); return () => r.disconnect(); }, []);
+  useEffect(() => { const el = box.current!, c = cv.current!; const fit = () => { const q = sharp(el.clientWidth, el.clientHeight); c.width = Math.max(1, Math.round(el.clientWidth * q)); c.height = Math.max(1, Math.round(el.clientHeight * q)); }; return onFit(el, fit); }, []);
   useLoop((dt) => { const c = cv.current, g = c?.getContext('2d'); if (c && g) st.draw(g, c.width, c.height, c.clientWidth || c.width, S0.current, dt, { names, aim: mine ? now.current : null, help, me: seat }); });
   if (typeof localStorage !== 'undefined' && localStorage.getItem('openplay:e2e')) (window as any).__tp = { s, st };
   const point = (e: PointerEvent) => { const c = cv.current!, r = c.getBoundingClientRect(), [x, y] = st.toWorld(((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height, c.width, c.height), gx = s.guns[seat].x, gy = top(s.ground, gx) + 19; let a = (Math.atan2(y - gy, x - gx) * 180) / Math.PI; if (a < 0) a = a < -90 ? 180 : 0; set({ a, p: Math.hypot(x - gx, y - gy) / 3 }); };

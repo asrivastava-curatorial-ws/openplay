@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CELL, N, SEG, V, WORLD, hash, heightAt, noise, pathAt, vegAt, type Area, type Course } from './terrain';
+import { sharp } from '../../kits/arcade';
 
 const OX = WORLD / 2, TEX = 1600;
 export type CamMode = 'chase' | 'eyes';
@@ -77,7 +78,6 @@ export class Forest {
   ready = false;
   constructor(private A: Area, private course: Course) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2, devicePixelRatio || 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
     const d = A.def;
     this.scene.fog = new THREE.FogExp2(d.sky.fog, d.sky.fogDensity);
@@ -260,7 +260,7 @@ export class Forest {
     this.placedAt = { x: cx, y: cy };
   }
 
-  resize(w: number, h: number) { this.renderer.setSize(w, h, false); this.camera.aspect = w / Math.max(1, h); this.camera.fov = w < h ? 78 : 66; this.camera.updateProjectionMatrix(); }
+  resize(w: number, h: number) { this.renderer.setPixelRatio(sharp(w, h, window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2)); this.renderer.setSize(w, h, false); this.camera.aspect = w / Math.max(1, h); this.camera.fov = w < h ? 78 : 66; this.camera.updateProjectionMatrix(); }
   update(x: number, y: number, yaw: number, speed: number, phase: number, mode: CamMode, look: number, dt: number) {
     const A = this.A, z = heightAt(A, x, y);
     if (Math.hypot(x - this.placedAt.x, y - this.placedAt.y) > 28) this.place(x, y);

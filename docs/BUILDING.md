@@ -50,7 +50,7 @@ npx tauri build --target universal-apple-darwin --bundles dmg    # on a Mac, for
 The results are in `src-tauri/target/release/bundle/`, for example:
 
 ```
-sudo apt install ./src-tauri/target/release/bundle/deb/OpenPlay_1.2.0_amd64.deb
+sudo apt install ./src-tauri/target/release/bundle/deb/OpenPlay_1.2.1_amd64.deb
 ```
 
 A `.deb` runs on the Ubuntu or Debian version it was built on and on newer ones. The releases are built
@@ -161,10 +161,10 @@ makes `dist/` into the installable version with an offline copy of every game. P
 ## Releases
 
 ```
-node scripts/version.mjs 1.2.0     # sets the version in all files
+node scripts/version.mjs 1.2.1     # sets the version in all files
 # describe it in CHANGELOG.md, commit, then:
-git tag v1.2.0
-git push origin main v1.2.0
+git tag v1.2.1
+git push origin main v1.2.1
 ```
 
 A tag that starts with `v` starts `.github/workflows/release.yml`. It builds:

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk } from '../../core/store';
 import { rng } from '../../core/rng';
-import { swipe } from '../../kits/arcade';
+import { swipe, onFit, sharp, Clock } from '../../kits/arcade';
 import { DEPTH, LANE, NEED, POWER_INFO, SEG_L, chaser, coinMesh, obstacle, pose, powerMesh, runner, segment, skyTexture, streetTexture, type ObKind, type PowerK } from './world';
 
 const SPAWN_Z = -150, SEGS = 9, GRAV = 34, MAX_COINS = 160;
@@ -31,7 +31,6 @@ function BazaarDash({ seed, sfx, onEnd }: GameProps) {
     const el = mount.current!;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setNoGL(true); return; }
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement); renderer.domElement.style.display = 'block';
@@ -115,8 +114,8 @@ function BazaarDash({ seed, sfx, onEnd }: GameProps) {
     const keyMap: Record<string, string> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'up' };
     const kd = (e: KeyboardEvent) => { const m = keyMap[e.key]; if (!m || e.repeat) return; e.preventDefault(); start(); act(m); };
     addEventListener('keydown', kd);
-    const resize = () => { const w = el.clientWidth || 300, h = el.clientHeight || 300; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 76 : 60; camera.updateProjectionMatrix(); };
-    const ro = new ResizeObserver(resize); ro.observe(el); resize();
+    const resize = () => { const w = el.clientWidth || 300, h = el.clientHeight || 300; renderer.setPixelRatio(sharp(w, h)); renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 76 : 60; camera.updateProjectionMatrix(); };
+    const off2 = onFit(el, resize);
     let extra = 0; // distance run while the double-score power was on counts twice
     const finish = (why: string) => {
       if (st.over) return;
@@ -126,10 +125,10 @@ function BazaarDash({ seed, sfx, onEnd }: GameProps) {
       if (isBest) disk.set('bazaar-dash:best', score);
       setTimeout(() => { setEnd({ why, score, coins: st.coins, dist: Math.floor(st.dist), best: isBest }); setPhase('over'); phaseRef.current = 'over'; onEnd({ score, text: `${why} Ran ${Math.floor(st.dist)} m and picked up ${st.coins} coins.` }); }, 1400);
     };
-    let raf = 0, last = performance.now(), hudT = 0;
+    let raf = 0, hudT = 0; const clock = new Clock();
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dt = clock.next(now);
       if (document.hidden) return;
       const running = phaseRef.current === 'run' && !st.over;
       if (running) {
@@ -231,7 +230,7 @@ function BazaarDash({ seed, sfx, onEnd }: GameProps) {
       renderer.render(scene, camera);
     };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); offSwipe(); removeEventListener('keydown', kd); renderer.dispose(); el.removeChild(renderer.domElement); };
+    return () => { cancelAnimationFrame(raf); off2(); offSwipe(); removeEventListener('keydown', kd); renderer.dispose(); el.removeChild(renderer.domElement); };
   }, [seed]);
 
   return (

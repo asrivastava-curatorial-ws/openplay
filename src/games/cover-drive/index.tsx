@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, LAG } from '../../kits/arcade';
 import { TEAMS, type BowlType, type Team } from './teams';
 import { HALF, KINDS, KIND_NAME, NO_CTL, bowlerChoices, bowlerType, humanBats, humanBowls, newMatch, oversText, pickBowler, resume, startMatch, step, strikerIdx, winner, type Ctl, type Dir, type Kind, type Match } from './engine';
 import type { Stadium } from './scene';
@@ -181,7 +181,7 @@ function Play({ prefs, level, seed, sfx, onDone, onAgain, onQuit }: { prefs: Pre
   });
 
   useEffect(() => {
-    let w: Stadium | null = null, ro: ResizeObserver | null = null, gone = false;
+    let w: Stadium | null = null, ro: (() => void) | null = null, gone = false;
     import('./scene').then(({ Stadium }) => {
       if (gone) return;
       try { w = new Stadium({ night: prefs.night, assist: level === 1 && !prefs.watch }); } catch { setNoGL(true); return; }
@@ -190,9 +190,9 @@ function Play({ prefs, level, seed, sfx, onDone, onAgain, onQuit }: { prefs: Pre
       el.prepend(w.renderer.domElement);
       w.renderer.domElement.className = 'ud-gl';
       const fit = () => w!.resize(el.clientWidth || 300, el.clientHeight || 300);
-      ro = new ResizeObserver(fit); ro.observe(el); fit();
+      ro = onFit(el, fit);
     }).catch(() => setNoGL(true));
-    return () => { gone = true; ro?.disconnect(); if (w) { w.renderer.domElement.remove(); w.dispose(); } world.current = null; };
+    return () => { gone = true; ro?.(); if (w) { w.renderer.domElement.remove(); w.dispose(); } world.current = null; };
   }, []);
   // watching: the toss settles itself
   useEffect(() => { if (toss.stage === 'auto') { const t = setTimeout(() => begin(coin === 'H' ? (cpuBats ? 0 : 1) : cpuBats ? 1 : 0), 2600); return () => clearTimeout(t); } }, [toss.stage]);
@@ -214,7 +214,7 @@ function Play({ prefs, level, seed, sfx, onDone, onAgain, onQuit }: { prefs: Pre
         if (humanBowls(m) && m.phase === 'setup') { const h = held(); m.aim.x = clamp(m.aim.x + h.dx * dt * 0.9, -1.3, 1.1); m.aim.len = clamp(m.aim.len + h.dy * dt * 4.5, 0.5, 12); }
         st.acc += dt;
         let n = 0;
-        while (st.acc >= STEP && n++ < 24) {
+        while (st.acc >= STEP && n++ < 40) {
           st.acc -= STEP;
           const p = st.press, c: Ctl = { dir: p ? p.dir : heldDir(), loft: p ? p.loft : false, press: !!p, run: st.run, stop: st.stop, bowl: st.bowl };
           step(m, STEP, c);
@@ -238,7 +238,7 @@ function Play({ prefs, level, seed, sfx, onDone, onAgain, onQuit }: { prefs: Pre
     w.render();
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.08; setHud(m.inn.length ? makeHud(m, humanBats(m) ? heldDir() : null) : null); }
-  });
+  }, [], LAG);
 
   // touch and mouse: tap the pitch to place the target when bowling
   const place = (e: PointerEvent) => {

@@ -262,10 +262,31 @@ function atlas(w: WorldId) {
   atlases.set(w, c);
   return c;
 }
+/** the same tiles at the size in which they are shown */
+let small: { w: WorldId; ts: number; c: HTMLCanvasElement } | null = null;
+function scaled(w: WorldId, ts: number) {
+  const A = atlas(w); if (ts === TS) return A; if (small && small.w === w && small.ts === ts) return small.c;
+  const c = small?.c ?? document.createElement('canvas'), rows = Math.ceil(FRAMES.length / COLS); c.width = COLS * ts; c.height = rows * ts; const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high';
+  for (let i = 0; i < FRAMES.length; i++) { const x = i % COLS, y = Math.floor(i / COLS); g.drawImage(A, x * TS, y * TS, TS, TS, x * ts, y * ts, ts, ts); }
+  small = { w, ts, c }; return c;
+}
 const FI = new Map<string, number>(FRAMES.map((f, i) => [f, i]));
 
 interface Particle { x: number; y: number; vx: number; vy: number; t: number; life: number; col: string; size: number; grav: number }
 interface Popup { x: number; y: number; t: number; text: string; col: string }
+
+/** a soft round light, painted once for each colour */
+const glows = new Map<string, HTMLCanvasElement>();
+function glow(rgb: string) {
+  let c = glows.get(rgb); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, l = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  l.addColorStop(0, `rgba(${rgb},1)`); l.addColorStop(0.55, `rgba(${rgb},${rgb === '0,0,0' ? 0.6 : 0.45})`); l.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = l; g.fillRect(0, 0, 128, 128); glows.set(rgb, c); return c;
+}
+/** the picture gets darker towards its edges */
+let dark: HTMLCanvasElement | null = null;
+function edges(W: number, H: number) {
+  const w = Math.max(1, Math.round(W / 8)), h = Math.max(1, Math.round(H / 8)); if (dark && dark.width === w && dark.height === h) return dark; dark ??= document.createElement('canvas'); dark.width = w; dark.height = h;
+  const g = dark.getContext('2d')!, l = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = l; g.fillRect(0, 0, w, h); return dark;
+}
 
 export class Renderer {
   parts: Particle[] = []; pops: Popup[] = []; private light: HTMLCanvasElement = document.createElement('canvas');
@@ -277,10 +298,12 @@ export class Renderer {
   }
   pop(x: number, y: number, text: string, col = '#ffffff') { this.pops.push({ x, y, t: 0, text, col }); }
   /** draw one frame; k is 0…1 through the current tick */
-  draw(g: G, W: number, H: number, s: St, prev: St, k: number, now: number, dt: number) {
-    const p = PAL[this.world], A = atlas(this.world), w = this.world;
-    const ts = Math.max(30, Math.min(72, Math.floor(Math.min(W / Math.min(s.w, H > W ? 9.5 : 15), H / Math.min(s.h, H > W ? 13 : 10.5)))));
-    const ease = k < 1 ? k * k * (3 - 2 * k) : 1;
+  /** W and H are pixels of the canvas, of which there are q to a CSS pixel */
+  draw(g: G, W: number, H: number, s: St, prev: St, k: number, now: number, dt: number, q = 1) {
+    const p = PAL[this.world], w = this.world; W /= q; H /= q;
+    const css = Math.max(30, Math.min(72, Math.floor(Math.min(W / Math.min(s.w, H > W ? 9.5 : 15), H / Math.min(s.h, H > W ? 13 : 10.5)))));
+    const ts = Math.max(8, Math.round(css * q)), A = scaled(w, ts); W *= q; H *= q;   // whole pixels: then a tile is only copied, not scaled again
+    const ease = Math.min(1, k);   // steady: easing here would make him stop at every tile and rush in between
     const ppx = prev.px + (s.px - prev.px) * ease, ppy = prev.py + (s.py - prev.py) * ease;
     // camera: follow the explorer, keep inside the map
     const viewW = W / ts, viewH = H / ts;
@@ -294,10 +317,10 @@ export class Renderer {
     const x0 = Math.max(0, Math.floor(this.camX) - 1), x1 = Math.min(s.w - 1, Math.ceil(this.camX + viewW) + 1);
     const y0 = Math.max(0, Math.floor(this.camY) - 1), y1 = Math.min(s.h - 1, Math.ceil(this.camY + viewH) + 1);
     const tile = (f: string, x: number, y: number, alpha = 1, scale = 1, dy = 0) => {
-      const i = FI.get(f)!; const sx = (i % COLS) * TS, sy = Math.floor(i / COLS) * TS;
+      const i = FI.get(f)!; const sx = (i % COLS) * ts, sy = Math.floor(i / COLS) * ts;
       if (alpha !== 1) g.globalAlpha = alpha;
       const d = ts * scale;
-      g.drawImage(A, sx, sy, TS, TS, ox + x * ts + (ts - d) / 2, oy + y * ts + (ts - d) / 2 + dy, d, d);
+      g.drawImage(A, sx, sy, ts, ts, ox + x * ts + (ts - d) / 2, oy + y * ts + (ts - d) / 2 + dy, d, d);
       if (alpha !== 1) g.globalAlpha = 1;
     };
     const isWall = (x: number, y: number) => x < 0 || y < 0 || x >= s.w || y >= s.h || s.obj[y * s.w + x] === '#' || s.obj[y * s.w + x] === '%';
@@ -346,8 +369,8 @@ export class Renderer {
       const sinking = s.obj[to] === ' ' && s.floor[to] === 'b';
       if (sinking) { tile(c === 'O' ? 'rock' : c === '*' ? 'gem' : c === '$' ? 'red' : 'icicle', x, y, 1 - ease * 0.7, 1 - ease * 0.3); continue; }
       if (c === 'O' && txx !== fx) { // rolling
-        const i = FI.get('rock')!, sx = (i % COLS) * TS, sy = Math.floor(i / COLS) * TS;
-        g.save(); g.translate(ox + (x + 0.5) * ts, oy + (y + 0.5) * ts); g.rotate((x - fx) * Math.PI * 0.9 * Math.sign(txx - fx)); g.drawImage(A, sx, sy, TS, TS, -ts / 2, -ts / 2, ts, ts); g.restore();
+        const i = FI.get('rock')!, sx = (i % COLS) * ts, sy = Math.floor(i / COLS) * ts;
+        g.save(); g.translate(ox + (x + 0.5) * ts, oy + (y + 0.5) * ts); g.rotate((x - fx) * Math.PI * 0.9 * Math.sign(txx - fx)); g.drawImage(A, sx, sy, ts, ts, -ts / 2, -ts / 2, ts, ts); g.restore();
       } else this.thing(g, (f, xx, yy, a, sc, dy) => tile(f, xx, yy, a, sc, dy), c, x, y, ts, ox, oy, now, exitOpen, open);
     }
     // ---- creatures
@@ -369,16 +392,17 @@ export class Renderer {
     // ---- particles and popups
     for (const q of this.parts) { q.t += dt; q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
     this.parts = this.parts.filter((q) => q.t < q.life);
-    for (const q of this.parts) { g.globalAlpha = Math.max(0, 1 - q.t / q.life); g.fillStyle = q.col; g.fillRect(ox + q.x * ts - q.size / 2, oy + q.y * ts - q.size / 2, q.size, q.size); }
+    for (const q of this.parts) { g.globalAlpha = Math.max(0, 1 - q.t / q.life); g.fillStyle = q.col; const z = q.size * (ts / css); g.fillRect(ox + q.x * ts - z / 2, oy + q.y * ts - z / 2, z, z); }
     g.globalAlpha = 1;
     // ---- light
     if (p.ambient > 0.05) {
-      const L = this.light; if (L.width !== W || L.height !== H) { L.width = W; L.height = H; }
-      const lg = L.getContext('2d')!;
+      // light is soft, so a quarter of the size is enough
+      const L = this.light, Q = 4, lw = Math.ceil(W / Q), lh = Math.ceil(H / Q); if (L.width !== lw || L.height !== lh) { L.width = lw; L.height = lh; }
+      const lg = L.getContext('2d')!; lg.setTransform(1 / Q, 0, 0, 1 / Q, 0, 0);
       lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, W, H);
       lg.fillStyle = `rgba(4,6,14,${p.ambient})`; lg.fillRect(0, 0, W, H);
       lg.globalCompositeOperation = 'destination-out';
-      const hole = (x: number, y: number, r: number, a = 1) => { const gr = lg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); lg.fillStyle = gr; lg.fillRect(x - r, y - r, r * 2, r * 2); };
+      const hole = (x: number, y: number, r: number, a = 1) => { lg.globalAlpha = a; lg.drawImage(glow('0,0,0'), x - r, y - r, r * 2, r * 2); lg.globalAlpha = 1; };
       hole(ox + (ppx + 0.5) * ts, oy + (ppy + 0.5) * ts, ts * (w === 'bavaria' ? 4.2 : 5.5));
       const glows: [number, number, number][] = [];
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -390,14 +414,13 @@ export class Renderer {
         else if (f === 'S' && this.lit.has(i)) glows.push([x + 0.5, y + 0.5, 1.8]);
       }
       for (const [x, y, r] of glows) hole(ox + x * ts, oy + y * ts, r * ts, 0.85);
-      g.drawImage(L, 0, 0);
+      g.drawImage(L, 0, 0, lw * Q, lh * Q);
       // a warm tint where the torches burn
       g.globalCompositeOperation = 'lighter';
-      for (const [x, y, r] of glows) { if (r < 2) continue; const X = ox + x * ts, Y = oy + y * ts, gr = g.createRadialGradient(X, Y, 0, X, Y, r * ts * 0.7); gr.addColorStop(0, `rgba(${p.lightCol},0.16)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(X - r * ts, Y - r * ts, r * ts * 2, r * ts * 2); }
+      g.globalAlpha = 0.16; for (const [x, y, r] of glows) { if (r < 2) continue; const R = r * ts * 0.7; g.drawImage(glow(p.lightCol), ox + x * ts - R, oy + y * ts - R, R * 2, R * 2); } g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
     } else {
-      const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
-      g.fillStyle = vg; g.fillRect(0, 0, W, H);
+      g.drawImage(edges(W, H), 0, 0, W, H);
     }
     for (const q of this.pops) q.t += dt;
     this.pops = this.pops.filter((q) => q.t < 1.1);

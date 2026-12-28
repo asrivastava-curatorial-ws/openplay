@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { BONUS_INFO, BORDER, GH, GW, LAND, LOCK_T, TRAIL, inner, type BonusK, type Game, type Mon } from './engine';
 import { MON_INFO, THEMES, type MonK, type Theme } from './levels';
+import { sharp } from '../../kits/arcade';
 
 export type CamMode = 'overview' | 'chase' | 'side' | 'top' | 'orbit';
 const CX = GW / 2 - 0.5, CZ = GH / 2 - 0.5, LAND_H = 0.9, WALL_H = 2.6, CUBE = 0.84, FENCE_H = 1.15;
@@ -209,7 +210,6 @@ export class View {
   rot = false;
   constructor(public el: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.display = 'block';
@@ -470,7 +470,7 @@ export class View {
   snapCamera() { this.updateCamera(10, this.craft.position); }
   resize() {
     const w = this.el.clientWidth || 300, h = this.el.clientHeight || 300;
-    this.renderer.setSize(w, h, false); const d = this.renderer.domElement; d.style.width = w + 'px'; d.style.height = h + 'px';
+    this.renderer.setPixelRatio(sharp(w, h)); this.renderer.setSize(w, h, false); const d = this.renderer.domElement; d.style.width = w + 'px'; d.style.height = h + 'px';
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.rot = w / h < 0.9;
   }

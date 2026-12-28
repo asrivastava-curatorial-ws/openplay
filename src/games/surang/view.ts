@@ -75,6 +75,7 @@ const frameOf = (a: Actor): [Frame, boolean] => {
 
 export class View {
   private key = ''; private hero: Set2[] = []; private guard: Set2 | null = null; private things: Partial<Record<Item, HTMLCanvasElement | null>> = {}; private low: HTMLCanvasElement | null = null; private wall: HTMLCanvasElement | null = null; private wallKey = '';
+  private still: HTMLCanvasElement | null = null; private stillKey = '';
   private dust: { x: number; y: number; vx: number; vy: number; t: number; c: string; s: number }[] = []; private t = 0; private shake = 0;
   private art(look: Look, theme: number) {
     const key = `${look.modern}${look.modern ? theme : look.screen}`; if (key === this.key) return; this.key = key; this.wallKey = '';
@@ -101,21 +102,27 @@ export class View {
     if (!this.low) { this.low = document.createElement('canvas'); this.low.width = VW; this.low.height = VH; }
     const q = this.low.getContext('2d'); if (!q) return;
     q.fillStyle = '#000'; q.fillRect(0, 0, VW, VH);
-    const brick = (x: number, y: number, cut = 0, col = '#c9532b') => { q.fillStyle = t(col); for (let r = 0; r < 3; r++) { const y0 = y + r * 4; if (y0 + 3 <= y + cut) continue; const s = r % 2 ? 0 : 6; q.fillRect(x, Math.max(y0, y + cut), 11 - (r % 2 ? 0 : 0), Math.min(3, y0 + 3 - y - cut)); q.fillStyle = '#000'; q.fillRect(x + (s || 11) - (s ? 1 : 0), y0, 1, 3); q.fillStyle = t(col); } };
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const k = g.tiles[y * W + x], X = x * 12, Y = y * 12;
+    let pen: C = q; const brick = (x: number, y: number, cut = 0, col = '#c9532b') => { const q = pen; q.fillStyle = t(col); for (let r = 0; r < 3; r++) { const y0 = y + r * 4; if (y0 + 3 <= y + cut) continue; const s = r % 2 ? 0 : 6; q.fillRect(x, Math.max(y0, y + cut), 11 - (r % 2 ? 0 : 0), Math.min(3, y0 + 3 - y - cut)); q.fillStyle = '#000'; q.fillRect(x + (s || 11) - (s ? 1 : 0), y0, 1, 3); q.fillStyle = t(col); } };
+    // everything that stays as it is is painted once; holes and gateways are painted each time
+    const key = S + g.open + o.edit + g.tiles.join('') + g.holes.map((h) => h.x + ',' + h.y).join(';'), low = q;
+    const tiles = (still: boolean, q: C) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const k = g.tiles[y * W + x], X = x * 12, Y = y * 12; if ((k === 'O' || (k === '#' && !!g.holes.length && !!holeAt(g, x, y))) === still) continue;
       if (k === '#' || k === '?') { const h = k === '#' && holeAt(g, x, y); if (!h) { brick(X, Y); if (k === '?' && o.edit) { q.fillStyle = '#000'; q.fillRect(X + 4, Y + 4, 4, 4); } } else if (h.t < DIG) brick(X, Y, Math.round((h.t / DIG) * 12)); else if (h.t > OPEN) brick(X, Y, Math.round((1 - (h.t - OPEN) / FILL) * 12)); }
       else if (k === '@' || k === '%') { q.fillStyle = t('#8b93a8'); q.fillRect(X, Y, 12, 11); q.fillStyle = t('#4a5064'); q.fillRect(X, Y + 5, 12, 1); q.fillRect(X + 5, Y, 1, 5); q.fillRect(X + 10, Y + 6, 1, 5); q.fillRect(X + 1, Y + 6, 1, 5); if (k === '%') { q.fillStyle = '#000'; for (const [a, b] of [[2, 1], [3, 2], [4, 3], [4, 4], [5, 5], [6, 6], [6, 7], [7, 8], [8, 9], [8, 3], [7, 4]]) q.fillRect(X + a, Y + b, 1, 1); } }
       else if (k === 'H' || (k === '^' && (g.open || o.edit))) { if (k === '^' && o.edit && x % 1 === 0) q.globalAlpha = 0.5; q.fillStyle = t('#ece4d0'); q.fillRect(X + 2, Y, 2, 12); q.fillRect(X + 8, Y, 2, 12); q.fillRect(X + 2, Y + 3, 8, 1); q.fillRect(X + 2, Y + 9, 8, 1); q.globalAlpha = 1; }
       else if (k === '-') { q.fillStyle = t('#ece4d0'); q.fillRect(X, Y + 1, 12, 1); q.fillStyle = t('#a08a5a'); for (let i = 1; i < 12; i += 4) q.fillRect(X + i, Y + 2, 2, 1); }
       else if (k === 'D') { q.fillStyle = t('#b07a34'); q.fillRect(X + 2, Y, 8, 12); q.fillStyle = '#000'; q.fillRect(X + 5, Y, 1, 12); q.fillStyle = t('#ffd23f'); q.fillRect(X + 7, Y + 5, 2, 2); }
       else if (k === 'O') { const n = Math.floor(this.t * 8); q.fillStyle = t(['#8fe3ff', '#c792ff'][n % 2]); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283 + this.t * 3; q.fillRect(Math.round(X + 5.5 + Math.cos(a) * 4.5), Math.round(Y + 5.5 + Math.sin(a) * 5.5), 2, 2); } }
-    }
+    } };
+    if (this.stillKey !== key) { this.stillKey = key; if (!this.still) { this.still = document.createElement('canvas'); this.still.width = VW; this.still.height = VH; } const b = this.still.getContext('2d'); if (b) { b.fillStyle = '#000'; b.fillRect(0, 0, VW, VH); pen = b; tiles(true, b); pen = low; } }
+    if (this.still) q.drawImage(this.still, 0, 0); if (g.holes.length || g.lv.gates.length) tiles(false, q);
     for (const p of g.puddles) { q.fillStyle = t('#9be35a'); q.fillRect(p.x * 12 + 1, p.y * 12 + 10, 10, 2); q.fillRect(p.x * 12 + 3, p.y * 12 + 9, 5, 1); }
     for (const i of g.items) { const e = this.things[i.k]; if (e) q.drawImage(e, i.x * 12, i.y * 12); }
     for (const b of g.bombs) { const e = this.things.bomb; if (e && (b.t > 30 || b.t % 6 < 3)) q.drawImage(e, b.x * 12, b.y * 12); }
-    const put = (a: Actor, s: Set2) => { const [f, back] = frameOf(a), e = (back ? s.l : s.r)[f]; if (e) q.drawImage(e, Math.round((a.x / T) * 12), Math.round((a.y / T) * 12)); };
-    for (const e of g.guards) { if (e.st === 'birth' && e.t % 8 < 4) continue; if (e.st === 'stuck' && e.t > STUCK - 30) { const s = e.t % 6 < 3 ? 1 : -1; q.save(); q.translate(s, 0); put(e, this.guard!); q.restore(); } else put(e, this.guard!); if (e.gold) { q.fillStyle = t('#ffd23f'); q.fillRect(Math.round((e.x / T) * 12) + 9, Math.round((e.y / T) * 12) + 8, 2, 2); } }
+    // people are drawn on the finished picture: there they can move by less than one of its big dots
+    const people: { e: HTMLCanvasElement | null; x: number; y: number }[] = [], dot = t('#ffd23f'), live = o.iris === undefined || o.iris >= 1;
+    const put = (a: Actor, s: Set2, shift = 0) => { const [f, back] = frameOf(a), e = (back ? s.l : s.r)[f], x = (a.x / T) * 12 + shift, y = (a.y / T) * 12; if (!e) return; if (live) people.push({ e, x, y }); else q.drawImage(e, Math.round(x), Math.round(y)); };
+    for (const e of g.guards) { if (e.st === 'birth' && e.t % 8 < 4) continue; if (e.st === 'stuck' && e.t > STUCK - 30) { const s = e.t % 6 < 3 ? 1 : -1; put(e, this.guard!, s); } else put(e, this.guard!); if (e.gold) { const x = (e.x / T) * 12 + 9, y = (e.y / T) * 12 + 8; if (live) people.push({ e: null, x, y }); else { q.fillStyle = dot; q.fillRect(Math.round(x), Math.round(y), 2, 2); } } }
     g.heroes.forEach((h, n) => { if (h.st === 'dead' ? h.t % 6 < 3 && h.t < 60 : h.cloak <= 0 || h.cloak > 90 ? h.cloak <= 0 || h.t % 4 < 2 : h.t % 8 < 4) put(h, this.hero[n]); });
     for (const b of g.blasts) { const r = (1 - b.t / 24) * 28; q.strokeStyle = t(b.t % 4 < 2 ? '#ffffff' : '#ff7a2e'); q.lineWidth = 2; q.strokeRect(Math.round(b.x * 12 + 6 - r) + 0.5, Math.round(b.y * 12 + 6 - r * 0.6) + 0.5, Math.round(r * 2), Math.round(r * 1.2)); }
     for (const d of this.dust) { q.fillStyle = t(d.c); q.fillRect(Math.round(d.x * 12), Math.round(d.y * 12), d.s > 1.3 ? 2 : 1, d.s > 1.3 ? 2 : 1); }
@@ -125,6 +132,7 @@ export class View {
     if (o.iris !== undefined && o.iris < 1) { q.fillStyle = '#000'; const R = o.iris * 200; for (let b = 0; b < VH; b += 2) { const dy = b - VH / 2, w = R * R > dy * dy ? Math.sqrt(R * R - dy * dy) : 0; q.fillRect(0, b, Math.max(0, VW / 2 - w), 2); q.fillRect(VW / 2 + w, b, VW, 2); } }
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, cw, ch); c.imageSmoothingEnabled = false;
     const k = Math.min(cw / VW, ch / VH), kk = k >= 2 ? Math.floor(k * 2) / 2 : k, X = Math.round((cw - VW * kk) / 2), Y = Math.round((ch - VH * kk) / 2); c.drawImage(this.low, X, Y, VW * kk, VH * kk); this.box = [X, Y, kk * 12];
+    for (const p of people) { const x = Math.round(X + p.x * kk), y = Math.round(Y + p.y * kk); if (p.e) c.drawImage(p.e, x, y, p.e.width * kk, p.e.height * kk); else { c.fillStyle = dot; c.fillRect(x, y, 2 * kk, 2 * kk); } }
     if (look.lines && kk >= 2) { c.fillStyle = 'rgba(0,0,0,.24)'; const st = kk; for (let b = 0; b < VH; b++) c.fillRect(X, Y + (b + 1) * st - Math.max(1, st * 0.34), VW * kk, Math.max(1, st * 0.34)); }
   }
   /** where the grid is on the canvas: x, y and the size of a tile */

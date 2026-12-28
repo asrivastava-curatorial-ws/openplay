@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { RIVERS, fmt, newRace, step, total, type Pad, type Race } from './engine';
 import { View } from './view';
 
@@ -26,9 +26,9 @@ function River({ river, mode, level, seed, sfx, onDone, onQuit }: { river: numbe
   const keys = useKeys((k) => { if (k === 'Escape' || k === 'p' || k === 'P') setPaused((p) => !p); });
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
   useLoop((dt, now) => {
     const c = ref.current, ctx = c?.getContext('2d');
@@ -46,7 +46,7 @@ function River({ river, mode, level, seed, sfx, onDone, onQuit }: { river: numbe
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.1; const order = [...rc.boats].sort((a, b) => (a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.y - a.y)); setHud({ t: me.done || (rc.phase === 'go' ? rc.t : 0), pen: me.pen, gate: me.gate, place: order.indexOf(me) + 1, count: Math.ceil(3 - rc.t), phase: rc.phase, speed: Math.hypot(me.u, 0) }); }
     if (rc.phase === 'done' && !st.reported) { st.reported = true; setTimeout(() => onDone(rc), 900); }
-  });
+  }, [], LAG);
   const hold = (k: keyof Pad) => ({ onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); touch.current[k] = true; }, onPointerUp: () => { touch.current[k] = false; }, onPointerCancel: () => { touch.current[k] = false; }, onContextMenu: (e: Event) => e.preventDefault() });
   const gates = rc.river.gates.length;
   return (

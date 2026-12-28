@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.1 — 29 December 2026
+
+### Fixed
+- **Gem Ruins**: the explorer stopped for a moment at every tile and rushed through the middle of it. He now walks
+  evenly, and his first step comes at once. Drawing takes about half the time. A choice of speed is on the map.
+- **Surang** runs at the pace of the classic (4.6 tiles a second; it was 6), and everybody moves smoothly instead
+  of in uneven jumps. *Speed* on the title page offers Calm, Classic and Fast.
+- **All action games** keep their speed on large screens and slow computers. Below 20 frames a second they used
+  to run in slow motion. A computer that cannot keep up now gets a slightly softer picture instead.
+- Games that move in steps of 1/60 second no longer tremble on 60 Hz screens.
+
 ## 1.2.0 — 25 December 2026
 
 ### Seven new games

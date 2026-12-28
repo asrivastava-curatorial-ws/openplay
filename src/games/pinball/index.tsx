@@ -8,6 +8,7 @@ import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
 import { CODES, RANKS, TH, TW, code, drag, newGame, nudge, status, step, type Game } from './engine';
 import { draw } from './view';
+import { Clock, LAG, sharp } from '../../kits/arcade';
 
 const BEST = 'pinball:best';
 type Hud = { score: number; ball: number; extra: number; rank: number; status: string; msgs: string[]; fuel: boolean[]; mult: number; lane: boolean; over: boolean; debug: boolean };
@@ -71,11 +72,11 @@ function Pinball({ sfx, onEnd, newGame: fresh }: GameProps) {
 
   // the frame loop
   useEffect(() => {
-    let raf = 0, prev = performance.now(), hudT = 0, alive = true;
+    let raf = 0, hudT = 0, alive = true; const clock = new Clock(LAG);
     const frame = (now: number) => {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      const dt = clock.next(now);
       const c = ref.current, g = st.g;
       if (!c || document.hidden) return;
       const held = [...st.touch.values()];
@@ -85,7 +86,7 @@ function Pinball({ sfx, onEnd, newGame: fresh }: GameProps) {
       if (g.events.some((e) => e === 'mission' || e === 'rank' || e === 'multi' || e === 'hyper' || e === 'abort' || e === 'saved' || e === 'extra')) setToast({ text: g.msgs[g.msgs.length - 1], until: performance.now() + 2800 });
       g.events.length = 0;
       // keep the backing store sharp at whatever size the table is shown
-      const dpr = Math.min(2.5, devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+      const dpr = sharp(c.clientWidth, c.clientHeight, 2.5), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
       if (w && h && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; }
       const ctx = c.getContext('2d');
       if (ctx) { ctx.setTransform(c.width / TW, 0, 0, c.height / TH, 0, 0); draw(ctx, g, now / 1000); }

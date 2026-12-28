@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CELL, L, N, SEG, WORLD, hash, height, landAt, noise, paint, type Terrain } from './terrain';
 import { core, type Game, type Pilot } from './engine';
+import { sharp } from '../../kits/arcade';
 
 const OX = WORLD / 2, ROUGH = 512;
 export type CamMode = 'chase' | 'far' | 'pilot';
@@ -220,7 +221,6 @@ export class World {
   constructor(g: Game, private diff: number) {
     this.g = g; this.T = g.T;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2, devicePixelRatio || 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
     const site = g.site, sky = site.sky;
@@ -549,7 +549,7 @@ export class World {
 
   look(yaw: number, pitch: number) { this.yaw = yaw; this.pitch = pitch; }
   snap() { this.camInit = false; }
-  resize(w: number, h: number) { this.renderer.setSize(w, h, false); this.camera.aspect = w / Math.max(1, h); this.camera.fov = w < h ? 76 : 62; this.camera.updateProjectionMatrix(); }
+  resize(w: number, h: number) { this.renderer.setPixelRatio(sharp(w, h, window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2)); this.renderer.setSize(w, h, false); this.camera.aspect = w / Math.max(1, h); this.camera.fov = w < h ? 76 : 62; this.camera.updateProjectionMatrix(); }
 
   private camYaw = 0; private camInit = false; private camZ = 0;
   update(g: Game, t: number, dt: number, mode: CamMode) {

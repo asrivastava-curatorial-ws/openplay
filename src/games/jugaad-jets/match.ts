@@ -36,8 +36,8 @@ export class Match {
     const evs: Ev[] = [];
     if (this.still) this.acc = 0;
     else {
-      const slow = this.overT >= 0 && this.overT < 1 && !host?.people.length && !guest ? 0.35 : 1; this.acc += Math.min(0.1, dt) * slow;
-      for (let n = 0; this.acc >= TICK && n < 7; n++) {
+      const slow = this.overT >= 0 && this.overT < 1 && !host?.people.length && !guest ? 0.35 : 1; this.acc += dt * slow;
+      for (let n = 0; this.acc >= TICK && n < 20; n++) {
         this.acc -= TICK; this.view.snap(g); const inp = this.input();
         if (guest) { guest.tick(inp); }
         else {

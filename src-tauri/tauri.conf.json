@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "OpenPlay",
   "mainBinaryName": "openplay",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "identifier": "io.github.asrivastavacuratorialws.openplay",
   "build": {
     "frontendDist": "../dist",

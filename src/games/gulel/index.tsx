@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { AMMO, LEVELS, MAX_PULL, PLACES, SLING, ability, crowsLeft, newGame, release, stars, step, type Ammo, type Game } from './engine';
 import { View, shot } from './view';
 
@@ -14,9 +14,9 @@ const SND: Record<string, [SfxName, number]> = { launch: ['whoosh', 0.45], split
 function useFit(box: { current: HTMLDivElement | null }, ref: { current: HTMLCanvasElement | null }) {
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 600, h = el.clientHeight || 400; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || 600, h = el.clientHeight || 400; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
 }
 function AmmoIcon({ a, size = 26 }: { a: Ammo; size?: number }) {
@@ -33,7 +33,7 @@ function Play({ level, diff, sfx, onWin, onNext, onQuit }: { level: number; diff
   try { if (localStorage.getItem('openplay:e2e')) (window as any).__gl = { g, release: () => release(g), ability: () => ability(g), step: (s: number) => { for (let k = 0; k < s * 60; k++) step(g, STEP); g.events.length = 0; } }; } catch { /* storage may be off */ }
   const view = useRef(new View()).current;
   const ref = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
-  const st = useRef({ acc: 0, drag: null as null | { abs: boolean; x0: number; y0: number }, done: false, hudT: 0 }).current;
+  const st = useRef({ acc: 1 / 120, drag: null as null | { abs: boolean; x0: number; y0: number }, done: false, hudT: 0 }).current;
   const [paused, setPaused] = useState(false);
   const [, setTick] = useState(0);
   useFit(box, ref);
@@ -55,7 +55,7 @@ function Play({ level, diff, sfx, onWin, onNext, onQuit }: { level: number; diff
     if (!paused) {
       st.acc += dt;
       let n = 0;
-      while (st.acc >= STEP && n++ < 6) { st.acc -= STEP; step(g, STEP); }
+      while (st.acc >= STEP && n++ < 20) { st.acc -= STEP; step(g, STEP); }
       const seen = new Set<string>();
       for (const e of g.events) { if (seen.has(e)) continue; seen.add(e); const s = SND[e]; if (s) sfx.play(s[0], s[1]); }
       g.events.length = 0;
@@ -65,7 +65,7 @@ function Play({ level, diff, sfx, onWin, onNext, onQuit }: { level: number; diff
     view.draw(ctx, c.width, c.height, g, now, paused ? 0 : dt, null);
     st.hudT -= dt;
     if (st.hudT <= 0) { st.hudT = 0.15; setTick((t) => t + 1); }
-  });
+  }, [], LAG);
   const world = (e: PointerEvent) => { const c = ref.current!, r = c.getBoundingClientRect(), dpr = c.width / r.width; return { x: view.wx((e.clientX - r.left) * dpr, c.width), y: view.wy((e.clientY - r.top) * dpr, c.height), px: e.clientX, py: e.clientY }; };
   const down = (e: PointerEvent) => {
     if (paused) return;

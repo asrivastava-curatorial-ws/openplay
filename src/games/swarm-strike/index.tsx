@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { H, W, autopilot, continueGame, newGame, step, type Game, type Input } from './engine';
 import { STAGES } from './stages';
 import { Renderer } from './view';
@@ -24,9 +24,9 @@ const BOMB = new Set(['x', 'X', 'k', 'K', 'b', 'B', 'Enter']);
 function useFit(box: { current: HTMLDivElement | null }, ref: { current: HTMLCanvasElement | null }) {
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || W, h = el.clientHeight || H; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
-    return () => ro.disconnect();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || W, h = el.clientHeight || H; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
+    const off2 = onFit(el, fit);
+    return () => off2();
   }, []);
 }
 
@@ -71,7 +71,7 @@ function Play({ stage, prev, diff, auto, seed, sfx, onClear, onOver, onQuit }: {
     if (g.phase === 'clear' && g.phaseT > 4.6 && !st.reported) { st.reported = true; onClear(g); }
     if (g.phase === 'over' && !over && g.phaseT > 1.2) { setOver(true); st.overT = 9.99; setCount(9); }
     if (over) { st.overT -= dt; const n = Math.max(0, Math.ceil(st.overT) - 1); if (n !== count) setCount(n); if (st.overT <= 0 && !st.reported) { st.reported = true; onOver(g); } }
-  });
+  }, [], LAG);
   // touch and mouse: drag anywhere to fly the ship; it moves as far as your finger does
   const down = (e: PointerEvent) => { if (paused || over) return; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); st.touching++; st.last = { x: e.clientX, y: e.clientY }; };
   const move = (e: PointerEvent) => { if (!st.last) return; const s = scale() / 1.35; st.drag.x += (e.clientX - st.last.x) / s; st.drag.y += (e.clientY - st.last.y) / s; st.last = { x: e.clientX, y: e.clientY }; };

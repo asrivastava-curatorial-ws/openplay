@@ -5,13 +5,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk } from '../../core/store';
-import { swipe, useKeys, useLoop } from '../../kits/arcade';
+import { swipe, useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { ROUND, load, step, type Dir, type Level, type St, type WorldId } from './engine';
 import { LEVELS, WORLDS } from './levels';
 import { Renderer, preview } from './view';
 
-const TICK = 0.14, SAVE = 'gem-ruins:progress';
-interface Prog { done: Record<number, { reds: number; best: number }>; world: WorldId }
+const TICK = 0.14, SPEEDS: [number, string][] = [[0.18, 'Calm'], [TICK, 'Normal'], [0.115, 'Quick']], SAVE = 'gem-ruins:progress';
+interface Prog { done: Record<number, { reds: number; best: number }>; world: WorldId; /** seconds for one step */ tick?: number }
 interface Result { level: number; time: number; reds: number; redTotal: number; gems: number; lives: number }
 const redsIn = (l: Level) => l.rows.join('').split('').filter((c) => c === '$' || c === 'C').length;
 const KEYS: Record<string, Dir> = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D', a: 'L', d: 'R', w: 'U', s: 'D', A: 'L', D: 'R', W: 'U', S: 'D' };
@@ -25,11 +25,11 @@ function Gem({ red, size = 14 }: { red?: boolean; size?: number }) {
   );
 }
 
-function Play({ index, sfx, onWin, onMap }: { index: number; sfx: GameProps['sfx']; onWin(r: Result): void; onMap(): void }) {
+function Play({ index, tick, sfx, onWin, onMap }: { index: number; tick: number; sfx: GameProps['sfx']; onWin(r: Result): void; onMap(): void }) {
   const level = LEVELS[index], world = level.world;
   const ref = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
   const r = useRef(new Renderer(world)).current;
-  const st = useRef({ cur: load(level), prev: load(level), save: load(level), t: 0, queue: [] as Dir[], touch: null as Dir | null, dyingT: 0, ticks: 0, won: false, paused: false, saved: new Set<number>() }).current;
+  const st = useRef({ cur: load(level), prev: load(level), save: load(level), t: 0, queue: [] as Dir[], touch: null as Dir | null, dyingT: 0, ticks: 0, won: false, paused: false, idle: true, saved: new Set<number>() }).current;
   const [hud, setHud] = useState({ gems: 0, need: level.need, reds: 0, keys: 0, mallet: false, lives: 3 });
   const [toast, setToast] = useState<{ text: string; until: number } | null>(level.hint ? { text: level.hint, until: performance.now() + 6000 } : null);
   const [paused, setPaused] = useState(false);
@@ -45,15 +45,15 @@ function Play({ index, sfx, onWin, onMap }: { index: number; sfx: GameProps['sfx
   });
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth || 300, h = el.clientHeight || 300; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight), w = el.clientWidth || 300, h = el.clientHeight || 300; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; };
+    const off2 = onFit(el, fit);
     const off = swipe(c, (d) => { if (d !== 'tap') st.queue.push(({ left: 'L', right: 'R', up: 'U', down: 'D' } as const)[d]); }, 18);
-    return () => { ro.disconnect(); off(); };
+    return () => { off2(); off(); };
   }, []);
   const tickOnce = () => {
     const held = Object.keys(KEYS).find((k) => keys.current.has(k));
     const d: Dir = st.queue.shift() ?? (held ? KEYS[held] : st.touch) ?? '.';
-    st.prev = st.cur; st.cur = step(st.cur, d); st.ticks++;
+    st.prev = st.cur; st.cur = step(st.cur, d); st.ticks++; st.idle = d === '.';
     const s = st.cur, W = s.w;
     for (const e of s.ev) {
       switch (e) {
@@ -86,7 +86,7 @@ function Play({ index, sfx, onWin, onMap }: { index: number; sfx: GameProps['sfx
     for (const [, to] of s.anim) if (s.floor[to] === 'b' && st.prev.floor[to] !== 'b') r.burst((to % W) + 0.5, Math.floor(to / W) + 0.5, '#b3e5fc', 16, 3, 5, 3);
     if (s.won) {
       st.won = true;
-      setTimeout(() => onWin({ level: index, time: st.ticks * TICK, reds: s.reds, redTotal, gems: s.gems, lives: s.lives }), 900);
+      setTimeout(() => onWin({ level: index, time: st.ticks * tick, reds: s.reds, redTotal, gems: s.gems, lives: s.lives }), 900);
     }
   };
   let hudT = 0;
@@ -102,16 +102,18 @@ function Play({ index, sfx, onWin, onMap }: { index: number; sfx: GameProps['sfx
           if (lives <= 0) { setOut(true); st.dyingT = 0; } else { fromCheckpoint(lives); setToast({ text: `${s.dead} ${lives} ${lives === 1 ? 'life' : 'lives'} left.`, until: performance.now() + 2600 }); }
         }
       } else {
-        st.t += dt;
-        while (st.t >= TICK) { st.t -= TICK; tickOnce(); if (st.cur.dead || st.cur.won) { st.t = 0; break; } }
+        // when nothing is moving, the first step does not wait for the next tick
+        st.t += dt; if (st.idle && st.queue.length && !s.anim.length) st.t = Math.max(st.t, tick);
+        while (st.t >= tick) { st.t -= tick; tickOnce(); if (st.cur.dead || st.cur.won) { st.t = 0; break; } }
       }
     }
     const g = c.getContext('2d')!, dpr = c.width / (c.clientWidth || 1);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    r.draw(g, c.width / dpr, c.height / dpr, st.cur, st.prev, s.dead || st.won ? 1 : Math.min(1, st.t / TICK), now, dt);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    r.draw(g, c.width, c.height, st.cur, st.prev, s.dead || st.won ? 1 : Math.min(1, st.t / tick), now, dt, dpr);
     hudT -= dt;
     if (hudT <= 0) { hudT = 0.12; const q = st.cur; setHud({ gems: q.gems, need: q.need, reds: q.reds, keys: q.keys, mallet: q.mallet, lives: q.lives - (q.dead ? 1 : 0) }); if (toast && performance.now() > toast.until) setToast(null); }
-  });
+  }, [], LAG);
+  if (typeof localStorage !== 'undefined' && localStorage.getItem('openplay:e2e')) (window as any).__gr = st;
   const hold = (d: Dir) => ({
     onPointerDown: (e: PointerEvent) => { e.preventDefault(); st.touch = d; st.queue.push(d); },
     onPointerUp: () => { if (st.touch === d) st.touch = null; },
@@ -195,7 +197,7 @@ function GemRuins({ sfx, onEnd }: GameProps) {
     save(n); setRes(r); setScreen('done');
     if (r.level === LEVELS.length - 1) { const reds = Object.values(n.done).reduce((a, b) => a + b.reds, 0); onEnd({ won: true, score: reds * 100 + Object.keys(n.done).length * 50, text: 'You escaped with the treasures of all three worlds!' }); }
   };
-  if (screen === 'play') return <Play key={run} index={index} sfx={sfx} onWin={win} onMap={() => setScreen('map')} />;
+  if (screen === 'play') return <Play key={run} index={index} tick={prog.tick ?? TICK} sfx={sfx} onWin={win} onMap={() => setScreen('map')} />;
   const w = prog.world;
   if (screen === 'done' && res) {
     const next = res.level + 1 < LEVELS.length && levelOpen(res.level + 1) ? res.level + 1 : -1;
@@ -236,6 +238,7 @@ function GemRuins({ sfx, onEnd }: GameProps) {
             );
           })}
         </div>
+        <div class="row" style={{ justifyContent: 'center', marginTop: '14px' }}><span class="muted">Speed</span>{SPEEDS.map(([s, n]) => <button key={n} class={`btn sm${(prog.tick ?? TICK) === s ? ' primary' : ''}`} onClick={() => save({ ...prog, tick: s })}>{n}</button>)}</div>
       </div>
     </div>
   );

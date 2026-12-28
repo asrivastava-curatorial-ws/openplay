@@ -5,6 +5,7 @@
  *  follows the ball once it is hit, and a slow wide shot between overs. */
 import * as THREE from 'three';
 import { BALL_R, CREASE, HALF, boundary, humanBowls, strikerIdx, type Dir, type Match } from './engine';
+import { sharp } from '../../kits/arcade';
 
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function hash(a: number, b: number) { let h = Math.imul(a + 7, 0x9e3779b1) ^ Math.imul(b + 13, 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -233,7 +234,6 @@ export class Stadium {
   constructor(opts: SceneOpts) {
     this.opts = opts;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2, devicePixelRatio || 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = opts.night ? 1.15 : 1.0;
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const s = this.scene, night = opts.night;
@@ -304,7 +304,7 @@ export class Stadium {
     this.built = m.cur * 100 + m.fielders.length;
   }
 
-  resize(w: number, h: number) { this.renderer.setSize(w, h, false); this.camera.aspect = w / Math.max(1, h); this.camera.updateProjectionMatrix(); }
+  resize(w: number, h: number) { this.renderer.setPixelRatio(sharp(w, h, window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2)); this.renderer.setSize(w, h, false); this.camera.aspect = w / Math.max(1, h); this.camera.updateProjectionMatrix(); }
   stumpsHit(end: number) { const k = end < 0 ? 0 : 1; if (!this.broken[k]) this.broken[k] = 1; }
   /** where a point on the screen (normalised -1..1) meets the ground */
   ground(nx: number, ny: number) {

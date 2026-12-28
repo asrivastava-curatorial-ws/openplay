@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { beep, type SfxName } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, LAG } from '../../kits/arcade';
 import { SITES, WORLD, height } from './terrain';
 import { aglOf, finish, fmtTime, groundSpeed, newGame, ranking, spotScore, step, type Ctl, type Game, type Mode } from './engine';
 import type { CamMode, World } from './scene';
@@ -48,7 +48,7 @@ function Flight({ si, mode, task, level, seed, sfx, prog, setProg, onDone, onQui
   });
 
   useEffect(() => {
-    let w: World | null = null, ro: ResizeObserver | null = null, gone = false;
+    let w: World | null = null, ro: (() => void) | null = null, gone = false;
     import('./scene').then(({ World }) => {
       if (gone) return;
       try { w = new World(g, level - 1); } catch { setNoGL(true); return; }
@@ -57,9 +57,9 @@ function Flight({ si, mode, task, level, seed, sfx, prog, setProg, onDone, onQui
       el.prepend(w.renderer.domElement);
       w.renderer.domElement.className = 'ud-gl';
       const fit = () => w!.resize(el.clientWidth || 300, el.clientHeight || 300);
-      ro = new ResizeObserver(fit); ro.observe(el); fit();
+      ro = onFit(el, fit);
     }).catch(() => setNoGL(true));
-    return () => { gone = true; ro?.disconnect(); if (w) { w.renderer.domElement.remove(); w.dispose(); } world.current = null; };
+    return () => { gone = true; ro?.(); if (w) { w.renderer.domElement.remove(); w.dispose(); } world.current = null; };
   }, []);
 
   useLoop((dt, now) => {
@@ -122,7 +122,7 @@ function Flight({ si, mode, task, level, seed, sfx, prog, setProg, onDone, onQui
         dist: mode === 'xc' ? Math.hypot(me.x - g.start.x, me.y - g.start.y) : me.dist, wind: g.wind.speed * 3.6, windTo: Math.atan2(g.wind.y, g.wind.x),
       });
     }
-  });
+  }, [], LAG);
 
   const hold = (k: 'left' | 'right' | 'brake' | 'bar') => ({ onPointerDown: (e: PointerEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); touch.current[k] = true; if (k === 'bar') st.launch = true; }, onPointerUp: () => { touch.current[k] = false; }, onPointerCancel: () => { touch.current[k] = false; }, onContextMenu: (e: Event) => e.preventDefault() });
   const drag = {

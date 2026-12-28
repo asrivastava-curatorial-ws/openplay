@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentGame, GameProps } from '../../core/types';
 import { disk } from '../../core/store';
 import { engineLoop, type LoopSound } from '../../core/audio';
-import { swipe } from '../../kits/arcade';
+import { swipe, onFit, Clock, LAG } from '../../kits/arcade';
 import { BONUS_INFO, GW, LAND, newGame, pct, steer, step, type Game, type Mode } from './engine';
 import { CHALLENGES, CLASSIC_LEVELS, FREE_DEFAULT, MON_INFO, MON_ORDER, THEMES, classicDef, type FreeOpts, type LevelDef, type MonK } from './levels';
 import { View, type CamMode } from './view';
@@ -70,7 +70,7 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
     try { v = new View(el); } catch { setNoGL(true); return; }
     view.current = v;
     demo();
-    const ro = new ResizeObserver(() => v.resize()); ro.observe(el); v.resize();
+    const off2 = onFit(el, () => v.resize());
     let hum: LoopSound | null = null;
     const held: string[] = [];
     const steerNow = () => { const g = game.current; if (!g || st.current.screen !== 'play') return; const k = held[held.length - 1]; steer(g, k ? toGrid(DIRS[k]) : [0, 0], false); };
@@ -89,16 +89,15 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
       if (!g || st.current.screen !== 'play' || st.current.paused) return;
       steer(g, d === 'tap' ? [0, 0] : toGrid(({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const)[d] as [number, number]), true);
     }, 16);
-    let raf = 0, lastT = performance.now(), hudT = 0;
+    let raf = 0, hudT = 0; const clock = new Clock(LAG);
     const loop = (nowMs: number) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - lastT) / 1000), now = nowMs / 1000;
-      lastT = nowMs;
+      const dt = clock.next(nowMs), now = nowMs / 1000;
       if (document.hidden) return;
       const g = game.current;
       if (!g) return;
       const playing = st.current.screen === 'play';
-      if (!(playing && st.current.paused)) step(g, dt);
+      if (!(playing && st.current.paused)) for (let n = Math.ceil(dt / 0.05), k = 0; k < n; k++) step(g, dt / n);
       if (playing) {
         // one bad effect must never stop the game: report it and carry on
         for (const e of g.events) try {
@@ -143,7 +142,7 @@ function ZoneCutter({ seed, sfx, onEnd }: GameProps) {
       }
     };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); offSwipe(); hum?.stop(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', blur); v.dispose(); view.current = null; };
+    return () => { cancelAnimationFrame(raf); off2(); offSwipe(); hum?.stop(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', blur); v.dispose(); view.current = null; };
   }, []);
 
   const finish = (g: Game) => {

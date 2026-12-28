@@ -5,7 +5,7 @@ import type { ComponentGame, GameProps } from '../../core/types';
 import type { SfxName } from '../../core/audio';
 import { engineLoop, type LoopSound } from '../../core/audio';
 import { disk } from '../../core/store';
-import { useKeys, useLoop } from '../../kits/arcade';
+import { useKeys, useLoop, onFit, sharp, LAG } from '../../kits/arcade';
 import { DRIVERS, POINTS, buildTrack, lapTime, newRace, rescue, step, type Controls, type Race } from './engine';
 import { TRACKS } from './tracks';
 import { View } from './view';
@@ -44,12 +44,12 @@ function RaceView({ track, laps, mode, diff, seed, sfx, autoGas, onDone, onQuit 
   });
   useEffect(() => {
     const c = ref.current!, el = box.current!;
-    const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
-    const ro = new ResizeObserver(fit); ro.observe(el); fit();
+    const fit = () => { const dpr = sharp(el.clientWidth, el.clientHeight); c.width = Math.round((el.clientWidth || 300) * dpr); c.height = Math.round((el.clientHeight || 300) * dpr); c.style.width = el.clientWidth + 'px'; c.style.height = el.clientHeight + 'px'; };
+    const off2 = onFit(el, fit);
     eng.current = engineLoop();
     const blur = () => setPaused(true);
     addEventListener('blur', blur);
-    return () => { ro.disconnect(); eng.current?.stop(); removeEventListener('blur', blur); };
+    return () => { off2(); eng.current?.stop(); removeEventListener('blur', blur); };
   }, []);
   const controls = (): Controls => {
     const k = keys.current, t = touch.current, has = (list: string[]) => list.some((x) => k.has(x));
@@ -83,7 +83,7 @@ function RaceView({ track, laps, mode, diff, seed, sfx, autoGas, onDone, onQuit 
       setHud({ place: you.place, lap: Math.min(rc.laps, Math.max(1, you.lap + 1)), t: rc.phase === 'count' ? 0 : you.finished || rc.t, best: you.best, nitro: you.nitro, kmh: Math.round(sp * 0.42), wrong: you.wrong > 0.8, count: Math.ceil(3 - rc.t), phase: rc.phase, last: st.bannerT > 0 ? st.banner : '' });
     }
     if (rc.phase === 'done' && !st.reported && rc.t - rc.doneAt > 1.2) { st.reported = true; onDone(rc); }
-  });
+  }, [], LAG);
   const hold = (k: keyof Controls) => ({
     onPointerDown: (e: PointerEvent) => { e.preventDefault(); st.usedTouch = true; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); touch.current[k] = true; },
     onPointerUp: () => { touch.current[k] = false; }, onPointerCancel: () => { touch.current[k] = false; }, onContextMenu: (e: Event) => e.preventDefault(),
